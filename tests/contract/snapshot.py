@@ -78,11 +78,19 @@ def _env_for_import() -> None:
 
 
 def _routes_of(app) -> list[dict]:
+    """همهٔ مسیرهای اجرایی با پیشوند کامل.
+
+    FastAPI 0.141 روترهای include‌شده را به شکل _IncludedRouter نگه می‌دارد (app.routes فقط سطح بالا را دارد)؛
+    fastapi.routing.iter_route_contexts همان فهرستی است که خود FastAPI برای تطبیق و OpenAPI می‌سازد."""
+    try:
+        from fastapi.routing import iter_route_contexts  # noqa: PLC0415
+        items = [(c.path, c.methods, c.name, c.route) for c in iter_route_contexts(app.router.routes)]
+    except ImportError:
+        items = [(r.path, getattr(r, "methods", None), getattr(r, "name", ""), r) for r in app.routes]
     out = []
-    for r in app.routes:
-        methods = sorted(m for m in (getattr(r, "methods", None) or []) if m not in ("HEAD", "OPTIONS"))
-        for m in methods:
-            out.append({"method": m, "path": r.path, "name": getattr(r, "name", ""),
+    for path, methods, name, r in items:
+        for m in sorted(x for x in (methods or []) if x not in ("HEAD", "OPTIONS")):
+            out.append({"method": m, "path": path, "name": name or "",
                         "status_code": getattr(r, "status_code", None),
                         "include_in_schema": getattr(r, "include_in_schema", True)})
     return sorted(out, key=lambda x: (x["path"], x["method"]))
@@ -98,9 +106,28 @@ def openapi() -> dict:
     for m in [k for k in sys.modules if k == "app" or k.startswith("app.")]:
         del sys.modules[m]
     sys.path.insert(0, str(BUDGET))
+    res["shims"] = _budget_shims()
     from budget_svc.main import app as budget  # noqa: PLC0415
     res["budget"] = {"openapi": budget.openapi(), "routes": _routes_of(budget)}
     return res
+
+
+def _budget_shims() -> list[str]:
+    """فقط برای استخراج قرارداد، فقط با QX_SNAPSHOT_SHIMS=1، و هرگز در کد برنامه.
+
+    v8.4.2 (zip): budget_svc/services/saved_report_service.py:11 نام ACTING_PREFIX_TOKEN را از budget_svc.auth
+    می‌خواهد که هیچ‌جا تعریف نشده است؛ پس budget_svc.main در ایمیج خودش هم import نمی‌شود (docs/baseline.md).
+    مقدار این ثابت فقط در زمان اجرا (ساخت توکن) به کار می‌رود و در طرح OpenAPI اثری ندارد. شیم مقدار
+    core_client.ACTING_PREFIX را می‌گذارد و نامش در خروجی ثبت می‌شود تا پنهان نماند."""
+    if os.environ.get("QX_SNAPSHOT_SHIMS") != "1":
+        return []
+    import budget_svc.auth as auth  # noqa: PLC0415
+    if hasattr(auth, "ACTING_PREFIX_TOKEN"):
+        return []
+    from budget_svc.core_client import ACTING_PREFIX  # noqa: PLC0415
+    auth.ACTING_PREFIX_TOKEN = ACTING_PREFIX
+    print("⚠ شیم آزمون: budget_svc.auth.ACTING_PREFIX_TOKEN = core_client.ACTING_PREFIX (فقط برای استخراج OpenAPI)")
+    return ["budget_svc.auth.ACTING_PREFIX_TOKEN=core_client.ACTING_PREFIX"]
 
 
 _PARAM = re.compile(r"\{[^}/]+\}")
@@ -148,7 +175,8 @@ def main() -> int:
         _dump("openapi.core.json", d["core"]["openapi"])
         _dump("openapi.budget.json", d["budget"]["openapi"])
         rt = {"core": d["core"]["routes"], "budget": d["budget"]["routes"],
-              "counts": {"core": len(d["core"]["routes"]), "budget": len(d["budget"]["routes"])}}
+              "counts": {"core": len(d["core"]["routes"]), "budget": len(d["budget"]["routes"])},
+              "shims": d["shims"]}
         print(_dump("routes.runtime.json", rt), rt["counts"])
     elif cmd == "probe":
         d = probe(sys.argv[2], sys.argv[3])

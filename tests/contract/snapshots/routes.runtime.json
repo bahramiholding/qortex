@@ -1,0 +1,2694 @@
+{
+ "budget": [
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_activities",
+   "path": "/api/v1/budget/activities",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_activity",
+   "path": "/api/v1/budget/activities",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_arrears",
+   "path": "/api/v1/budget/arrears",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_arrears",
+   "path": "/api/v1/budget/arrears",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "backup_json",
+   "path": "/api/v1/budget/backup.json",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_budgets",
+   "path": "/api/v1/budget/budgets",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_budget",
+   "path": "/api/v1/budget/budgets",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "import_template",
+   "path": "/api/v1/budget/budgets/import",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_budget",
+   "path": "/api/v1/budget/budgets/{budget_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_budget",
+   "path": "/api/v1/budget/budgets/{budget_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "patch_budget",
+   "path": "/api/v1/budget/budgets/{budget_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "post_actuals",
+   "path": "/api/v1/budget/budgets/{budget_id}/actuals",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "upload_actuals",
+   "path": "/api/v1/budget/budgets/{budget_id}/actuals/upload",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "alerts",
+   "path": "/api/v1/budget/budgets/{budget_id}/alerts",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_allotments",
+   "path": "/api/v1/budget/budgets/{budget_id}/allotments",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "set_allotments",
+   "path": "/api/v1/budget/budgets/{budget_id}/allotments",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "approve",
+   "path": "/api/v1/budget/budgets/{budget_id}/approve",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_changes",
+   "path": "/api/v1/budget/budgets/{budget_id}/changes",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_change",
+   "path": "/api/v1/budget/budgets/{budget_id}/changes",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "decide_change",
+   "path": "/api/v1/budget/budgets/{budget_id}/changes/{change_id}/approve",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "close",
+   "path": "/api/v1/budget/budgets/{budget_id}/close",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "close_approve",
+   "path": "/api/v1/budget/budgets/{budget_id}/close/approve",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "closing_report",
+   "path": "/api/v1/budget/budgets/{budget_id}/closing-report",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "compute_all",
+   "path": "/api/v1/budget/budgets/{budget_id}/compute",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "execute",
+   "path": "/api/v1/budget/budgets/{budget_id}/execute",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_xlsx",
+   "path": "/api/v1/budget/budgets/{budget_id}/export.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_flow",
+   "path": "/api/v1/budget/budgets/{budget_id}/flow",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "flow_decision",
+   "path": "/api/v1/budget/budgets/{budget_id}/flow/decision",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "history",
+   "path": "/api/v1/budget/budgets/{budget_id}/history",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_line",
+   "path": "/api/v1/budget/budgets/{budget_id}/lines",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_line",
+   "path": "/api/v1/budget/budgets/{budget_id}/lines/{line_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_line",
+   "path": "/api/v1/budget/budgets/{budget_id}/lines/{line_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "closing_note",
+   "path": "/api/v1/budget/budgets/{budget_id}/lines/{line_id}/closing-note",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "compute_line",
+   "path": "/api/v1/budget/budgets/{budget_id}/lines/{line_id}/compute",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "monitor",
+   "path": "/api/v1/budget/budgets/{budget_id}/monitor",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_projects",
+   "path": "/api/v1/budget/budgets/{budget_id}/projects",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_project",
+   "path": "/api/v1/budget/budgets/{budget_id}/projects",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_project",
+   "path": "/api/v1/budget/budgets/{budget_id}/projects/{project_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_project",
+   "path": "/api/v1/budget/budgets/{budget_id}/projects/{project_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "project_progress",
+   "path": "/api/v1/budget/budgets/{budget_id}/projects/{project_id}/progress",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "report_pdf",
+   "path": "/api/v1/budget/budgets/{budget_id}/report.pdf",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "return_",
+   "path": "/api/v1/budget/budgets/{budget_id}/return",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "review",
+   "path": "/api/v1/budget/budgets/{budget_id}/review",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "submit",
+   "path": "/api/v1/budget/budgets/{budget_id}/submit",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "validate",
+   "path": "/api/v1/budget/budgets/{budget_id}/validate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_chart",
+   "path": "/api/v1/budget/chart",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_chart",
+   "path": "/api/v1/budget/chart",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "patch_chart",
+   "path": "/api/v1/budget/chart/{node_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "directory",
+   "path": "/api/v1/budget/directory",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "swagger_ui_html",
+   "path": "/api/v1/budget/docs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "flow_inbox",
+   "path": "/api/v1/budget/flow/inbox",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "health",
+   "path": "/api/v1/budget/health",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "ready",
+   "path": "/api/v1/budget/health/ready",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "me",
+   "path": "/api/v1/budget/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_members",
+   "path": "/api/v1/budget/members",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "set_member",
+   "path": "/api/v1/budget/members",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "remove_member",
+   "path": "/api/v1/budget/members/{user_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "openapi",
+   "path": "/api/v1/budget/openapi.json",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_pipelines",
+   "path": "/api/v1/budget/pipelines",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_pipeline",
+   "path": "/api/v1/budget/pipelines",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_pipeline",
+   "path": "/api/v1/budget/pipelines/{pipeline_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_pipeline",
+   "path": "/api/v1/budget/pipelines/{pipeline_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "upload_price_list",
+   "path": "/api/v1/budget/price-list",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_profile",
+   "path": "/api/v1/budget/profile",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "write_profile",
+   "path": "/api/v1/budget/profile",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reporting_export",
+   "path": "/api/v1/budget/reporting/export",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reporting_run",
+   "path": "/api/v1/budget/reporting/run",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "runs_list",
+   "path": "/api/v1/budget/reporting/runs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "runs_download",
+   "path": "/api/v1/budget/reporting/runs/{run_id}/download",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "saved_list",
+   "path": "/api/v1/budget/reporting/saved",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "saved_create",
+   "path": "/api/v1/budget/reporting/saved",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "saved_delete",
+   "path": "/api/v1/budget/reporting/saved/{rid}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "saved_update",
+   "path": "/api/v1/budget/reporting/saved/{rid}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "saved_run",
+   "path": "/api/v1/budget/reporting/saved/{rid}/run",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "reporting_subjects",
+   "path": "/api/v1/budget/reporting/subjects",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "compare_json",
+   "path": "/api/v1/budget/reports/compare",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "compare",
+   "path": "/api/v1/budget/reports/compare.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "timeline",
+   "path": "/api/v1/budget/reports/timeline",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "template_xlsx",
+   "path": "/api/v1/budget/template.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "ready_internal",
+   "path": "/health/ready",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "metrics",
+   "path": "/metrics",
+   "status_code": null
+  }
+ ],
+ "core": [
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_due_organizations",
+   "path": "/api/v1/access-review/due",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_audit_logs",
+   "path": "/api/v1/admin/audit-logs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "crisis_lockdown_org",
+   "path": "/api/v1/admin/crisis/lockdown-org/{org_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "full_health",
+   "path": "/api/v1/admin/health/full",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_org_member_activity",
+   "path": "/api/v1/admin/org/{org_id}/activity",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_all_orgs",
+   "path": "/api/v1/admin/orgs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_org_license",
+   "path": "/api/v1/admin/orgs/{org_id}/license",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "system_stats",
+   "path": "/api/v1/admin/stats",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "analyze",
+   "path": "/api/v1/ai/{proposal_id}/analyze",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "analyze_full",
+   "path": "/api/v1/ai/{proposal_id}/analyze/full",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "analyze_stream",
+   "path": "/api/v1/ai/{proposal_id}/analyze/stream",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "clear_ai_cache",
+   "path": "/api/v1/ai/{proposal_id}/cache",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "compare_proposals",
+   "path": "/api/v1/analytics/compare",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "convert_currency",
+   "path": "/api/v1/analytics/currency/convert",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_currency_rates",
+   "path": "/api/v1/analytics/currency/rates",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "convert_proposal_kpis",
+   "path": "/api/v1/analytics/{proposal_id}/convert-kpis",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "predict_proposal",
+   "path": "/api/v1/analytics/{proposal_id}/predict",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_grants",
+   "path": "/api/v1/api-access/grants",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_grant",
+   "path": "/api/v1/api-access/grants/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "revoke_grant",
+   "path": "/api/v1/api-access/grants/{org_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "upsert_grant",
+   "path": "/api/v1/api-access/grants/{org_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "disable_2fa",
+   "path": "/api/v1/auth/2fa/disable",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "enable_2fa",
+   "path": "/api/v1/auth/2fa/enable",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "regenerate_recovery_codes",
+   "path": "/api/v1/auth/2fa/recovery-codes",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "verify_2fa",
+   "path": "/api/v1/auth/2fa/verify",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_captcha",
+   "path": "/api/v1/auth/captcha",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "request_email_reset",
+   "path": "/api/v1/auth/email/request",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reset_with_email_code",
+   "path": "/api/v1/auth/email/reset",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "login",
+   "path": "/api/v1/auth/login",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "logout",
+   "path": "/api/v1/auth/logout",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "me",
+   "path": "/api/v1/auth/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "refresh_token",
+   "path": "/api/v1/auth/refresh",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "register",
+   "path": "/api/v1/auth/register",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "reset_methods",
+   "path": "/api/v1/auth/reset-methods",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "security_status",
+   "path": "/api/v1/auth/security-status",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "gdrive_callback",
+   "path": "/api/v1/backup/google-drive/callback",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_org_backups",
+   "path": "/api/v1/backup/org/{org_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "trigger_org_backup",
+   "path": "/api/v1/backup/org/{org_id}",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_org_backup_config",
+   "path": "/api/v1/backup/org/{org_id}/config",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "set_org_backup_config",
+   "path": "/api/v1/backup/org/{org_id}/config",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "gdrive_connect",
+   "path": "/api/v1/backup/org/{org_id}/google-drive/connect",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "gdrive_disconnect",
+   "path": "/api/v1/backup/org/{org_id}/google-drive/disconnect",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_platform_backups",
+   "path": "/api/v1/backup/platform",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "trigger_platform_backup",
+   "path": "/api/v1/backup/platform",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "download_backup",
+   "path": "/api/v1/backup/{job_id}/download",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "calculate",
+   "path": "/api/v1/calc/proposals",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_documents",
+   "path": "/api/v1/documents/",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "upload_document",
+   "path": "/api/v1/documents/upload",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_document",
+   "path": "/api/v1/documents/{doc_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "download_document",
+   "path": "/api/v1/documents/{doc_id}/download",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_download_url",
+   "path": "/api/v1/documents/{doc_id}/url",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "buy_addons",
+   "path": "/api/v1/entitlements/licenses/{license_id}/addons",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_entitlement",
+   "path": "/api/v1/entitlements/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "quote",
+   "path": "/api/v1/entitlements/quote",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_rates",
+   "path": "/api/v1/entitlements/rates",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "write_rates",
+   "path": "/api/v1/entitlements/rates",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "export_draft",
+   "path": "/api/v1/exports/draft.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "import_proposal",
+   "path": "/api/v1/exports/proposals/import",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_proposal",
+   "path": "/api/v1/exports/proposals/{proposal_id}.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "download_template",
+   "path": "/api/v1/exports/template.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "health",
+   "path": "/api/v1/health",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "user_context",
+   "path": "/api/v1/internal/budget/context",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "POST",
+   "name": "budget_event",
+   "path": "/api/v1/internal/budget/events",
+   "status_code": 202
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "org_users",
+   "path": "/api/v1/internal/budget/org-users",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "POST",
+   "name": "consume_usage",
+   "path": "/api/v1/internal/budget/usage",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "POST",
+   "name": "refund_usage",
+   "path": "/api/v1/internal/budget/usage/refund",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_discount_codes",
+   "path": "/api/v1/licensing/admin/discount-codes",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_discount_code",
+   "path": "/api/v1/licensing/admin/discount-codes",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_gateway_presets",
+   "path": "/api/v1/licensing/admin/gateway-presets",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "search_licenses_endpoint",
+   "path": "/api/v1/licensing/admin/licenses",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "grant_license_endpoint",
+   "path": "/api/v1/licensing/admin/licenses/grant",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "license_stats_endpoint",
+   "path": "/api/v1/licensing/admin/licenses/stats",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "adjust_license_endpoint",
+   "path": "/api/v1/licensing/admin/licenses/{license_id}/adjust",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "toggle_license_status_endpoint",
+   "path": "/api/v1/licensing/admin/licenses/{license_id}/status",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_payment_gateways",
+   "path": "/api/v1/licensing/admin/payment-gateways",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_payment_gateway",
+   "path": "/api/v1/licensing/admin/payment-gateways",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_payment_gateway",
+   "path": "/api/v1/licensing/admin/payment-gateways/{gateway_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_payment_gateway",
+   "path": "/api/v1/licensing/admin/payment-gateways/{gateway_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "test_payment_gateway",
+   "path": "/api/v1/licensing/admin/payment-gateways/{gateway_id}/test",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_payment_transactions",
+   "path": "/api/v1/licensing/admin/payment-transactions",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_plan_categories",
+   "path": "/api/v1/licensing/admin/plan-categories",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_plan_category",
+   "path": "/api/v1/licensing/admin/plan-categories",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_sms_providers",
+   "path": "/api/v1/licensing/admin/sms-providers",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_sms_provider",
+   "path": "/api/v1/licensing/admin/sms-providers",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_sms_provider",
+   "path": "/api/v1/licensing/admin/sms-providers/{provider_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_sms_provider",
+   "path": "/api/v1/licensing/admin/sms-providers/{provider_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "test_sms_provider",
+   "path": "/api/v1/licensing/admin/sms-providers/{provider_id}/test",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "login_with_sms",
+   "path": "/api/v1/licensing/auth/sms/login",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "register_with_sms",
+   "path": "/api/v1/licensing/auth/sms/register",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "request_sms_otp",
+   "path": "/api/v1/licensing/auth/sms/request-otp",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reset_password_with_sms",
+   "path": "/api/v1/licensing/auth/sms/reset-password",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "verify_sms_otp",
+   "path": "/api/v1/licensing/auth/sms/verify-otp",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "payment_callback",
+   "path": "/api/v1/licensing/payments/callback",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "payment_callback_post",
+   "path": "/api/v1/licensing/payments/callback",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "initiate_payment",
+   "path": "/api/v1/licensing/payments/{purchase_id}/initiate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "payment_redirect",
+   "path": "/api/v1/licensing/payments/{txn_id}/redirect",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_active_plans",
+   "path": "/api/v1/licensing/plans",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_plan",
+   "path": "/api/v1/licensing/plans",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_all_plans",
+   "path": "/api/v1/licensing/plans/all",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_plan",
+   "path": "/api/v1/licensing/plans/{plan_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "all_purchase_requests",
+   "path": "/api/v1/licensing/purchase-requests",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_purchase_request",
+   "path": "/api/v1/licensing/purchase-requests",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_purchase_requests",
+   "path": "/api/v1/licensing/purchase-requests/mine",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "approve_purchase_request",
+   "path": "/api/v1/licensing/purchase-requests/{purchase_id}/approve",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "cancel_purchase_request",
+   "path": "/api/v1/licensing/purchase-requests/{purchase_id}/cancel",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reject_purchase_request",
+   "path": "/api/v1/licensing/purchase-requests/{purchase_id}/reject",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_observers",
+   "path": "/api/v1/observers/proposals/{proposal_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "invite_observer",
+   "path": "/api/v1/observers/proposals/{proposal_id}/invite",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "redeem_observer_invite",
+   "path": "/api/v1/observers/redeem",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "revoke_observer",
+   "path": "/api/v1/observers/{observer_id}/revoke",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "dissolve_hierarchy_link",
+   "path": "/api/v1/org-hierarchy/links/{link_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "respond_hierarchy_link",
+   "path": "/api/v1/org-hierarchy/links/{link_id}/respond",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_ancestors",
+   "path": "/api/v1/org-hierarchy/{org_id}/ancestors",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_descendants",
+   "path": "/api/v1/org-hierarchy/{org_id}/descendants",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_hierarchy_links",
+   "path": "/api/v1/org-hierarchy/{org_id}/links",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "request_hierarchy_link",
+   "path": "/api/v1/org-hierarchy/{org_id}/request",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_organization",
+   "path": "/api/v1/organizations",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_my_org",
+   "path": "/api/v1/organizations/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_org",
+   "path": "/api/v1/organizations/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "org_stats",
+   "path": "/api/v1/organizations/me/stats",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_access_review",
+   "path": "/api/v1/orgs/{org_id}/access-review",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "confirm_access_review",
+   "path": "/api/v1/orgs/{org_id}/access-review/confirm",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_trash_settings",
+   "path": "/api/v1/orgs/{org_id}/trash-settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_trash_settings",
+   "path": "/api/v1/orgs/{org_id}/trash-settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "clear_override",
+   "path": "/api/v1/orgs/{org_id}/validation-override",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_override",
+   "path": "/api/v1/orgs/{org_id}/validation-override",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "set_override",
+   "path": "/api/v1/orgs/{org_id}/validation-override",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "effective_settings",
+   "path": "/api/v1/platform/effective-settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_toggles",
+   "path": "/api/v1/platform/toggles",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "write_toggles",
+   "path": "/api/v1/platform/toggles",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_erasure_requests",
+   "path": "/api/v1/privacy/erasure-requests",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_erasure_request",
+   "path": "/api/v1/privacy/erasure-requests",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "run_due_erasures",
+   "path": "/api/v1/privacy/erasure-requests/run-due",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "cancel_erasure_request",
+   "path": "/api/v1/privacy/erasure-requests/{request_id}/cancel",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "review_erasure_request",
+   "path": "/api/v1/privacy/erasure-requests/{request_id}/review",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_my_data",
+   "path": "/api/v1/privacy/me/export",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_user_data",
+   "path": "/api/v1/privacy/users/{user_id}/export",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_proposals",
+   "path": "/api/v1/proposals/",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_proposal",
+   "path": "/api/v1/proposals/",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "proposals_bundle",
+   "path": "/api/v1/proposals/bundle",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "import_proposal_excel",
+   "path": "/api/v1/proposals/import-excel",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_saved_filters",
+   "path": "/api/v1/proposals/saved-filters",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_saved_filter",
+   "path": "/api/v1/proposals/saved-filters",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_saved_filter",
+   "path": "/api/v1/proposals/saved-filters/{filter_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "search_proposals",
+   "path": "/api/v1/proposals/search",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_search_csv",
+   "path": "/api/v1/proposals/search/export.csv",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_search_xlsx",
+   "path": "/api/v1/proposals/search/export.xlsx",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_calculation_result",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/calculate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "calculate_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/calculate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_comments",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/comments",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_comment",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/comments",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "export_proposal_excel",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/export-excel",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "unlock_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/lock",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "lock_proposal",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/lock",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_versions",
+   "path": "/api/v1/proposals/{proposal_id:uuid}/versions",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "archive",
+   "path": "/api/v1/proposals/{proposal_id}/archive",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "force_submit",
+   "path": "/api/v1/proposals/{proposal_id}/force-submit",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "purge",
+   "path": "/api/v1/proposals/{proposal_id}/purge",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "request_purge",
+   "path": "/api/v1/proposals/{proposal_id}/purge-request",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "restore",
+   "path": "/api/v1/proposals/{proposal_id}/restore",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_shares",
+   "path": "/api/v1/proposals/{proposal_id}/share",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "share_proposal",
+   "path": "/api/v1/proposals/{proposal_id}/share",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "revoke_share",
+   "path": "/api/v1/proposals/{proposal_id}/share/{user_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "trash",
+   "path": "/api/v1/proposals/{proposal_id}/trash",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "unarchive",
+   "path": "/api/v1/proposals/{proposal_id}/unarchive",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "validate_proposal",
+   "path": "/api/v1/proposals/{proposal_id}/validate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "public_plans",
+   "path": "/api/v1/public/plans",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "public_rates",
+   "path": "/api/v1/public/rates",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "public_site_content",
+   "path": "/api/v1/public/site-content",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "public_stats",
+   "path": "/api/v1/public/stats",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_purge_requests",
+   "path": "/api/v1/purge-requests",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "review_purge_request",
+   "path": "/api/v1/purge-requests/{request_id}/review",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "export",
+   "path": "/api/v1/reporting/export",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "print_view",
+   "path": "/api/v1/reporting/print",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "run",
+   "path": "/api/v1/reporting/run",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_runs",
+   "path": "/api/v1/reporting/runs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "download_run",
+   "path": "/api/v1/reporting/runs/{run_id}/download",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_saved",
+   "path": "/api/v1/reporting/saved",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_saved",
+   "path": "/api/v1/reporting/saved",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_saved",
+   "path": "/api/v1/reporting/saved/{report_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_saved",
+   "path": "/api/v1/reporting/saved/{report_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "run_saved",
+   "path": "/api/v1/reporting/saved/{report_id}/run",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_subjects",
+   "path": "/api/v1/reporting/subjects",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "generate_report",
+   "path": "/api/v1/reports/{proposal_id}/generate",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "preview_report",
+   "path": "/api/v1/reports/{proposal_id}/preview",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_site_content",
+   "path": "/api/v1/site/content",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "write_site_content",
+   "path": "/api/v1/site/content",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "rollback_site_content",
+   "path": "/api/v1/site/content/rollback",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "read_current_terms",
+   "path": "/api/v1/site/terms/current",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_tickets",
+   "path": "/api/v1/tickets",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_ticket",
+   "path": "/api/v1/tickets",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_abuse_reports",
+   "path": "/api/v1/tickets/abuse-reports",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "report_abuse",
+   "path": "/api/v1/tickets/abuse-reports",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "review_abuse_report",
+   "path": "/api/v1/tickets/abuse-reports/{report_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_categories",
+   "path": "/api/v1/tickets/categories",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_category",
+   "path": "/api/v1/tickets/categories",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_category",
+   "path": "/api/v1/tickets/categories/{category_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_organizations",
+   "path": "/api/v1/tickets/my-organizations",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_members",
+   "path": "/api/v1/tickets/orgs/{org_id}/members",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_member",
+   "path": "/api/v1/tickets/orgs/{org_id}/members",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "leave_org",
+   "path": "/api/v1/tickets/orgs/{org_id}/members/leave",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "remove_member",
+   "path": "/api/v1/tickets/orgs/{org_id}/members/{user_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_member",
+   "path": "/api/v1/tickets/orgs/{org_id}/members/{user_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_org_settings",
+   "path": "/api/v1/tickets/orgs/{org_id}/settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_org_settings",
+   "path": "/api/v1/tickets/orgs/{org_id}/settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_support_agents",
+   "path": "/api/v1/tickets/support-agents",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "tag_support_agent",
+   "path": "/api/v1/tickets/support-agents",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "untag_support_agent",
+   "path": "/api/v1/tickets/support-agents/{user_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_ticket",
+   "path": "/api/v1/tickets/{ticket_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_ticket",
+   "path": "/api/v1/tickets/{ticket_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_ticket",
+   "path": "/api/v1/tickets/{ticket_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "assignable_users",
+   "path": "/api/v1/tickets/{ticket_id}/assignable-users",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "download_attachment",
+   "path": "/api/v1/tickets/{ticket_id}/attachments/{attachment_id}/download",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_attachment_url",
+   "path": "/api/v1/tickets/{ticket_id}/attachments/{attachment_id}/download-url",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "ticket_history",
+   "path": "/api/v1/tickets/{ticket_id}/history",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_message",
+   "path": "/api/v1/tickets/{ticket_id}/messages",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "upload_attachments",
+   "path": "/api/v1/tickets/{ticket_id}/messages/{message_id}/attachments",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "change_status",
+   "path": "/api/v1/tickets/{ticket_id}/status",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_watchers",
+   "path": "/api/v1/tickets/{ticket_id}/watchers",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_watcher",
+   "path": "/api/v1/tickets/{ticket_id}/watchers",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "remove_watcher",
+   "path": "/api/v1/tickets/{ticket_id}/watchers/{watcher_user_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_trash",
+   "path": "/api/v1/trash",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "broadcast_alert",
+   "path": "/api/v1/user-mgmt/alerts/broadcast",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_alerts",
+   "path": "/api/v1/user-mgmt/alerts/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "mark_alert_read",
+   "path": "/api/v1/user-mgmt/alerts/{alert_id}/read",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "analytics_for_org",
+   "path": "/api/v1/user-mgmt/analytics/orgs/{org_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "analytics_overview",
+   "path": "/api/v1/user-mgmt/analytics/overview",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_api_keys",
+   "path": "/api/v1/user-mgmt/api-keys",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_api_key",
+   "path": "/api/v1/user-mgmt/api-keys",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "revoke_api_key",
+   "path": "/api/v1/user-mgmt/api-keys/{key_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_my_avatar",
+   "path": "/api/v1/user-mgmt/me/avatar",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "upload_my_avatar",
+   "path": "/api/v1/user-mgmt/me/avatar",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_my_profile",
+   "path": "/api/v1/user-mgmt/me/profile",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_my_profile",
+   "path": "/api/v1/user-mgmt/me/profile",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_terms_acceptances",
+   "path": "/api/v1/user-mgmt/me/terms-acceptances",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "accept_terms",
+   "path": "/api/v1/user-mgmt/me/terms-acceptances",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_departments",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/departments",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_department",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/departments",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_department",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/departments/{department_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_department",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/departments/{department_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_org_security_settings",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/security-settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "put_org_security_settings",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/security-settings",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_org_tags",
+   "path": "/api/v1/user-mgmt/orgs/{org_id}/tags",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_permissions",
+   "path": "/api/v1/user-mgmt/permissions",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_referral_links",
+   "path": "/api/v1/user-mgmt/referral-links",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_referral_link",
+   "path": "/api/v1/user-mgmt/referral-links",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "join_with_referral_link",
+   "path": "/api/v1/user-mgmt/referral-links/redeem",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_referral_link",
+   "path": "/api/v1/user-mgmt/referral-links/{link_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "toggle_referral_link",
+   "path": "/api/v1/user-mgmt/referral-links/{link_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "register",
+   "path": "/api/v1/user-mgmt/register",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_roles",
+   "path": "/api/v1/user-mgmt/roles",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_role",
+   "path": "/api/v1/user-mgmt/roles",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_role",
+   "path": "/api/v1/user-mgmt/roles/{role_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_role",
+   "path": "/api/v1/user-mgmt/roles/{role_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_users",
+   "path": "/api/v1/user-mgmt/users",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_user_detail",
+   "path": "/api/v1/user-mgmt/users/{user_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "activate_user",
+   "path": "/api/v1/user-mgmt/users/{user_id}/activate",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "user_activity",
+   "path": "/api/v1/user-mgmt/users/{user_id}/activity",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_user_avatar",
+   "path": "/api/v1/user-mgmt/users/{user_id}/avatar",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "deactivate_user",
+   "path": "/api/v1/user-mgmt/users/{user_id}/deactivate",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "set_user_department",
+   "path": "/api/v1/user-mgmt/users/{user_id}/department",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_user_organizations",
+   "path": "/api/v1/user-mgmt/users/{user_id}/organizations",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_user_profile",
+   "path": "/api/v1/user-mgmt/users/{user_id}/profile",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reset_user_2fa",
+   "path": "/api/v1/user-mgmt/users/{user_id}/reset-2fa",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_user_roles",
+   "path": "/api/v1/user-mgmt/users/{user_id}/roles",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "assign_role",
+   "path": "/api/v1/user-mgmt/users/{user_id}/roles",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "revoke_role",
+   "path": "/api/v1/user-mgmt/users/{user_id}/roles/{assignment_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "send_password_reset",
+   "path": "/api/v1/user-mgmt/users/{user_id}/send-password-reset",
+   "status_code": 200
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "add_tag",
+   "path": "/api/v1/user-mgmt/users/{user_id}/tags",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "remove_tag",
+   "path": "/api/v1/user-mgmt/users/{user_id}/tags/{tag_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_users",
+   "path": "/api/v1/users",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "invite_user",
+   "path": "/api/v1/users/invite",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_my_profile",
+   "path": "/api/v1/users/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "update_profile",
+   "path": "/api/v1/users/me",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "change_password",
+   "path": "/api/v1/users/me/password",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "deactivate_user",
+   "path": "/api/v1/users/{target_user_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "change_user_role",
+   "path": "/api/v1/users/{target_user_id}/role",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_rules",
+   "path": "/api/v1/validation-rules",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "create_rule",
+   "path": "/api/v1/validation-rules",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "DELETE",
+   "name": "delete_rule",
+   "path": "/api/v1/validation-rules/{rule_id}",
+   "status_code": 204
+  },
+  {
+   "include_in_schema": true,
+   "method": "PATCH",
+   "name": "update_rule",
+   "path": "/api/v1/validation-rules/{rule_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "list_workflows",
+   "path": "/api/v1/workflow/",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "my_pending_actions",
+   "path": "/api/v1/workflow/pending",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_workflow_status",
+   "path": "/api/v1/workflow/{proposal_id}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "approve_step",
+   "path": "/api/v1/workflow/{proposal_id}/approve",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_workflow_history",
+   "path": "/api/v1/workflow/{proposal_id}/history",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "reject_proposal",
+   "path": "/api/v1/workflow/{proposal_id}/reject",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "resubmit",
+   "path": "/api/v1/workflow/{proposal_id}/resubmit",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "request_revision",
+   "path": "/api/v1/workflow/{proposal_id}/revise",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "POST",
+   "name": "start_workflow",
+   "path": "/api/v1/workflow/{proposal_id}/start",
+   "status_code": 201
+  },
+  {
+   "include_in_schema": true,
+   "method": "GET",
+   "name": "get_doc",
+   "path": "/api/v1/workspace/{key}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": true,
+   "method": "PUT",
+   "name": "put_doc",
+   "path": "/api/v1/workspace/{key}",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "swagger_ui_html",
+   "path": "/docs",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "swagger_ui_redirect",
+   "path": "/docs/oauth2-redirect",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "health",
+   "path": "/health",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "readiness",
+   "path": "/health/ready",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "metrics",
+   "path": "/metrics",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "openapi",
+   "path": "/openapi.json",
+   "status_code": null
+  },
+  {
+   "include_in_schema": false,
+   "method": "GET",
+   "name": "redoc_html",
+   "path": "/redoc",
+   "status_code": null
+  }
+ ],
+ "counts": {
+  "budget": 81,
+  "core": 302
+ },
+ "shims": [
+  "budget_svc.auth.ACTING_PREFIX_TOKEN=core_client.ACTING_PREFIX"
+ ]
+}
