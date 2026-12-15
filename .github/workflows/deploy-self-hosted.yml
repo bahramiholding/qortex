@@ -1,0 +1,43 @@
+# ═══════════════════════════════════════════════════════════════════
+#  کورتکس پلاس — استقرار با «اجراکنندهٔ خودمیزبان» (Self-hosted runner)
+#  جایگزین deploy.yml برای وقتی که GitHub نمی‌تواند با SSH به سرور برسد
+#  (مثلاً محدودیت دسترسی بین‌المللی به سرور داخلی). در این روش خودِ سرور به GitHub
+#  وصل می‌شود و کار را برمی‌دارد؛ هیچ درگاهی لازم نیست از بیرون باز باشد.
+#
+#  پیش‌نیاز: اجراکننده را روی سرور نصب کنید (راهنمای CI/CD، بخش «روش دوم»)
+#  و برچسب qortex-vps را به آن بدهید. تا وقتی نصب نشده، این گردش‌کار در صف می‌ماند.
+#  فقط دستی اجرا می‌شود تا با deploy.yml هم‌زمان نشود؛ اگر این روش را برگزیدید،
+#  بخش on را مانند deploy.yml کنید و deploy.yml را غیرفعال کنید.
+# ═══════════════════════════════════════════════════════════════════
+name: Deploy (self-hosted)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, qortex-vps]
+    environment: production
+    timeout-minutes: 40
+    steps:
+      - name: به‌روزرسانی سرور
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          set -e
+          cd "$DEPLOY_PATH"
+          git fetch --prune origin main
+          git checkout -q main
+          git merge --ff-only origin/main
+          echo "نسخهٔ کد: $(git log -1 --format='%h %s')"
+          bash update.sh
+      - name: سنجش سلامت
+        if: ${{ vars.SITE_URL != '' }}
+        run: curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "${{ vars.SITE_URL }}/api/v1/health"

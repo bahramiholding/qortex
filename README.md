@@ -1,0 +1,67 @@
+# کورتکس پلاس — Qortex Plus
+
+سامانهٔ SaaS تدوین طرح تجاری و بودجهٔ سالانه، با سایت معرفی، پنل سازمان‌ها و پنل سوپرادمین.
+
+## ساختار
+
+| پوشه | چیست |
+| --- | --- |
+| `frontend/` | سایت معرفی و کنسول (Next.js 15) |
+| `backend/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
+| `services/budget/` | ریزسرویس بودجهٔ سالانه |
+| `tools/predeploy/` | آزمون‌های پیش از استقرار، اسکرین‌شات و `run-all.sh` |
+| `.github/workflows/` | آزمون خودکار (CI) و استقرار خودکار (CD) |
+
+### ماژول‌های بک‌اند (از v8.4.0)
+
+سه روتر بزرگ به بسته‌های جدا با فایل‌های کوچک و یک‌موضوعی تفکیک شده‌اند (نشانی‌های API همان است):
+
+| بسته | فایل‌ها |
+| --- | --- |
+| `backend/app/routers/licensing/` | `schemas`، `_common`، `sms_auth`، `plans`، `purchases`، `payments`، `admin_gateways`، `admin_catalog`، `admin_licenses` |
+| `backend/app/routers/user_management/` | `_common`، `accounts`، `profiles`، `roles`، `users_admin`، `org_structure`، `referral_links`، `api_keys`، `alerts`، `analytics` |
+| `backend/app/routers/tickets/` | `_common`، `memberships`، `administration`، `moderation`، `tickets_core`، `messages` |
+
+توضیح هر فایل در `__init__.py` همان بسته است. قاعده‌های خالص (بی پایگاه‌داده) در `app/services/*_rules.py` اند.
+
+## نسخه
+
+نسخهٔ فعلی: **8.4.2**
+- تغییرات هر نسخه در `CHANGES-v*-FA.md` است.
+- چک‌لیست همهٔ باگ‌های رفع‌شده و وضعیتشان در هر نسخه در `CHECKLIST-v8.4.2-FA.md` است.
+- برای اجرای دوبارهٔ چک‌لیست: `python3 tools/predeploy/regression/run_checklist.py --md checklist.md`
+- آزمون و دیباگ کامل (برای نشست تازه): `TEST-DEBUG-PLAYBOOK-FA.md`؛ همهٔ آزمون‌های محلی با یک دستور: `bash tools/predeploy/local/full-run.sh`
+
+## نصب و به‌روزرسانی روی سرور
+
+```bash
+sudo bash install.sh example.com           # نصب نخست (پشتیبان روزانه را هم زمان‌بندی می‌کند)
+sudo bash update.sh                         # هر به‌روزرسانی: پشتیبان ← ساخت ← اجرا ← بررسی نسخه و مهاجرت‌ها
+sudo bash tools/server-status.sh            # گزارش وضعیت سرور (سرویس‌ها، نسخه، پایگاه‌داده، پشتیبان، گواهی، خطاها)
+sudo bash tools/backup/verify-backup.sh     # تازه‌ترین پشتیبان را روی پایگاه موقت بازیابی و شمارش می‌کند
+sudo bash tools/backup/restore.sh           # بازیابی در روز حادثه (بی گزینه فقط پیش‌نمایش؛ با --yes-replace-live-data واقعی)
+sudo bash tools/predeploy/run-all.sh        # همهٔ آزمون‌ها روی سرور
+sudo bash tools/monitor/health-alert.sh --install   # هشدار خودکار سلامت هر ۱۵ دقیقه (فرمان ارسال: ALERT_CMD در .env)
+sudo bash tools/monitor/stack/up.sh         # اختیاری: نمودار و هشدار زنده (Prometheus، Grafana) — tools/monitor/stack/README-FA.md
+```
+
+پشتیبان هر روز ساعت ۳:۳۰ گرفته می‌شود (`BACKUP_SCHEDULE` در `.env`) و ۱۴ نسخهٔ آخر می‌ماند (`BACKUP_KEEP`).
+وضعیت زمان‌بندی: `sudo bash tools/backup/schedule.sh --status`.
+نسخهٔ بیرون از سرور: `BACKUP_OFFSITE_CMD` در `.env` (نمونه‌ها در `CHANGES-v8.3.8-FA.md`).
+گزارش ممیزی امنیت و معماری (به‌روز تا v8.3.10): `AUDIT-v8.3.10-FA.md`؛ گزارش آزمون، دیباگ و تفکیک ماژول‌ها v8.4.0: `REPORT-v8.4.0-FA.md`؛ آزمون عملکردی جریان‌ها و قرارداد هسته و بودجه v8.4.1: `REPORT-v8.4.1-FA.md`. ممیزی دوم (پیامک، کپچا، ورود، عضویت، ماتریس مجوز، قواعد طرح، محاسبات، بودجه) v8.4.2: `REPORT-v8.4.2-FA.md`؛ تعریف شاخص‌های مالی: `docs/FINANCE-FORMULAS-FA.md`؛ قرارداد رویداد بودجه: `contracts/budget-event.v1.schema.json`.
+رمز Redis (`REDIS_PASSWORD`) را `update.sh` بار اول خودش می‌سازد. مدیر پلتفرم باید ورود دومرحله‌ای داشته باشد.
+هر سازمان از «کاربران و دسترسی‌ها ← امنیت سازمان» می‌تواند ۲FA را برای مدیرانش اجباری و هوش مصنوعی بیرونی را خاموش کند.
+
+فایل‌های `.env` فقط روی سرورند و هرگز به مخزن نمی‌روند.
+
+## CI/CD
+
+با هر `git push` روی `main`، گردش‌کار **CI** آزمون‌ها را اجرا می‌کند و اگر همه سبز بود، **Deploy** سرور را به‌روز می‌کند.
+تا وقتی رازهای استقرار تنظیم نشده‌اند، Deploy بی‌خطا رد می‌شود و فقط یک یادداشت می‌گذارد.
+مخزن را **خصوصی (Private)** نگه دارید.
+رازهای لازم (`SSH_HOST`، `SSH_USER`، `SSH_KEY`، `SSH_PORT`، `DEPLOY_PATH`) و گام‌های راه‌اندازی در راهنمای تصویری CI/CD آمده‌اند.
+
+## چرخهٔ لایسنس
+
+ثبت‌نام ← ساخت سازمان ← درخواست پلن ← پرداخت (آنلاین یا دستی) ← تأیید سوپرادمین ← باز شدن طرح، بودجه و دعوت
+به اندازهٔ لایسنس (تعداد طرح، تعداد بودجه، کاربر، مدت و قابلیت‌ها).

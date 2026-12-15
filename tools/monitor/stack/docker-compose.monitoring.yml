@@ -1,0 +1,115 @@
+# پایش اختیاری کورتکس پلاس (v8.3.10) — Prometheus، Alertmanager، Grafana و سه گردآورندهٔ سنجه
+#
+# کاملاً جدا از سامانهٔ اصلی: پروژهٔ compose جدا (qortex-monitoring)، فایل جدا، و هیچ سرویسی از docker-compose.prod.yml
+# را نمی‌سازد، عوض نمی‌کند یا ری‌استارت نمی‌کند. update.sh و install.sh این فایل را نمی‌خوانند.
+# فقط با «sudo bash tools/monitor/stack/up.sh» روشن می‌شود و با «… up.sh --stop» خاموش؛ دادهٔ کاربران را نمی‌خواند.
+#
+#   • Prometheus و گردآورنده‌ها به شبکهٔ سامانهٔ اصلی وصل می‌شوند (فقط خواندنِ /metrics و آمار) — QX_APP_NETWORK را up.sh پیدا می‌کند
+#   • هیچ درگاهی بیرون باز نیست؛ Grafana فقط روی 127.0.0.1:3001 سرور است (با تونل SSH دیده می‌شود)
+#   • Alertmanager به‌طور پیش‌فرض پیامی نمی‌فرستد (alertmanager/alertmanager.yml)
+#   • نسخهٔ هر تصویر ثابت است؛ اگر رجیستری Docker در دسترس نباشد، up.sh پیش از هر تغییری متوقف می‌شود
+name: qortex-monitoring
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v2.55.1
+    # رمز /metrics (METRICS_TOKEN) در فایل ساخته می‌شود تا در پیکربندی و فرمان دیده نشود
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        umask 077 &&
+        printf '%s' "$$QX_CORE_METRICS_TOKEN" > /prometheus/.core_token &&
+        printf '%s' "$$QX_BUDGET_METRICS_TOKEN" > /prometheus/.budget_token &&
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus
+        --storage.tsdb.retention.time=15d --storage.tsdb.retention.size=2GB --web.listen-address=:9090
+    environment:
+      QX_CORE_METRICS_TOKEN: ${QX_CORE_METRICS_TOKEN:-}
+      QX_BUDGET_METRICS_TOKEN: ${QX_BUDGET_METRICS_TOKEN:-}
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    networks: [mon, app]
+    mem_limit: 512m
+
+  alertmanager:
+    <<: *hardening
+    image: prom/alertmanager:v0.27.0
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    networks: [mon]
+    mem_limit: 128m
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana-oss:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?رمز Grafana نیست — با up.sh اجرا کنید}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_COOKIE_SECURE: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks: [mon]
+    mem_limit: 256m
+
+  node-exporter:
+    <<: *hardening
+    image: prom/node-exporter:v1.8.2
+    command: ["--path.rootfs=/host", "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/docker/.+)($$|/)"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    networks: [mon]
+    mem_limit: 64m
+
+  postgres-exporter:
+    <<: *hardening
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    # نقش فقط‌خواندنیِ qortex_monitor (عضو pg_monitor): فقط آمار پایگاه، بی دسترسی به جدول‌های داده — up.sh می‌سازد
+    environment:
+      DATA_SOURCE_URI: db:5432/${QX_PG_DB:-qortex}?sslmode=disable
+      DATA_SOURCE_USER: qortex_monitor
+      DATA_SOURCE_PASS: ${QX_PG_MONITOR_PASSWORD:?رمز نقش پایش نیست — با up.sh اجرا کنید}
+    networks: [mon, app]
+    mem_limit: 64m
+
+  redis-exporter:
+    <<: *hardening
+    image: oliver006/redis_exporter:v1.66.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${QX_REDIS_PASSWORD:-}
+    networks: [mon, app]
+    mem_limit: 64m
+
+networks:
+  mon: {}
+  app:
+    external: true
+    name: ${QX_APP_NETWORK:?شبکهٔ سامانهٔ اصلی پیدا نشد — با up.sh اجرا کنید}
+
+volumes:
+  prometheus-data: {}
+  alertmanager-data: {}
+  grafana-data: {}

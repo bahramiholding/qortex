@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qortexai.ir/contracts/budget-event.v1.schema.json",
+  "title": "Budget → Core event (v1)",
+  "description": "بدنهٔ POST /api/v1/internal/budget/events — سرویس بودجه می‌فرستد، هسته می‌پذیرد. هر تغییر نام رویداد، فیلد یا شدت باید اول این‌جا (با نسخهٔ تازه) بیاید؛ آزمون backend/tests_predeploy/test_v842.py › J15 هر دو طرف را با این فایل می‌سنجد.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["org_id", "action"],
+  "properties": {
+    "event_id": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_.:-]{8,80}$",
+                 "description": "یکتا برای هر رویداد؛ تلاش دوباره همان را می‌فرستد (هسته تکراری را بی اعلان دوم می‌پذیرد)"},
+    "org_id": {"type": "string", "format": "uuid"},
+    "actor_id": {"type": ["string", "null"], "format": "uuid"},
+    "action": {"type": "string", "pattern": "^budget\\.[a-z0-9_.]{2,60}$"},
+    "resource_id": {"type": ["string", "null"], "maxLength": 64},
+    "severity": {"type": "string", "pattern": "^(low|medium|high|critical)$", "default": "low"},
+    "details": {"type": "object"},
+    "notify": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["user_id", "title"],
+        "properties": {
+          "user_id": {"type": "string", "format": "uuid"},
+          "title": {"type": "string", "maxLength": 200},
+          "body": {"type": ["string", "null"], "maxLength": 2000},
+          "severity": {"type": "string", "pattern": "^(info|warning|critical)$", "default": "info"}
+        }
+      }
+    }
+  }
+}

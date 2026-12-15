@@ -1,0 +1,6 @@
+# وابستگی‌های آزمون (v8.3.9، ممیزی QX-SC-02) — در تصویر تولید نصب نمی‌شوند.
+# CI و tools/predeploy/run-all.sh این را درون کانتینر api نصب می‌کنند (وابستگی‌های تولید از قبل آن‌جا هستند).
+-r requirements.txt
+pytest==9.1.1
+pytest-asyncio==1.4.0
+pyyaml==6.0.2

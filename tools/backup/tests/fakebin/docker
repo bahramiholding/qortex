@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# فقط برای مقایسه با backup.sh نسخه‌های قدیمی که «docker compose -f …» را مستقیم صدا می‌زدند.
+set -euo pipefail
+[ "${1:-}" = compose ] && shift
+[ "${1:-}" = -f ] && shift 2
+exec "$(dirname "$0")/../fake_compose.sh" "$@"

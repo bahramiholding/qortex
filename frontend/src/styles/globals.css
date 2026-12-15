@@ -1,0 +1,1046 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════
+   Qortex Design System — پورت‌شده از دموی v0.25.0
+   سرمه‌ای دیپ + طلایی متالیک · گلس‌مورفیسم · مقیاس ۸px · روشن/تیره
+   ══════════════════════════════════════════════════════════════ */
+
+/* فونت: اول نسخهٔ محلی (اگر کاربر فایل را در public/fonts گذاشت)،
+   بعد CDN. در دموی قبلی فقط local() بود و عملاً هیچ‌وقت لود نمی‌شد. */
+/* ── فونت‌ها ─────────────────────────────────────────────
+   هر سه محلی‌اند (public/fonts) و نه از CDN: شبکهٔ این پروژه پایدار
+   نیست و فونتِ نیامده یعنی صفحه‌ای که با Tahoma بالا می‌آید. هر سه
+   متغیرند (وزن ۱۰۰ تا ۹۰۰ در یک فایل) و مجوز SIL OFL دارند.
+
+   ⚠️ «ایران‌سنس» عمداً اینجا نیست: فونت تجاری و دارای مالک است و
+   بازتوزیعش بدون خرید مجوز مجاز نیست. اگر مجوزش را دارید، فایل
+   IRANSansX[wght].woff2 را در همین پوشه بگذارید و کلید iransans در
+   FONT_OPTIONS خودبه‌خود فعال می‌شود. */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/Vazirmatn.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Sahel';
+  font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/Sahel.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Estedad';
+  font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/Estedad.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'IRANSansX';
+  font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('/fonts/IRANSansX.woff2') format('woff2-variations');
+}
+
+@layer base {
+  :root {
+    --navy: 11 26 51;  --navy-2: 29 59 102;
+    --gold: 212 175 55; --gold-2: 245 176 65;
+    /* آبی لوگو — رنگ برند پیش‌فرض سایت، ورود و کنسول (یکسان، تا پرش رنگ نباشد) */
+    --brand: 30 107 255; --brand-2: 34 200 255;
+    --success: 46 204 113; --danger: 231 76 60; --warning: 243 156 18;
+
+    --bg-0: 244 246 250; --bg-1: 255 255 255;
+    --bg-canvas-a: 235 241 250; --bg-canvas-b: 226 220 245;
+    /* متن ثانویه و کم‌رنگ تیره‌تر شدند — گزارش «متن‌ها خوانا نیست».
+       text-2 روی سطح شیشه‌ای نسبت کنتراست ۳:۱ را رد می‌کرد. */
+    --text-0: 12 19 36; --text-1: 55 68 88; --text-2: 108 122 143;
+    --line: 214 224 238;
+    --glass-bg: 255 255 255; --glass-alpha: .72;
+    /* مرزِ سفیدِ نیمه‌شفاف روی پس‌زمینهٔ روشن نامرئی بود؛ سرمه‌ای شد */
+    --glass-border: 148 163 190; --glass-border-alpha: .34;
+    --glass-blur: 14px;
+    --shadow-color: 11 26 51; --shadow-alpha: .13;
+    --glow: var(--accent);
+
+    /* قابل تغییر توسط کاربر (به‌ازای هر کاربر، نه سراسری — تصمیم ۳.۷) */
+    --accent: var(--brand); --accent-2: var(--brand-2);
+    --primary: var(--navy); --primary-2: var(--navy-2);
+
+    --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
+    --sp-5: 40px; --sp-6: 48px; --sp-8: 64px;
+    --radius-lg: 24px; --radius-md: 16px; --radius-sm: 10px;
+
+    --font-scale: 1;
+    --font-body: 'Vazirmatn';
+    --fs-body: calc(13.5px * var(--font-scale));
+    --fs-sm:   calc(11.5px * var(--font-scale));
+    --fs-xs:   calc(10.5px * var(--font-scale));
+    --fs-md:   calc(15px * var(--font-scale));
+    --fs-lg:   calc(17px * var(--font-scale));
+    --fs-xl:   calc(21px * var(--font-scale));
+    --fs-2xl:  clamp(20px, calc(1.1vw + 14px), calc(28px * var(--font-scale)));
+    /* اعداد کوچک‌تر شدند — «۲۶ پیکسل» روی کارت آمار از کادر می‌زد و
+       روی نمودار سربه‌سر روی خودِ نمودار می‌افتاد. */
+    --fs-num:  clamp(15px, calc(.7vw + 10px), calc(20px * var(--font-scale)));
+    --fs-num-sm: clamp(13px, calc(.45vw + 9.5px), calc(16px * var(--font-scale)));
+
+    --sidebar-w: 248px;
+    --topbar-h: 62px;
+    /* ارتفاع مشترک دکمه/ورودی/سلکت — هم‌ترازی در کل پروژه */
+    --control-h: 40px; --control-h-sm: 32px;
+  }
+
+  [data-theme='dark'] {
+    --bg-0: 8 13 26; --bg-1: 13 21 40;
+    --bg-canvas-a: 10 18 38; --bg-canvas-b: 26 16 46;
+    --text-0: 242 246 252; --text-1: 198 209 226; --text-2: 141 156 180;
+    --line: 45 62 94;
+    --glass-bg: 20 30 54; --glass-alpha: .70;
+    --glass-border: 255 255 255; --glass-border-alpha: .16;
+    --shadow-color: 0 0 0; --shadow-alpha: .3;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    margin: 0;
+    font-family: var(--font-body), 'Vazirmatn', Tahoma, system-ui, sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.75;
+    color: rgb(var(--text-0));
+    background: rgb(var(--bg-0));
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+  }
+  /* اعداد و متن لاتین همیشه چپ‌چین با فونت مناسب */
+  .num, .en { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  h1, h2, h3, h4 { line-height: 1.5; font-weight: 700; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(var(--accent) / .28); }
+
+  /* اسکرول‌بار نازک هماهنگ با تم */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--text-2) / .35); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--text-2) / .6); }
+
+  input, select, textarea { font: inherit; }
+  /* حذف فلش عددی — ورودی‌های مالی همه با فرمت‌کنندهٔ خودمان کار می‌کنند */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='number'] { -moz-appearance: textfield; }
+}
+
+@layer components {
+  /* ── سطوح شیشه‌ای ───────────────────────────────────── */
+  .glass {
+    background: rgb(var(--glass-bg) / var(--glass-alpha));
+    border: 1px solid rgb(var(--glass-border) / var(--glass-border-alpha));
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 30px rgb(var(--shadow-color) / var(--shadow-alpha));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+  }
+  .glass-sm { @apply glass; border-radius: var(--radius-sm); box-shadow: 0 4px 16px rgb(var(--shadow-color) / calc(var(--shadow-alpha) * .7)); }
+  .glass-strong { @apply glass; background: rgb(var(--glass-bg) / .94); }
+
+  /* پس‌زمینهٔ اورورا — یک بار در ریشه، بدون کانواس و بدون JS */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1100px 620px at 82% -8%, rgb(var(--accent) / .13), transparent 60%),
+      radial-gradient(900px 520px at 8% 8%, rgb(var(--bg-canvas-b) / .85), transparent 62%),
+      linear-gradient(180deg, rgb(var(--bg-canvas-a)), rgb(var(--bg-0)));
+  }
+
+  /* ── دکمه‌ها ────────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: var(--radius-sm);
+    border: 1px solid rgb(var(--line)); background: rgb(var(--bg-1) / .7);
+    font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
+    transition: transform .16s, box-shadow .16s, background .16s, border-color .16s;
+    white-space: nowrap; user-select: none;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgb(var(--shadow-color) / .12); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+    border-color: transparent; color: #101010;
+    box-shadow: 0 6px 18px rgb(var(--accent) / .3);
+  }
+  .btn-soft { background: rgb(var(--accent) / .12); border-color: rgb(var(--accent) / .3); color: rgb(var(--accent-2)); }
+  .btn-ghost { background: transparent; border-color: transparent; color: rgb(var(--text-1)); }
+  .btn-ghost:hover { background: rgb(var(--text-2) / .12); }
+  .btn-danger { background: rgb(var(--danger) / .12); border-color: rgb(var(--danger) / .35); color: rgb(var(--danger)); }
+  .btn-sm { padding: 6px 12px; font-size: var(--fs-xs); }
+  .btn-icon { padding: 8px; width: 36px; height: 36px; }
+
+  /* ── فرم ────────────────────────────────────────────── */
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field > label { font-size: var(--fs-sm); font-weight: 600; color: rgb(var(--text-1)); }
+  .input, .select, .textarea {
+    width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1px solid rgb(var(--line)); background: rgb(var(--bg-1) / .75);
+    color: rgb(var(--text-0)); font-size: var(--fs-sm);
+    transition: border-color .16s, box-shadow .16s;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none; border-color: rgb(var(--accent));
+    box-shadow: 0 0 0 3px rgb(var(--accent) / .18);
+  }
+  .input::placeholder, .textarea::placeholder { color: rgb(var(--text-2)); }
+  .textarea { min-height: 96px; resize: vertical; line-height: 1.9; }
+  .input[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: rgb(var(--danger)); }
+
+  .switch { position: relative; width: 44px; height: 24px; flex: none; border-radius: 99px; background: rgb(var(--text-2) / .4); cursor: pointer; transition: background .2s; }
+  .switch[data-on='true'] { background: rgb(var(--accent)); }
+  .switch::after { content: ''; position: absolute; top: 3px; inset-inline-end: 23px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-end .2s; }
+  .switch[data-on='true']::after { inset-inline-end: 3px; }
+
+  /* ── دکمه‌های تاپ‌بار ────────────────────────────────── */
+  .topbar-btn {
+    display: inline-grid; place-items: center; flex: none;
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    color: rgb(var(--text-1)); background: transparent; border: none;
+    cursor: pointer; transition: background .14s, color .14s; position: relative;
+  }
+  .topbar-btn:hover { background: rgb(var(--text-2) / .14); color: rgb(var(--text-0)); }
+  .topbar-dot {
+    position: absolute; top: 1px; inset-inline-end: 1px;
+    min-width: 14px; height: 14px; padding: 0 3px;
+    font-size: 9px; line-height: 14px; text-align: center;
+    border-radius: 99px; background: rgb(var(--danger)); color: #fff;
+  }
+
+  /* ── جدول ───────────────────────────────────────────── */
+  /* تلهٔ اصلی: table پیش‌فرض عرض ستون را از محتوا حدس می‌زند و وقتی
+     ستون‌ها زیادند، هرکدام را آن‌قدر باریک می‌کند که کلمهٔ فارسی وسط
+     خودش می‌شکند. راه‌حل: عرض حداقلِ جدول + عدم شکست در سلول‌های کوتاه. */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius-md); max-width: 100%; }
+  /* گام ۱۵ — سرریز افقی صفحه در موبایل: فرزند grid به‌طور پیش‌فرض min-width:auto
+     دارد و به اندازهٔ محتوای عریضش (جدول، نمودار) کش می‌آید؛ آن‌وقت ظرف اسکرول
+     جدول هیچ‌وقت اسکرول نمی‌خورد و کل صفحه کج می‌شود. */
+  .grid > * { min-width: 0; }
+  /* min-width فقط داخل ظرف اسکرول معنا دارد. اگر روی همهٔ جدول‌ها
+     بگذاریم، جدولِ دوستونی هم صفحه را افقی سرریز می‌کند. */
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .table-scroll > table { min-width: 640px; }
+  table.table-wide { min-width: 900px; }
+  /* کلمهٔ فارسی نباید وسط خودش بشکند. break-word فقط وقتی می‌شکند که
+     خودِ کلمه از کل سلول بلندتر باشد؛ anywhere هر جا می‌شکند و «مدیریت
+     لایسنس» را می‌کند «مدیری/ت لای/سنس». */
+  tbody td, thead th { overflow-wrap: break-word; word-break: normal; hyphens: none; }
+  /* رشتهٔ بی‌فاصله (ایمیل، توکن، مسیر) واقعاً باید هرجا بشکند */
+  td .en, td .mono, td code { overflow-wrap: anywhere; }
+  /* سلول‌های عددی و کوتاه هرگز نمی‌شکنند */
+  td.num, th.num, td .badge, .table-nowrap { white-space: nowrap; }
+  /* ⚠️ سلولِ عددی باید سلولِ جدول بماند.
+     `.num` برای *محتوا* نوشته شده و display: inline-block دارد تا عدد
+     بلند از کادر بیرون نزند. ولی همان کلاس روی خودِ <td> هم گذاشته
+     می‌شود (۶۳ جا در ۲۱ صفحه) و آنجا فاجعه است: سلول از چیدمان جدول
+     بیرون می‌افتد، دیگر عضو ستون نیست، و ردیف‌ها زیر سرستون‌ها قرار
+     نمی‌گیرند — گزارشِ «ستون‌های جدول صورت مالی مرتب نیست» دقیقاً
+     همین بود. اندازه‌گیری واقعی: سرستون «سال» ۳۵۴px ولی سلولش ۳۲px.
+     ویژگی td.num از .num بالاتر است، پس این قانون همیشه مؤثر است. */
+  td.num, th.num, td.en, th.en { display: table-cell; }
+  /* و باید هم‌لبه با سرستونش بنشیند.
+     `.num` جهت سلول را ltr می‌کند، پس `start` در آن سلول یعنی «چپ» در
+     حالی که سرستونِ فارسی start را «راست» می‌فهمد — عدد زیر سرستون
+     نمی‌نشست. `end` در سلولِ ltr همان لبهٔ راست است، یعنی همان‌جایی که
+     سرستون هست، و رقم‌ها هم روی هم می‌افتند. */
+  td.num { text-align: end; }
+  thead th {
+    text-align: start; font-weight: 700; color: rgb(var(--text-1));
+    padding: 10px 12px; white-space: nowrap;
+    border-bottom: 1px solid rgb(var(--line));
+    background: rgb(var(--bg-1) / .5);
+    position: sticky; top: 0; backdrop-filter: blur(6px); z-index: 1;
+  }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid rgb(var(--line) / .55); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background .14s; }
+  tbody tr:hover { background: rgb(var(--accent) / .05); }
+
+  /* ── نشان‌ها ────────────────────────────────────────── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 99px;
+    font-size: var(--fs-xs); font-weight: 600;
+    background: rgb(var(--text-2) / .14); color: rgb(var(--text-1));
+    white-space: nowrap;
+  }
+  .badge-success { background: rgb(var(--success) / .14); color: rgb(var(--success)); }
+  .badge-danger  { background: rgb(var(--danger) / .14);  color: rgb(var(--danger)); }
+  .badge-warning { background: rgb(var(--warning) / .16); color: rgb(var(--warning)); }
+  .badge-accent  { background: rgb(var(--accent) / .16);  color: rgb(var(--accent-2)); }
+  .badge-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── کارت آمار ──────────────────────────────────────── */
+  .stat-card { @apply glass; padding: var(--sp-2); display: flex; align-items: center; gap: 14px; min-width: 0; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 3px; height: 100%; background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-2))); }
+  .stat-value { font-size: var(--fs-num); font-weight: 800; line-height: 1.25; min-width: 0; }
+  /* بدون این، عددهای بلند از کارت بیرون می‌زدند (تلهٔ min-width:auto فرزند flex) */
+  .stat-card > * { min-width: 0; }
+
+  .chart-card { @apply glass; padding: var(--sp-2); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .chart-title { font-size: var(--fs-md); font-weight: 700; }
+  .chart-sub { font-size: var(--fs-xs); color: rgb(var(--text-2)); }
+
+  /* ── سایت معرفی ─────────────────────────────────────── */
+  /* بخش‌ها عمداً فشرده‌اند: نسخهٔ قبل clamp بزرگ داشت و صفحه بی‌دلیل
+     چند برابر ارتفاع لازم اسکرول می‌خورد. */
+  /* ══ پس‌زمینهٔ فضایی سایت ══════════════════════════════
+     گزارش: «بک‌گراند سایت ساده است». سه لایه روی هم می‌نشیند و هر
+     کدام کار خودش را می‌کند:
+       ۱) سحابی — دو لکهٔ رنگیِ بزرگ که عمق می‌سازند
+       ۲) ستاره‌ها — دو لایه نقطه با اندازه و چگالی متفاوت، تا الگو
+          تکراری به چشم نیاید
+       ۳) افق — گرادیان عمودی که بالای صفحه را تیره‌تر می‌کند
+
+     ستاره‌ها با radial-gradient کاشی‌شده ساخته می‌شوند نه تصویر: نه
+     درخواست شبکه دارد، نه در تم روشن بد می‌افتد (آنجا خودش کم‌رنگ
+     می‌شود)، و روی موبایل هم هزینه‌اش صفر است.
+
+     `position: fixed` عمدی است: پس‌زمینه با اسکرول حرکت نمی‌کند و
+     حس عمق می‌دهد. `-1` z-index تا هرگز جلوی محتوا نیفتد. */
+  .bg-space {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    /* تم روشن هم باید «کهکشانی» باشد، نه یک گرادیان کم‌جان.
+       گزارش مالک: در حالت سفید، پس‌زمینه ساده است. راهش سیاه‌کردن
+       صفحه نیست — سحابیِ روشن با رنگ‌های اشباع‌تر و ستاره‌های سرمه‌ای
+       که روی زمینهٔ روشن دیده شوند. */
+    background:
+      radial-gradient(1250px 760px at 82% -14%, rgb(var(--accent) / .34), transparent 58%),
+      radial-gradient(980px 700px at 6% 0%, rgb(var(--primary) / .26), transparent 60%),
+      radial-gradient(760px 560px at 30% 42%, rgb(var(--bg-canvas-b)), transparent 56%),
+      radial-gradient(820px 620px at 58% 112%, rgb(var(--accent-2) / .26), transparent 56%),
+      radial-gradient(520px 520px at 96% 62%, rgb(var(--primary-2) / .20), transparent 58%),
+      linear-gradient(180deg, rgb(var(--bg-canvas-a)), rgb(var(--bg-0)) 52%, rgb(var(--bg-canvas-b) / .7));
+  }
+
+  /* ── سحابیِ تم روشن ─────────────────────────────────
+     گزارش مالک: «در حالت سفید هم کهکشانی و زیبا باشد». تم روشن
+     نمی‌تواند تیره شود، پس عمق را از رنگ می‌گیرد نه از سیاهی:
+     سه لکهٔ بزرگِ آبی/بنفشِ کم‌اشباع، به‌علاوهٔ یک وینیت نرم که
+     گوشه‌ها را کمی می‌نشاند و مرکز صفحه را روشن نگه می‌دارد.
+
+     این لایه فقط در تم روشن روشن است؛ در تم تیره خاموش می‌شود تا
+     روی سحابیِ خودِ آن ننشیند. */
+  :root:not([data-theme='dark']) .bg-space {
+    background:
+      radial-gradient(1150px 720px at 84% -16%, rgb(var(--accent) / .30), transparent 56%),
+      radial-gradient(900px 660px at 4% -4%, rgb(var(--accent-2) / .26), transparent 58%),
+      radial-gradient(880px 640px at 26% 46%, rgb(168 150 255 / .28), transparent 55%),
+      radial-gradient(940px 700px at 66% 106%, rgb(var(--accent) / .24), transparent 56%),
+      radial-gradient(620px 620px at 98% 58%, rgb(120 200 255 / .30), transparent 58%),
+      radial-gradient(1400px 900px at 50% 40%, transparent 46%, rgb(var(--primary) / .10) 100%),
+      linear-gradient(180deg, #f2f6ff, #ffffff 46%, #eef2fd);
+  }
+
+  /* لایهٔ ستاره — در تم روشن تقریباً نامرئی، در تم تیره واقعی */
+  .bg-space::before,
+  .bg-space::after {
+    content: ''; position: absolute; inset: 0;
+    background-repeat: repeat;
+    /* در تم روشن ستاره‌ها باید *دیده* شوند نه اینکه در سفیدی گم شوند؛
+       رنگشان سرمه‌ای است نه سفید، وگرنه روی پس‌زمینهٔ روشن نامرئی‌اند. */
+    opacity: .42;
+  }
+  .bg-space::before {
+    background-image:
+      radial-gradient(1.6px 1.6px at 20px 30px, rgb(var(--primary) / .95), transparent),
+      radial-gradient(1.2px 1.2px at 90px 70px, rgb(var(--primary) / .75), transparent),
+      radial-gradient(2px 2px at 150px 20px, rgb(var(--accent) / .95), transparent),
+      radial-gradient(1.1px 1.1px at 60px 130px, rgb(var(--primary-2) / .7), transparent),
+      radial-gradient(1.4px 1.4px at 120px 150px, rgb(var(--accent-2) / .8), transparent);
+    background-size: 190px 170px;
+  }
+  .bg-space::after {
+    background-image:
+      radial-gradient(2.4px 2.4px at 40px 90px, rgb(var(--accent-2) / .7), transparent),
+      radial-gradient(1.4px 1.4px at 200px 40px, rgb(var(--primary) / .6), transparent),
+      radial-gradient(3px 3px at 260px 200px, rgb(var(--accent) / .5), transparent);
+    background-size: 320px 280px;
+    opacity: .4;
+  }
+  /* در تم تیره ستاره‌ها سفیدند؛ رنگ سرمه‌ایِ تم روشن آنجا نامرئی است */
+  [data-theme='dark'] .bg-space::before {
+    opacity: .7;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, rgb(255 255 255 / .95), transparent),
+      radial-gradient(1.1px 1.1px at 90px 70px, rgb(255 255 255 / .7), transparent),
+      radial-gradient(2px 2px at 150px 20px, rgb(var(--accent) / .95), transparent),
+      radial-gradient(1px 1px at 60px 130px, rgb(255 255 255 / .6), transparent),
+      radial-gradient(1.3px 1.3px at 120px 150px, rgb(var(--accent-2) / .8), transparent);
+  }
+  [data-theme='dark'] .bg-space::after {
+    opacity: .5;
+    background-image:
+      radial-gradient(2.4px 2.4px at 40px 90px, rgb(var(--accent-2) / .7), transparent),
+      radial-gradient(1.4px 1.4px at 200px 40px, rgb(255 255 255 / .6), transparent),
+      radial-gradient(3px 3px at 260px 200px, rgb(var(--accent) / .55), transparent);
+  }
+  /* کاربری که «حرکت کمتر» خواسته، نباید سوسوی ستاره ببیند */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme='dark'] .bg-space::after { animation: star-drift 90s linear infinite; }
+  }
+  @keyframes star-drift { to { background-position: 320px 280px; } }
+
+  /* ══ هدر سایت ══════════════════════════════════════════
+     شیشهٔ پررنگ‌تر از کارت‌ها (هدر باید از محتوای زیرش جدا باشد) و یک
+     خط گرادیانی طلایی در لبهٔ پایین به‌جای خط خاکستری ساده. */
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgb(var(--glass-bg) / .82);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg,
+      transparent, rgb(var(--accent) / .55), rgb(var(--accent-2) / .55), transparent) 1;
+    box-shadow: 0 10px 30px rgb(var(--shadow-color) / .10);
+  }
+  /* هالهٔ نرم زیر هدر — مرز را نرم می‌کند بدون اینکه خط اضافه بگذارد */
+  .site-header::after {
+    content: ''; position: absolute; inset-inline: 0; top: 100%; height: 22px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(var(--accent) / .07), transparent);
+  }
+
+  /* ══ کارت‌های سایت ═════════════════════════════════════
+     همان شیشهٔ پروژه، به‌علاوهٔ یک لبهٔ روشن در بالا و بلندشدن نرم زیر
+     موس. `will-change` عمداً نیست: روی صفحهٔ پر از کارت، لایه‌سازی
+     اجباری حافظه می‌خورد و روی موبایل ضعیف بدتر می‌شود. */
+  .site-card {
+    position: relative; overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .site-card::before {
+    content: ''; position: absolute; inset-inline: 0; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--accent) / .5), transparent);
+  }
+  .site-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--accent) / .38);
+    box-shadow: 0 16px 40px rgb(var(--shadow-color) / .18);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-card, .site-card:hover { transition: none; transform: none; }
+  }
+
+  /* پلن پیشنهادی — قاب طلایی و کمی جلوتر از بقیه */
+  .site-card-featured {
+    border-color: rgb(var(--accent) / .55);
+    box-shadow: 0 14px 38px rgb(var(--accent) / .16);
+  }
+
+  /* ══ کارت پلن ══════════════════════════════════════════
+     گزارش مالک: «همه‌چیز قاطی است». کارت حالا سه بخشِ دیداریِ جداست
+     که با خط و پس‌زمینه از هم تفکیک می‌شوند:
+       سر  — نام و توضیح
+       تنه — مشخصات و ویژگی‌ها
+       پا  — جعبهٔ مستطیلیِ قیمت و تخفیف
+
+     ارتفاع کارت‌ها با flex یکسان می‌ماند تا در ردیف، جعبهٔ قیمت همهٔ
+     کارت‌ها روی یک خط بنشیند — وگرنه کارتِ با ویژگی کمتر، دکمه‌اش
+     بالاتر می‌افتاد و ردیف نامرتب می‌شد. */
+  .plan-card {
+    position: relative;
+    display: flex; flex-direction: column; height: 100%;
+    background: rgb(var(--glass-bg) / var(--glass-alpha));
+    border: 1px solid rgb(var(--glass-border) / var(--glass-border-alpha));
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    box-shadow: 0 8px 26px rgb(var(--shadow-color) / calc(var(--shadow-alpha) * .8));
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .plan-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--accent) / .4);
+    box-shadow: 0 18px 44px rgb(var(--shadow-color) / .2);
+  }
+  .plan-card-featured {
+    border-color: rgb(var(--accent) / .6);
+    box-shadow: 0 16px 42px rgb(var(--accent) / .18);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plan-card, .plan-card:hover { transition: none; transform: none; }
+  }
+
+  /* نوار «پیشنهاد ویژه» — روی همان خطِ عنوان، سمت پایان (چپ در فارسی).
+
+     تاریخچه‌اش سه قدم بود و هر قدم درسی داشت:
+
+     ۱) اولش `position: absolute` بود و دقیقا روی نام پلن می‌افتاد.
+     ۲) به جریان آمد و بالای سرِ کارت نشست — دیگر روی عنوان نمی‌افتاد
+        ولی یک خطِ کامل بالاتر از کارت‌های دیگر می‌ساخت و تراز را
+        زشت می‌کرد.
+     ۳) حالا داخلِ خودِ سرِ کارت است و با عنوان هم‌خط: نه روی عنوان
+        می‌افتد (چون هم‌نیای فلکس است، نه لایهٔ رویی) و نه خطِ اضافه
+        می‌سازد.
+
+     `.plan-ribbon-slot` هنوز لازم است: ارتفاعِ خطِ عنوان برابرِ
+     بلندترین فرزندش است، و اگر مقیاسِ فونت طوری شود که نوار از نام
+     بلندتر شود، تنها کارتِ ویژه بلندتر می‌شد. جای خالیِ هم‌ارتفاع،
+     تراز را بی‌قید به اندازهٔ فونت تضمین می‌کند. فاصلهٔ سختِ یونیکد
+     لازم است چون عنصرِ تهی جعبهٔ خط نمی‌سازد.
+
+     رنگ عمدا `--gold` است نه `--accent`: روی سایت، `--accent` در
+     زمان اجرا از محتوای سایت به آبیِ لوگو تنظیم می‌شود
+     (`SiteChrome.tsx`)، و این نشان باید طلایی بماند. */
+  .plan-head-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 4px;
+  }
+  .plan-head-row .plan-name { flex: 1; min-width: 0; margin: 0; }
+
+  .plan-ribbon, .plan-ribbon-slot {
+    flex: 0 0 auto;
+    padding: 3px 10px; font-size: var(--fs-xs); font-weight: 700;
+    line-height: 1.6; border-radius: 999px; white-space: nowrap;
+  }
+  .plan-ribbon {
+    color: rgb(var(--navy));
+    background: linear-gradient(135deg, rgb(var(--gold)), rgb(var(--gold-2)));
+    box-shadow: 0 2px 10px rgb(var(--gold) / .38);
+  }
+  .plan-ribbon-slot::before { content: "\00a0"; }
+
+  /* ۱) سر */
+  .plan-head {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid rgb(var(--line));
+    background: rgb(var(--accent) / .05);
+  }
+  .plan-name { font-size: var(--fs-lg); font-weight: 800; margin: 0 0 4px; line-height: 1.4; }
+  .plan-desc { font-size: var(--fs-xs); color: rgb(var(--text-2)); margin: 0; line-height: 1.8; }
+
+  /* ۲) تنه */
+  .plan-body { padding: 14px 16px; flex: 1; display: grid; gap: 12px; align-content: start; }
+  .plan-specs { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .plan-specs > li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    font-size: var(--fs-sm);
+    padding-bottom: 6px; border-bottom: 1px dashed rgb(var(--line) / .8);
+  }
+  .plan-specs > li:last-child { border-bottom: none; padding-bottom: 0; }
+  .plan-spec-label { color: rgb(var(--text-2)); }
+
+  .plan-features { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .plan-features > li { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); }
+  .plan-tick {
+    display: grid; place-items: center; flex: 0 0 16px; width: 16px; height: 16px;
+    border-radius: 50%; background: rgb(var(--success) / .16); color: rgb(var(--success));
+  }
+
+  /* ۳) پا — جعبهٔ قیمت.
+     همه‌چیزِ این جعبه وسط‌چین است: قیمت، قیمت خط‌خورده و برچسب تخفیف.
+     `justify-items` روی گرید کافی نیست چون `.plan-cta` عرض ۱۰۰٪ دارد و
+     باید همان بماند؛ پس هر دو را می‌گذاریم — گرید آیتم‌ها را وسط
+     می‌آورد و `text-align` متنِ داخلشان را. */
+  .plan-price {
+    padding: 14px 16px 16px;
+    border-top: 1px solid rgb(var(--line));
+    background: rgb(var(--bg-1) / .55);
+    display: grid; gap: 8px; justify-items: center; text-align: center;
+  }
+  .plan-price-old { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .plan-price-old .money { color: rgb(var(--text-2)); text-decoration: line-through; font-size: var(--fs-sm); }
+  .plan-off {
+    font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: rgb(var(--danger) / .14); color: rgb(var(--danger));
+  }
+  .plan-price-now { font-size: var(--fs-num); font-weight: 800; line-height: 1.3; justify-content: center; }
+  .plan-price-now .money-unit { font-size: .5em; font-weight: 500; }
+  .plan-cta { width: 100%; }
+
+  /* ── بخش ویدیو و لیست پخش سایت ─────────────────────────
+     پخش‌کننده نسبت ۱۶:۹ ثابت دارد تا با آمدن ویدیو، بقیهٔ صفحه
+     نپرد — چیزی که با ارتفاع خودکار همیشه اتفاق می‌افتد. */
+  /* دو ستونِ *صریح* — نه auto-fit.
+
+     قبلاً `repeat(auto-fit, minmax(300px, 1fr))` بود. auto-fit روی
+     عرضِ ۱۱۶۰px چهار ستون می‌سازد و این بخش فقط دو فرزند دارد، پس
+     دو ستونِ سمت چپ خالی می‌ماندند و پخش‌کننده به یک‌چهارمِ عرض جمع
+     می‌شد. حالا هر ستون دقیقاً نصفِ عرض است: پخش‌کننده در ستون اول
+     (راست، در جریان راست‌چین) و لیست پخش در ستون دوم (چپ) — و
+     ردیف تا لبهٔ صفحه پر است. */
+  .media-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* ارتفاعِ جعبهٔ لیست پخش را *پخش‌کننده* تعیین می‌کند، نه تعداد
+     ویدیوها — با فیلتر و جست‌وجو نباید بالا و پایین بپرد.
+
+     ترفند: پوششِ `position: relative` هیچ ارتفاع ذاتی ندارد (تنها
+     فرزندش مطلق است)، پس ارتفاعِ ردیف را فقط ستونِ پخش‌کننده می‌سازد
+     و کششِ پیش‌فرضِ گرید پوشش را دقیقا هم‌قدِ آن می‌کند. کارت با
+     `inset: 0` همان کادر را پر می‌کند و فقط فهرست داخلش اسکرول
+     می‌خورد.
+
+     چرا `max-height` روی خودِ فهرست کافی نبود: سقف فقط از بلندشدن
+     جلو می‌گیرد؛ با شش ویدیو جعبه کوتاه بود و با فیلتر کوتاه‌تر
+     می‌شد — یعنی همان پریدنِ ارتفاع که گزارش شد. */
+  .media-side-wrap { position: relative; min-height: 0; }
+  .media-side {
+    position: absolute; inset: 0;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .media-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: 6px; align-content: start;
+    min-height: 0; overflow-y: auto;
+    padding-inline-end: 4px;
+  }
+
+  /* تک‌ستونی: اینجا ستونِ پخش‌کننده‌ای کنارش نیست که ارتفاع بدهد، پس
+     مطلق‌بودن یعنی ارتفاع صفر و ناپدید شدنِ فهرست. */
+  @media (max-width: 860px) {
+    .media-grid { grid-template-columns: minmax(0, 1fr); }
+    .media-side-wrap, .media-side { position: static; }
+    .media-list { max-height: min(60vh, 380px); }
+  }
+
+  .media-player {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm); overflow: hidden;
+    background: rgb(var(--bg-1) / .7);
+    border: 1px solid rgb(var(--line));
+  }
+  /* در حالت تمام‌صفحه، نسبت ۱۶:۹ باید کنار برود وگرنه مرورگر قابِ
+     کوچکِ وسطِ صفحهٔ سیاه نشان می‌دهد. */
+  .media-player:fullscreen { aspect-ratio: auto; height: 100%; border-radius: 0; }
+  .media-player > iframe, .media-player > video {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    display: block; object-fit: cover; background: #000;
+  }
+  .media-player-empty {
+    position: absolute; inset: 0; display: grid; place-content: center;
+    justify-items: center; gap: 10px; text-align: center; padding: 16px;
+  }
+  .media-play {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    color: #101010; background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  }
+
+  /* یک ردیف لیست پخش. دکمه است نه لینک، چون ویدیو در همان صفحه
+     پخش می‌شود و ناوبری‌ای رخ نمی‌دهد. */
+  .media-item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 8px 10px; text-align: start; cursor: pointer;
+    border: 1px solid rgb(var(--line)); border-radius: var(--radius-sm);
+    background: rgb(var(--glass-bg) / calc(var(--glass-alpha) * .6));
+    color: inherit; font: inherit;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .media-item:hover:not(:disabled) { border-color: rgb(var(--accent) / .45); }
+  .media-item.on { border-color: rgb(var(--accent)); background: rgb(var(--accent) / .1); }
+  .media-item:disabled { cursor: default; opacity: .62; }
+  .media-thumb {
+    display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px;
+    border-radius: var(--radius-sm); color: rgb(var(--accent)); background: rgb(var(--accent) / .14);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .media-item { transition: none; }
+  }
+
+  /* نام‌نوشت برند در فوتر */
+  .brand-wordmark {
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; letter-spacing: .5px;
+  }
+
+  .site-wrap { max-width: 1160px; margin-inline: auto; padding-inline: 14px; width: 100%; }
+  /* فوتر سایت — موبایل: برند تمام‌عرض، ستون‌های لینک سه‌تایی کنار هم؛ از ۷۶۸px: همه در یک ردیف */
+  .site-footer-grid {
+    display: grid; gap: 18px 12px;
+    grid-template-columns: repeat(var(--footer-cols, 3), minmax(0, 1fr));
+  }
+  .site-footer-brand { grid-column: 1 / -1; }
+  .site-footer-col { min-width: 0; }
+  .site-footer-col a { overflow-wrap: anywhere; }
+  @media (min-width: 768px) {
+    .site-footer-grid { grid-template-columns: minmax(220px, 1.4fr) repeat(var(--footer-cols-lg, 3), minmax(0, 1fr)); gap: 24px; }
+    .site-footer-brand { grid-column: auto; }
+  }
+  .site-sec { max-width: 1160px; margin-inline: auto; padding: clamp(22px, 3.2vw, 38px) 14px; }
+
+  .divider { height: 1px; background: rgb(var(--line)); margin-block: var(--sp-2); border: none; }
+
+  /* سایدبار کشویی موبایل — جهت پنهان‌شدن باید با dir بخواند، وگرنه در
+     حالت انگلیسی از سمت اشتباه بیرون می‌رود. کلاس فیزیکی Tailwind
+     (translate-x-full) این را نمی‌فهمد. */
+  @media (max-width: 1023px) {
+    .sidebar[data-open='false'] { transform: translateX(100%); }
+    [dir='ltr'] .sidebar[data-open='false'] { transform: translateX(-100%); }
+  }
+  .text-muted { color: rgb(var(--text-2)); }
+  /* `text-faint` در ۱۴ جای کد استفاده می‌شد ولی هیچ‌جا تعریف نشده بود —
+     نه اینجا و نه در tailwind.config (چون «faint» یک رنگِ تم نیست).
+     یعنی متنی که قرار بود کم‌رنگ باشد، پررنگ رندر می‌شد؛ بی‌خطا و
+     بی‌صدا. همان مقدار دموست (`demo/src/styles.css`). */
+  .text-faint { color: rgb(var(--text-2)); }
+  .skeleton { background: linear-gradient(90deg, rgb(var(--text-2) / .1), rgb(var(--text-2) / .22), rgb(var(--text-2) / .1)); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
+}
+
+@layer utilities {
+  .animate-in { animation: in .28s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { 100% { background-position: -200% 0; } }
+  /* راست‌چینی: همه‌جا ویژگی منطقی — margin-inline نه margin-left */
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* کورتکس پلاس — پانوشت نام سامانه روی هر صفحهٔ چاپی (position: fixed در چاپ روی هر صفحه تکرار می‌شود) */
+.print-footer { display: none; }
+@media print {
+  .print-footer { display: block; position: fixed; bottom: 0; inset-inline: 0; text-align: center;
+                  font-size: 8pt; color: #8a94a6; padding-top: 2mm; border-top: 1px solid #e3e8ef; background: #fff; }
+  .no-print, .sidebar, .topbar { display: none !important; }
+  .glass, .glass-sm { box-shadow: none; border-color: #ddd; background: #fff; backdrop-filter: none; }
+  body { background: #fff; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   اصلاحات ظاهری گزارش‌شده — v0.28.3
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+
+  /* ── درخشش نئونی روی گذر موس ─────────────────────────
+     خواستهٔ صریح: باکس‌ها باید جدا دیده شوند و با موس نئونی شوند.
+     فقط روی دستگاه‌های دارای اشاره‌گر واقعی — روی لمسی، :hover
+     می‌چسبد و کارت تا لمس بعدی روشن می‌ماند. */
+  @media (hover: hover) and (pointer: fine) {
+    .glass, .glass-sm, .chart-card {
+      transition: border-color .18s, box-shadow .18s, transform .18s;
+    }
+    /* گذر موس باید *روشن* کند نه تیره. نسخهٔ قبل سایهٔ پایه را در ۱.۲۵
+       ضرب می‌کرد؛ در تم تیره که --shadow-color سیاهِ خالص است، نتیجه‌اش
+       هالهٔ سیاه ۳۴ پیکسلی دور هر کارت بود — همان «نمودار سیاه می‌شود
+       وقتی موس رویش می‌رود» و «حاشیهٔ سیاه نمودار روند». حالا سایهٔ
+       تیره‌کننده در گذر موس بزرگ‌تر نمی‌شود و فقط درخشش رنگی اضافه می‌شود. */
+    .glass:hover, .glass-sm:hover, .chart-card:hover {
+      border-color: rgb(var(--glow) / .5);
+      box-shadow:
+        0 8px 26px rgb(var(--shadow-color) / var(--shadow-alpha)),
+        0 0 0 1px rgb(var(--glow) / .28),
+        0 0 18px rgb(var(--glow) / .22);
+    }
+    /* سایدبار و تاپ‌بار سطح ناوبری‌اند، نه کارت — نباید برق بزنند */
+    .sidebar:hover, .topbar:hover { border-color: rgb(var(--glass-border) / var(--glass-border-alpha)); box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass, .glass-sm, .chart-card { transition: none; }
+  }
+
+  /* ── اسکرول‌بار دیدنی در منو ───────────────────────────
+     قبلاً scrollbar-none بود: منو اسکرول می‌شد ولی هیچ نشانه‌ای
+     نداشت، پس کاربر نمی‌فهمید ادامه دارد و راهی برای کشیدن نداشت. */
+  .nav-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .nav-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--accent) / .5) transparent; }
+  .nav-scroll::-webkit-scrollbar { width: 8px; }
+  .nav-scroll::-webkit-scrollbar-track { background: rgb(var(--text-2) / .1); border-radius: 99px; }
+  .nav-scroll::-webkit-scrollbar-thumb { background: rgb(var(--accent) / .5); border-radius: 99px; }
+  .nav-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent) / .8); }
+
+  /* ── سایدبار جمع‌شونده ─────────────────────────────────
+     عرض از یک متغیر می‌آید تا محتوای کنارش هم با همان حرکت جابه‌جا
+     شود؛ اگر عرض را روی خودِ aside هاردکد کنیم، ستون اصلی نمی‌فهمد. */
+  .sidebar { transition: width .2s ease, transform .2s ease; }
+  .app-root[data-collapsed='true'] { --sidebar-w: 84px; }
+
+  /* در حالت جمع، هر چیزی که «برچسب» است می‌رود و هر چیزی که می‌ماند
+     وسط‌چین می‌شود. نسخهٔ قبل فقط برچسب‌ها را برمی‌داشت، پس لوگو کوچک
+     می‌ماند و آواتار و دکمهٔ خروج از عرض ۷۶ پیکسلی بیرون می‌زدند. */
+  .app-root[data-collapsed='true'] .sidebar-label { display: none; }
+
+  /* لوگو نباید کوچک شود — در حالت جمع تنها نشانهٔ برند است */
+  .app-root[data-collapsed='true'] .sidebar-brand { justify-content: center; padding-inline: 0; }
+  /* !important چون اندازهٔ پایه به‌صورت inline روی <img> است تا
+     پیش از رسیدن CSS هم پرش نداشته باشد. */
+  .app-root[data-collapsed='true'] .sidebar-brand img { width: 44px !important; height: 44px !important; }
+  /* نشان کنار برچسب در حالت جمع جا نمی‌شود؛ به نقطه تبدیلش می‌کنیم */
+  .app-root[data-collapsed='true'] .sidebar .badge {
+    position: absolute; inset-inline-end: 6px; top: 6px;
+    width: 8px; height: 8px; padding: 0; border-radius: 50%;
+    font-size: 0; overflow: hidden; min-width: 0;
+  }
+  .app-root[data-collapsed='true'] .sidebar .btn { position: relative; }
+
+  .app-root[data-collapsed='true'] .sidebar .btn { justify-content: center; padding-inline: 0; }
+  .app-root[data-collapsed='true'] .sidebar .btn > span:not(.badge) { display: none; }
+
+  /* بلوک کاربر عمودی می‌شود: آواتار بالا، خروج زیرش — نه کنارش که
+     از عرض بیرون بزند. */
+  .app-root[data-collapsed='true'] .sidebar-user {
+    flex-direction: column; gap: 6px; padding: 8px 4px; align-items: center;
+  }
+  .app-root[data-collapsed='true'] .sidebar-user .btn { width: 34px; height: 34px; }
+
+  /* روی موبایل منو کشویی است، نه جمع‌شونده — جمع‌شدگی را نادیده بگیر */
+  @media (max-width: 1023px) {
+    .app-root[data-collapsed='true'] { --sidebar-w: 248px; }
+    .app-root[data-collapsed='true'] .sidebar-label { display: block; }
+    .app-root[data-collapsed='true'] .sidebar .btn { justify-content: flex-start; padding-inline: 18px; }
+    .app-root[data-collapsed='true'] .sidebar .btn > span:not(.badge) { display: inline; }
+    .app-root[data-collapsed='true'] .sidebar-user { flex-direction: row; }
+  }
+
+  /* ── قاب آواتار ───────────────────────────────────────
+     تصویر باید کامل کادر را پر کند و وسط بنشیند؛ بدون این، عکسِ
+     غیرمربع کج می‌افتاد. */
+  .avatar-frame {
+    display: grid; place-items: center; flex: none; overflow: hidden;
+    border-radius: 50%; border: 1px solid rgb(var(--glass-border) / .5);
+  }
+  .avatar-frame > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ── راهنمای شناور آیکون منو در حالت جمع ───────────────
+     بدون این، آیکونِ تنها هیچ نمی‌گوید و کاربر باید حدس بزند. */
+  .app-root[data-collapsed='true'] .sidebar .nav-tip { position: relative; }
+  .app-root[data-collapsed='true'] .sidebar .nav-tip::after {
+    content: attr(data-tip);
+    position: absolute; inset-inline-start: calc(100% + 10px); top: 50%;
+    transform: translateY(-50%);
+    background: rgb(var(--glass-bg) / .97); color: rgb(var(--text-0));
+    border: 1px solid rgb(var(--glass-border) / var(--glass-border-alpha));
+    box-shadow: 0 6px 20px rgb(var(--shadow-color) / var(--shadow-alpha));
+    padding: 5px 10px; border-radius: 8px; font-size: var(--fs-sm); font-weight: 600;
+    white-space: nowrap; pointer-events: none; opacity: 0; z-index: 60;
+    transition: opacity .14s;
+  }
+  .app-root[data-collapsed='true'] .sidebar .nav-tip:hover::after,
+  .app-root[data-collapsed='true'] .sidebar .nav-tip:focus-visible::after { opacity: 1; }
+  /* روی موبایل اصلاً جمع نمی‌شود، پس راهنما هم لازم نیست */
+  @media (max-width: 1023px) { .app-root[data-collapsed='true'] .sidebar .nav-tip::after { content: none; } }
+
+  /* ── فاصلهٔ اسکرول‌بار منو از آیکون‌ها ─────────────────
+     نوار به آیکون‌ها چسبیده بود. */
+  .nav-scroll { padding-inline-end: 6px; }
+
+  /* ── هم‌ارتفاعی کنترل‌ها ───────────────────────────────
+     دکمهٔ ذخیره و باکس جست‌وجو کنار هم ارتفاع متفاوت داشتند، چون
+     ورودی padding عمودی داشت و دکمه padding دیگری. یک ارتفاع مشترک
+     می‌گذاریم تا در همهٔ صفحه‌ها یکی بمانند. */
+  /* ارتفاع *صریح* و نه min-height: دکمه و ورودی padding و line-height
+     متفاوت داشتند، پس کنار هم چند پیکسل اختلاف می‌گرفتند. با ارتفاع
+     ثابت و padding عمودی صفر، هر جای پروژه هم‌تراز می‌مانند. */
+  .btn, .input, .select {
+    height: var(--control-h);
+    padding-block: 0;
+    line-height: 1;
+  }
+  .btn-sm, .input-sm, .select.input-sm { height: var(--control-h-sm); padding-block: 0; }
+  .btn-icon { height: var(--control-h); width: var(--control-h); padding: 0; }
+  .btn-icon.btn-sm { height: var(--control-h-sm); width: var(--control-h-sm); }
+  /* ورودی باید متنش وسط بنشیند وقتی padding عمودی ندارد */
+  .input, .select { display: block; }
+  /* textarea چندخطی است و از این قاعده مستثناست */
+  .textarea { height: auto; min-height: 96px; padding-block: 10px; line-height: 1.9; }
+  /* ردیف ابزار — همه‌چیز روی یک خط پایه می‌نشیند */
+  .control-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* دکمه در ستون flex نباید له شود. منوی سایدبار ۲۰+ آیتم دارد و
+     چون nav یک ستون flex است، مرورگر ارتفاع هر دکمه را از ۴۰ به ۳۰
+     می‌آورد تا جا شود — به‌جای اینکه اسکرول بخورد. */
+  .sidebar .btn, .control-row > .btn { flex: none; }
+
+  /* ── اسکرول افقی ویزارد ───────────────────────────────
+     نوار مرحله‌ها روی صفحهٔ باریک می‌شکست و مرحله‌های بعدی
+     دیده نمی‌شدند. */
+  .wizard-steps {
+    display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    padding-block: 4px 6px; scrollbar-width: thin;
+    scrollbar-color: rgb(var(--accent) / .45) transparent;
+  }
+  .wizard-steps > * { scroll-snap-align: start; flex: 0 0 auto; }
+  /* دکمه‌های قبل/بعد ویزارد: یک سطر در هر عرضی؛ روی گوشی هر کدام نصف عرض */
+  .purchase-layout { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1024px) {
+    .purchase-layout { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start; }
+    .purchase-invoice { position: sticky; top: calc(var(--topbar-h) + 12px); }
+  }
+  .cmp-check { width: 18px; height: 18px; accent-color: rgb(var(--accent)); cursor: pointer; }
+  /* زیرمنوی کناری (بودجه): تورفته با خط راهنما */
+  .nav-sub { display: grid; gap: 1px; margin-inline-start: 18px; padding-inline-start: 8px; border-inline-start: 2px solid rgb(var(--line)); margin-block: 2px 4px; }
+  .nav-sub .btn { font-weight: 500; padding-block: 6px; }
+  .app-root[data-collapsed='true'] .nav-sub { display: none; }
+  .wizard-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+  @media (max-width: 640px) { .wizard-nav > .btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; } }
+  .wizard-steps::-webkit-scrollbar { height: 7px; }
+  .wizard-steps::-webkit-scrollbar-track { background: rgb(var(--text-2) / .1); border-radius: 99px; }
+  .wizard-steps::-webkit-scrollbar-thumb { background: rgb(var(--accent) / .45); border-radius: 99px; }
+
+  /* ── کلید (switch) نباید روی متن بیفتد ─────────────────
+     .switch عرض ثابت دارد ولی بدون shrink=0 در ظرف تنگ فشرده
+     می‌شد و دستهٔ گردش روی برچسب می‌افتاد. */
+  .switch { flex: 0 0 44px; }
+  .switch-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .switch-row > .switch-text { flex: 1; min-width: 0; }
+
+  /* ── سرریز عدد از باکس ────────────────────────────────
+     عددهای بلند (مبالغ ریالی) از کادر بیرون می‌زدند. */
+  .num { max-width: 100%; overflow-wrap: anywhere; }
+  .stat-value { font-size: var(--fs-num); line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+}
+
+@layer components {
+  /* ── راهنمای کنار عنوان ───────────────────────────────
+     حباب با position: absolute بیرون از جریان می‌نشیند تا بازشدنش
+     ارتفاع سرستون را تکان ندهد؛ در جدول، جابه‌جا شدن سرستون یعنی کل
+     ستون‌ها می‌پرند. z-index بالاتر از سرستونِ چسبان (که z-index: 1
+     دارد) وگرنه حباب زیرش گم می‌شود. */
+  .helptip { position: relative; display: inline-flex; align-items: center; }
+  .helptip-btn {
+    display: grid; place-items: center; padding: 0; border: none; background: none;
+    color: rgb(var(--text-2)); cursor: help; line-height: 0; border-radius: 50%;
+  }
+  .helptip-btn:hover, .helptip-btn:focus-visible { color: rgb(var(--accent-2)); }
+  .helptip-bubble {
+    position: absolute; inset-block-start: calc(100% + 6px); inset-inline-start: 0;
+    z-index: 30; width: max-content; max-width: 260px;
+    padding: 7px 10px; border-radius: var(--radius-sm);
+    background: rgb(var(--bg-2)); color: rgb(var(--text-1));
+    border: 1px solid rgb(var(--line));
+    box-shadow: 0 8px 24px rgb(var(--shadow-color) / .35);
+    font-size: var(--fs-xs); font-weight: 400; line-height: 1.7;
+    white-space: normal; text-align: start; direction: rtl;
+    opacity: 0; visibility: hidden; transition: opacity .12s;
+    pointer-events: none;
+  }
+  .helptip:hover .helptip-bubble,
+  .helptip:focus-within .helptip-bubble,
+  .helptip-open .helptip-bubble { opacity: 1; visibility: visible; }
+
+  /* ── مبلغ و واحدش ─────────────────────────────────────
+     واحد نباید داخل .num بنشیند: آن کلاس direction: ltr دارد و هر
+     چیزی داخلش به راستِ عدد می‌افتد. در متن فارسی واحد باید سمت چپ
+     عدد باشد. اینجا عدد و واحد دو عنصر جدا در یک ردیف‌اند و ترتیب
+     دیداری را خودِ جهتِ صفحه تعیین می‌کند. */
+  .money { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; flex-shrink: 0; }
+  .money-unit { font-size: .82em; font-weight: 400; color: rgb(var(--text-2)); white-space: nowrap; }
+
+  /* ── ستون‌های عددی جدول ───────────────────────────────
+     عدد باید زیر عددِ بالایی بنشیند، نه وسطِ ستون. سرستون هم باید
+     با خودِ ستون هم‌راستا باشد — گزارشِ «ستون قیمت زیر قیمت نیست». */
+  td.col-money, th.col-money { text-align: start; }
+  td.col-money .money { justify-content: flex-start; }
+  /* رقم‌ها هم‌عرض تا ستون‌ها روی هم بیفتند */
+  td.col-money .num, th.col-money { font-variant-numeric: tabular-nums; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ماژول بودجه — app/budget/*
+   همان توکن‌ها و سطوح کورتکس؛ فقط چیدمان‌های ویژهٔ بودجه.
+   همه با ویژگی منطقی (inline-start/end) تا راست‌به‌چپ و انگلیسی هر دو درست بمانند.
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── نوار چرخهٔ عمر و گام‌های ویزارد ── */
+  .budget-flow, .budget-steps { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; list-style: none; margin: 0; padding-inline: 0; }
+  .budget-flow::-webkit-scrollbar, .budget-steps::-webkit-scrollbar { display: none; }
+  .budget-flow li, .budget-steps li { flex: 1 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; text-align: center; }
+  .budget-flow li::before, .budget-steps li::before {
+    content: ''; position: absolute; top: 11px; inset-inline-start: calc(-50% + 14px); inset-inline-end: calc(50% + 14px);
+    height: 2px; background: rgb(var(--line));
+  }
+  .budget-flow li:first-child::before, .budget-steps li:first-child::before { display: none; }
+  .budget-flow li[data-state='done']::before, .budget-steps li[data-state='done']::before,
+  .budget-flow li[data-state='now']::before, .budget-steps li[data-state='now']::before { background: rgb(var(--accent)); }
+  .budget-flow .dot, .budget-steps .dot {
+    width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; z-index: 1;
+    background: rgb(var(--bg-1)); border: 2px solid rgb(var(--line)); font-size: 11px; font-weight: 700; color: rgb(var(--text-2));
+  }
+  .budget-flow [data-state='done'] .dot, .budget-steps [data-state='done'] .dot { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: #fff; }
+  .budget-flow [data-state='now'] .dot, .budget-steps [data-state='now'] .dot { border-color: rgb(var(--accent)); color: rgb(var(--accent-2)); box-shadow: 0 0 0 4px rgb(var(--accent) / .18); }
+  .budget-flow .lbl, .budget-steps .lbl { font-size: var(--fs-xs); color: rgb(var(--text-2)); white-space: nowrap; }
+  .budget-flow [data-state='now'] .lbl, .budget-steps [data-state='now'] .lbl { color: rgb(var(--text-0)); font-weight: 700; }
+  .budget-steps button { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; }
+  .budget-steps button:disabled { cursor: not-allowed; opacity: .5; }
+
+  /* ── زبانه‌های بودجه — روی گوشی افقی اسکرول می‌خورند، نه دوخطی ── */
+  .budget-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .budget-tabs::-webkit-scrollbar { display: none; }
+  .budget-tabs > a { flex-shrink: 0; }
+
+  /* ── جدول و پنل قواعد ── */
+  .budget-layout { display: grid; gap: var(--sp-2); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 1280px) { .budget-layout { grid-template-columns: minmax(0, 1fr) 340px; } .budget-aside { position: sticky; top: calc(var(--topbar-h) + 12px); } }
+  .budget-table { min-width: 760px; }
+  .budget-table th { position: sticky; top: 0; background: rgb(var(--bg-1)); z-index: 1; }
+  .budget-table .num-col { text-align: start; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .budget-table .money-unit { display: none; }      /* واحد یک بار در سربرگ صفحه؛ تکرارش در هر سلول شلوغی است */
+  .budget-table tr.row-section td { background: rgb(var(--accent) / .09); font-weight: 800; cursor: pointer; }
+  .budget-table tr.row-chapter td { background: rgb(var(--line) / .35); font-weight: 700; cursor: pointer; }
+  .budget-table tr.row-line td:first-child { padding-inline-start: 22px; }
+  tr.row-line { cursor: pointer; transition: background .15s; }
+  tr.row-line:hover td, tr.row-line:focus-visible td { background: rgb(var(--accent) / .06); outline: none; }
+  tr.row-line[data-flag='warning'] td { background: rgb(var(--warning) / .10); }
+  tr.row-line[data-flag='danger'] td { background: rgb(var(--danger) / .10); }
+  .caret { display: inline-block; width: 0; height: 0; border-inline-start: 5px solid currentColor; border-block: 4px solid transparent; transition: transform .15s; margin-inline-end: 4px; vertical-align: middle; }
+  .caret[data-open='true'] { transform: rotate(90deg); }
+  [dir='rtl'] .caret[data-open='true'] { transform: rotate(-90deg); }
+  .lock-mark { color: rgb(var(--text-2)); margin-inline-end: 4px; vertical-align: -1px; display: inline-flex; }
+
+  .line-card { display: block; text-align: start; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid rgb(var(--line)); background: rgb(var(--bg-1) / .7); width: 100%; color: inherit; font: inherit; cursor: pointer; }
+  .line-card:hover { border-color: rgb(var(--accent) / .5); }
+  .line-card[data-flag='warning'] { border-inline-start: 3px solid rgb(var(--warning)); }
+  .line-card[data-flag='danger'] { border-inline-start: 3px solid rgb(var(--danger)); }
+
+  .balance-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 600; }
+  .balance-bar.ok { background: rgb(var(--success) / .12); color: rgb(var(--success)); }
+  .balance-bar.bad { background: rgb(var(--danger) / .10); color: rgb(var(--danger)); }
+  .balance-bar .money-unit { color: inherit; opacity: .8; }
+
+  .rules-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rules-list li { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid rgb(var(--line)); border-inline-start-width: 3px; }
+  .rules-list li[data-tone='success'] { border-inline-start-color: rgb(var(--success)); }
+  .rules-list li[data-tone='warning'] { border-inline-start-color: rgb(var(--warning)); background: rgb(var(--warning) / .06); }
+  .rules-list li[data-tone='danger'] { border-inline-start-color: rgb(var(--danger)); background: rgb(var(--danger) / .06); }
+  .rules-list button.badge { cursor: pointer; }
+
+  .monthly-bars svg { display: block; }
+  /* SVG همیشه چپ‌به‌راست رسم می‌شود ولی برچسب‌ها grid راست‌چین‌اند — بی این قرینه، میلهٔ فروردین
+     زیر برچسب اسفند می‌افتاد. در RTL محور زمان مثل برچسب‌ها از راست شروع می‌شود. */
+  [dir='rtl'] .monthly-bars svg { transform: scaleX(-1); }
+  .monthly-labels { display: grid; text-align: center; font-size: 10px; color: rgb(var(--text-2)); margin-top: 4px; }
+  .monthly-labels span { overflow: hidden; white-space: nowrap; }
+  .ratio-bar { flex: 1; min-width: 40px; height: 6px; border-radius: 99px; background: rgb(var(--line)); overflow: hidden; }
+  .ratio-bar > span { display: block; height: 100%; border-radius: 99px; transition: width .3s; }
+
+  .calc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: step; }
+  .calc-steps li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgb(var(--line) / .3); counter-increment: step; }
+  .calc-steps li::before { content: counter(step); width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; background: rgb(var(--accent) / .18); color: rgb(var(--accent-2)); font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  [lang='fa'] .calc-steps li::before { content: counter(step, persian); }
+
+  .driver-row { display: grid; gap: 8px; align-items: end; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) auto; padding: 8px; border-radius: var(--radius-sm); border: 1px dashed rgb(var(--line)); }
+
+  .split-bar { display: flex; gap: 3px; height: 26px; }
+  .split-bar span { display: grid; place-items: center; border-radius: 6px; background: rgb(var(--line) / .6); font-size: 10px; color: rgb(var(--text-1)); min-width: 38px; }
+  .split-bar span[data-now] { background: rgb(var(--accent) / .3); color: rgb(var(--text-0)); }
+  .project-card[data-late] { border-color: rgb(var(--danger) / .45); }
+
+  .choice-card { display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 12px 14px; border-radius: var(--radius-md); border: 1.5px solid rgb(var(--line)); background: rgb(var(--bg-1) / .6); cursor: pointer; color: inherit; font: inherit; }
+  .choice-card[data-on='true'] { border-color: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / .16); }
+
+  .chart-tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 60vh; overflow: auto; }
+  .chart-tree li { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+  .chart-tree li:hover { background: rgb(var(--line) / .35); }
+
+  /* روی گوشی مودال جزئیات ردیف تمام‌صفحه است */
+  @media (max-width: 640px) {
+    [role='dialog'].glass-strong { max-height: 96dvh; }
+    .driver-row { grid-template-columns: 1fr 1fr; }
+  }
+}

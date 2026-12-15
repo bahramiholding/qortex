@@ -1,0 +1,30 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"   # صریح (pytest-asyncio 1.x)؛ setup_db خودش session است
+asyncio_default_test_loop_scope = "function"
+testpaths = ["tests_predeploy"]   # v8.4.0 (R5): پوشهٔ «tests» وجود ندارد
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "slow: تست‌های کند (skip with -m 'not slow')",
+    "integration: نیاز به DB و Redis دارد",
+    "unit: تست‌های واحد بدون dependency",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["*/tests/*", "*/migrations/*", "alembic/*"]
+
+[tool.coverage.report]
+# کفِ پلکانیِ پوشش (ratchet): کفِ واقعیِ فعلی، نه یک آرزو. تا 0.28.2 اینجا ۷۰ نوشته بود
+# ولی پوشش واقعی ۵۵٪ بود — یعنی هیچ‌وقت با --cov اجرا نمی‌شد و عدد معنایی نداشت.
+# حالا ۵۷٪ (با ۸۵ آزمون تازهٔ گام‌های ۱ تا ۷). هر بار که پوشش بالا رفت، این را
+# هم بالا ببرید؛ هرگز پایین نیاورید. هدف میان‌مدت: ۷۰.
+fail_under = 57
+show_missing = true

@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+tests
+*.md
+.env*
+!.env.example
+tests_predeploy

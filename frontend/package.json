@@ -1,0 +1,43 @@
+{
+  "name": "qortex",
+  "version": "1.5.3",
+  "private": true,
+  "description": "Qortex — سامانهٔ SaaS تدوین طرح توجیهی و تجاری (سایت معرفی + کنسول)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "npx --yes tsx tests_predeploy/auth-client.test.mts && npx --yes tsx tests_predeploy/sms-auth.test.mts && npx --yes tsx tests_predeploy/no-demo-data.test.mts",
+    "check": "npm run typecheck && npm run test",
+    "i18n": "node --experimental-strip-types --import ./tests/alias.mjs scripts/i18n-audit.mjs"
+  },
+  "dependencies": {
+    "next": "15.5.27",
+    "react": "19.0.8",
+    "react-dom": "19.0.8",
+    "recharts": "2.15.0",
+    "zustand": "5.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "22.10.5",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "autoprefixer": "10.4.20",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.27",
+    "postcss": "8.5.28",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.28"
+    }
+  }
+}

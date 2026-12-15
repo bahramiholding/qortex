@@ -1,0 +1,25 @@
+# v8.3.9 (ممیزی QX-SC-02): پیشنهاد هفتگیِ به‌روزرسانی وابستگی‌ها و نسخه‌های قفل‌شده (digest و SHA).
+# Dependabot فقط Pull Request باز می‌کند؛ هیچ چیزی خودکار روی main یا سرور نمی‌رود.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: /services/budget
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: {interval: weekly}
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directories: [/backend, /services/budget, /frontend]
+    schedule: {interval: weekly}
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: {interval: weekly}

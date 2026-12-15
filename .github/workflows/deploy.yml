@@ -1,0 +1,84 @@
+# ═══════════════════════════════════════════════════════════════════
+#  کورتکس پلاس — استقرار خودکار روی سرور (CD)
+#  فقط وقتی CI روی شاخهٔ main سبز شد اجرا می‌شود (یا دستی از زبانهٔ Actions).
+#  روی سرور: کد تازه را می‌گیرد و update.sh را اجرا می‌کند
+#  (پشتیبان‌گیری ← ساخت تصویرها ← بالا آوردن ← نمایش نسخه). سپس سلامت سایت را می‌سنجد.
+#
+#  رازها (Settings ← Secrets and variables ← Actions ← Secrets):
+#    SSH_HOST     نشانی IP سرور
+#    SSH_USER     کاربر SSH (مثلاً deploy)
+#    SSH_KEY      کلید خصوصی SSH (کامل، از BEGIN تا END)
+#    SSH_PORT     درگاه SSH (اگر خالی بماند 22)
+#    DEPLOY_PATH  پوشهٔ پروژه روی سرور (مثلاً /opt/qortex-plus)
+#    SSH_FINGERPRINT  (پیشنهادی، v8.3.8) اثر انگشت کلید میزبان سرور تا اتصال به سرورِ جعلی رد شود:
+#                 روی سرور: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub  ← بخش SHA256:…
+#  متغیر (همان صفحه ← Variables):
+#    SITE_URL     نشانی سایت برای سنجش سلامت (مثلاً https://qortex.ir)
+# ═══════════════════════════════════════════════════════════════════
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: استقرار روی سرور
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 40
+    steps:
+      # v8.3.5: تا رازهای SSH تنظیم نشده‌اند، استقرار بی‌صدا رد می‌شود (نه قرمز). اولین push به GitHub
+      # پیش از تنظیم رازها نباید «استقرار ناموفق» نشان دهد.
+      - name: آیا رازهای استقرار تنظیم شده‌اند؟
+        id: ready
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+          KEY: ${{ secrets.SSH_KEY }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$KEY" ] && [ -n "$DEPLOY_PATH" ]; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+            echo "::notice::رازهای SSH_HOST، SSH_KEY و DEPLOY_PATH تنظیم نشده‌اند؛ استقرار خودکار انجام نشد (راهنما در سر همین فایل)."
+          fi
+
+      - name: به‌روزرسانی سرور
+        if: steps.ready.outputs.ok == '1'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          command_timeout: 35m
+          script: |
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
+            git fetch --prune origin main
+            git checkout -q main
+            git merge --ff-only origin/main
+            echo "نسخهٔ کد: $(git log -1 --format='%h %s')"
+            bash update.sh
+
+      - name: سنجش سلامت سایت
+        if: ${{ steps.ready.outputs.ok == '1' && vars.SITE_URL != '' }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 10 "${{ vars.SITE_URL }}/api/v1/health"; then echo; echo "✓ سالم"; exit 0; fi
+            sleep 10
+          done
+          echo "✗ سایت پس از استقرار پاسخ سالم نداد"; exit 1

@@ -1,0 +1,269 @@
+# ═══════════════════════════════════════════════════════════════════
+#  کورتکس پلاس — آزمون خودکار (CI)
+#  با هر push و هر Pull Request روی main اجرا می‌شود. اگر یکی از کارها قرمز شود،
+#  استقرار خودکار (deploy.yml) اجرا نمی‌شود.
+#
+#   ۱ backend   : همان آزمون‌های «گام ۳» run-all.sh، داخل تصویر Docker خودِ api
+#   ۲ parity    : تطابق موتور مالی و قیمت‌گذاری پایتون با فرانت + سقف حجم صفحه‌ها (node و esbuild)
+#   ۳ frontend  : نصب، بررسی نوع‌ها (TypeScript)، ساخت تولیدی و آزمون کلاینت نشست
+#   ۴ security  : جست‌وجوی رمز و کلیدِ لو رفته در کد
+#   ۵ migrations: (v8.2) مهاجرت‌های هسته و بودجه روی PostgreSQL 16 واقعی با asyncpg — همان تصویرهای تولید —
+#                 و دودآزمایی api (/health و /api/v1/auth/captcha). دو خطای مهاجرت v8.1 فقط اینجا دیده می‌شد.
+#                 (v8.3.4) جداسازی سازمان‌ها (RLS) با نقش بدون دسترسی ویژه و خطای «چند فرمان در prepared statement».
+# ═══════════════════════════════════════════════════════════════════
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: آزمون بک‌اند (داخل Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: ساخت تصویر api
+        run: docker build -t qortex-api:ci backend
+      - name: اجرای آزمون‌های پیش از استقرار
+        run: |
+          docker run --rm --entrypoint sh \
+            -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
+            -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
+            -v "$PWD/docker-compose.prod.yml:/docker-compose.prod.yml:ro" -v "$PWD:/repo:ro" \
+            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
+            'pip install -q -r /backend/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
+
+  migrations:
+    name: مهاجرت‌ها روی PostgreSQL واقعی + دودآزمایی api
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qortex
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: qortex
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qortex"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 30
+    env:
+      PG: postgresql+asyncpg://qortex:ci-only-password@127.0.0.1:5432
+    steps:
+      - uses: actions/checkout@v4
+      - name: ساخت تصویرهای api و budget
+        run: |
+          docker build -t qortex-api:ci backend
+          docker build -t qortex-budget:ci services/budget
+      - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
+        run: |
+          SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run --rm --network host -e APP_ENV=development -e SECRET_KEY="$SK" \
+            -e DATABASE_URL="$PG/qortex" --entrypoint sh qortex-api:ci -c \
+            'alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic current'
+      - name: بودجه — ensure_db و alembic upgrade، مثل entrypoint کانتینر
+        run: |
+          SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run --rm --network host -e BUDGET_APP_ENV=development -e SECRET_KEY="$SK" \
+            -e BUDGET_DATABASE_URL="$PG/qortex_budget" --entrypoint sh qortex-budget:ci -c \
+            'python -m budget_svc.tools.ensure_db && alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic current'
+      - name: دودآزمایی api — /health و کپچا
+        run: |
+          SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run -d --name qx-api --network host -e APP_ENV=development -e SECRET_KEY="$SK" \
+            -e DATABASE_URL="$PG/qortex" -e REDIS_URL=redis://127.0.0.1:6379/0 -e API_WORKERS=1 qortex-api:ci
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs --tail 80 qx-api
+          [ "$ok" = 1 ] || { echo "api بالا نیامد"; exit 1; }
+          curl -fsS http://127.0.0.1:8000/api/v1/auth/captcha | tee /tmp/captcha.json
+          python3 -c "import json; d = json.load(open('/tmp/captcha.json')); assert d['token'] and d['question'].endswith('؟'), d"
+      - name: دادهٔ نمونه — seed_dev روی طرح‌وارهٔ واقعی، بعد بررسی و پاک‌سازی با ابزار سرور (v8.3.1)
+        env:
+          QX_PSQL: docker run --rm -i --network host -e PGPASSWORD=ci-only-password postgres:16-alpine psql -h 127.0.0.1 -U qortex
+          QX_SKIP_BACKUP: "1"
+          QX_PWPY: |
+            import sys, bcrypt
+            h = sys.stdin.read().strip().encode()
+            print(1 if h.startswith(b"$2") and bcrypt.checkpw(b"Admin@1404", h) else 0)
+          QX_PWCHECK: docker run --rm -i --entrypoint python qortex-api:ci -c "$QX_PWPY"
+        run: |
+          SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          api() { docker run --rm --network host -e APP_ENV=development -e SECRET_KEY="$SK" -e DATABASE_URL="$PG/qortex" \
+                    --entrypoint python qortex-api:ci -c "$1"; }
+          # مدیر واقعی (مثل create_admin) + دادهٔ نمونهٔ توسعه
+          api 'import asyncio
+          from app.core.database import AsyncSessionLocal
+          from app.core.security import hash_password
+          from app.models.user import User
+          async def m():
+              async with AsyncSessionLocal() as db:
+                  db.add(User(email="owner@qortexai.ir", full_name="Owner", hashed_password=hash_password("Ci-Owner#2026x"),
+                              role="super_admin", is_active=True))
+                  await db.commit()
+          asyncio.run(m())'
+          docker run --rm --network host -e APP_ENV=development -e SECRET_KEY="$SK" -e DATABASE_URL="$PG/qortex" \
+            --entrypoint python qortex-api:ci -m app.tools.seed_dev
+          q() { $QX_PSQL -d qortex -Atc "$1"; }
+          cats="$(q 'select count(*) from ticket_categories')"
+          set +e; bash tools/db-clean/demo-data.sh check > /tmp/qx1.txt; c1=$?; set -e; cat /tmp/qx1.txt
+          [ "$c1" = 1 ] && grep -q 'ali@ermis.ir' /tmp/qx1.txt && grep -q 'بحرانی' /tmp/qx1.txt
+          [ "$(q "select count(*) from users where email like '%@ermis.ir'")" != 0 ]   # check چیزی را تغییر نداد
+          bash tools/db-clean/demo-data.sh purge --disable-sample-admin --yes | tee /tmp/qx2.txt
+          bash tools/db-clean/demo-data.sh check | tee /tmp/qx3.txt
+          grep -q 'هیچ دادهٔ نمونه یا آزمایشی' /tmp/qx3.txt
+          [ "$(q "select count(*) from users where email like '%@ermis.ir'")" = 0 ]
+          [ "$(q "select count(*) from organizations where slug = 'ermis'")" = 0 ]
+          [ "$(q "select is_active from users where email = 'admin@qortex.ir'")" = f ]
+          [ "$(q "select is_active from users where email = 'owner@qortexai.ir'")" = t ]
+          [ "$(q 'select count(*) from ticket_categories')" = "$cats" ]
+      - name: کلاینت psql برای آزمون‌های پایگاه‌داده (اگر روی اجراکننده نباشد نصب می‌شود)
+        run: command -v psql || { sudo apt-get update -q && sudo apt-get install -y -q postgresql-client; }
+      - name: ابزار دادهٔ نمونه — آزمون جامع روی پایگاه جدا (دادهٔ واقعی + نمونه + نگهبان‌ها)
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+        run: python3 tools/db-clean/tests/test_demo_data.py
+      - name: جداسازی سازمان‌ها (RLS) — آزمون زنده با نقش بدون دسترسی ویژه
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+        run: python3 tools/db-clean/tests/test_rls_live.py
+      - name: خطای «چند فرمان در prepared statement» (گزارش سرور ۲۹ آبان) — همان پروتکل asyncpg
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+          PGDATABASE: qortex
+        run: python3 tools/db-clean/tests/test_prepared_sql_live.py
+      - name: به‌روزرسانی پایگاهِ پُرِ v8.2 (مهاجرت 031) به 033 — مسیرِ سرورِ گزارش ۱۳ آذر
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+        run: python3 tools/db-clean/tests/test_upgrade_from_v82_live.py
+      - name: ابزار پشتیبان و وضعیت سرور (گزارش سرور ۱۳ آذر) — پیش‌نیازها
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q redis-server python3-yaml
+          pg_dump --version; openssl version; redis-server --version
+      - name: پشتیبان، بازیابی، زمان‌بندی، update.sh و server-status.sh — آزمون زنده روی PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+        run: python3 tools/backup/tests/test_backup_live.py
+      - name: بازیابی از پشتیبان (restore.sh) — آزمون زنده روی PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: qortex
+          PGPASSWORD: ci-only-password
+        run: python3 tools/backup/tests/test_restore_live.py
+      - name: healthcheck های beat و caddy در docker-compose.prod.yml — اجرای واقعی فرمان‌ها
+        run: python3 tools/predeploy/healthchecks/test_healthchecks_live.py
+
+  parity:
+    name: تطابق موتور و حجم صفحه‌ها
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: نصب وابستگی‌ها
+        run: |
+          pip install -r backend/requirements-dev.txt
+          npm install -g esbuild@0.24
+      - name: آزمون‌های وابسته به node
+        working-directory: backend
+        run: |
+          export QX_ESBUILD="$(command -v esbuild)"
+          python -m pytest -q -p no:cacheprovider -rs \
+            tests_predeploy/test_engine_parity.py tests_predeploy/test_irr_bep_edges.py \
+            tests_predeploy/test_round8.py tests_predeploy/test_bundle_budget.py
+
+  frontend:
+    name: فرانت (نوع‌ها، ساخت، آزمون)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_PUBLIC_DATA_MODE: api
+      NEXT_PUBLIC_API_BASE: /api/v1
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: بررسی نوع‌ها
+        run: npm run typecheck
+      - name: ساخت تولیدی
+        run: npm run build
+      - name: آزمون کلاینت نشست و CSP
+        run: npx --yes tsx tests_predeploy/auth-client.test.mts
+      - name: آزمون ثبت‌نام و ورود پیامکی و ۲FA مستقل از زبان (v8.3)
+        run: npx --yes tsx tests_predeploy/sms-auth.test.mts
+      - name: هیچ دادهٔ نمونه‌ای در حالت واقعی (DATA_MODE=api) بار نمی‌شود (v8.3.1)
+        run: npx --yes tsx tests_predeploy/no-demo-data.test.mts
+      - name: قرارداد فرانت ↔ بک‌اند — هر درخواست فرانت به مسیر و فیلدهای واقعی سرور می‌رسد (v8.3.2)
+        run: |
+          node ../tools/predeploy/contract/extract_frontend.mjs src node_modules > /tmp/fe-calls.json
+          python3 ../tools/predeploy/contract/check_contract.py /tmp/fe-calls.json
+      - name: زبان پیام‌های ثبت‌نام، ورود، پیامک و بازیابی — فارسی/انگلیسی کامل (v8.3.2)
+        env:
+          QX_TSX: npx --yes tsx
+          QX_TS_NM: ${{ github.workspace }}/frontend/node_modules
+        run: python3 ../tools/predeploy/i18n_auth_audit.py
+
+  security:
+    name: جست‌وجوی رمز لو رفته
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/predeploy/secret_scan.py
