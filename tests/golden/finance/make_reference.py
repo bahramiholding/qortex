@@ -293,7 +293,7 @@ def _diff(a, b, path, tol, out):
         for i, (x, y) in enumerate(zip(a, b)):
             _diff(x, y, f"{path}[{i}]", tol, out)
     elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
-        if not (abs(a - b) <= tol or (math.isnan(a) and math.isnan(b))):
+        if not (a == b or abs(a - b) <= tol or (math.isnan(a) and math.isnan(b))):
             out.append(f"{path}: {a!r} ≠ {b!r}")
     elif a != b:
         out.append(f"{path}: {a!r} ≠ {b!r}")
