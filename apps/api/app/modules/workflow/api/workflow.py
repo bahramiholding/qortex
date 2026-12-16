@@ -15,8 +15,8 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
 from app.models.proposal import Proposal, ProposalStatus
-from app.models.user import User
 from app.models.workflow import WorkflowAction, WorkflowInstance
+from app.modules.workflow.repositories import workflow_repository as repo
 from app.services import review_flow as rf
 
 router = APIRouter(prefix="/workflow", tags=["گردش‌کار"])
@@ -42,22 +42,14 @@ class StartWorkflowRequest(BaseModel):
 
 async def _get_instance(proposal_id: uuid.UUID, db: AsyncSession, org_id: uuid.UUID | None,
                         lock: bool = False) -> WorkflowInstance:
-    q = select(WorkflowInstance).where(
-        WorkflowInstance.proposal_id == proposal_id,
-        WorkflowInstance.org_id == org_id,
-    )
-    if lock:
-        q = q.with_for_update().execution_options(populate_existing=True)
-    result = await db.execute(q)
-    inst = result.scalar_one_or_none()
+    inst = await repo.get_instance(db, proposal_id, org_id, lock=lock)
     if not inst:
         raise NotFoundError("گردش‌کار")
     return inst
 
 
 async def _get_actor_name(user_id: uuid.UUID, db: AsyncSession) -> str:
-    result = await db.execute(select(User.full_name).where(User.id == user_id))
-    return result.scalar_one_or_none() or "کاربر ناشناس"
+    return await repo.actor_name(db, user_id) or "کاربر ناشناس"
 
 
 def _steps_of(inst: WorkflowInstance) -> list[dict]:
@@ -72,10 +64,7 @@ def _can_act_on_step(step: int, user_role: str) -> bool:
 
 
 async def _proposal(db: AsyncSession, proposal_id: uuid.UUID, org_id: uuid.UUID | None, lock: bool = False) -> Proposal:
-    q = select(Proposal).where(Proposal.id == proposal_id, Proposal.org_id == org_id, Proposal.is_deleted == False)
-    if lock:
-        q = q.with_for_update()
-    p = (await db.execute(q)).scalar_one_or_none()
+    p = await repo.get_proposal(db, proposal_id, org_id, lock=lock)
     if not p:
         raise NotFoundError("پروپوزال")
     return p
@@ -93,9 +82,7 @@ def _routing_facts(p: Proposal) -> dict[str, Any]:
 
 
 async def _history(db: AsyncSession, inst: WorkflowInstance) -> list[dict]:
-    actions = (await db.execute(
-        select(WorkflowAction).where(WorkflowAction.instance_id == inst.id).order_by(WorkflowAction.created_at)
-    )).scalars().all()
+    actions = await repo.actions_of(db, inst.id)
     return [
         {"step": a.step_number, "step_name": a.step_name, "action": ACTION_LABELS.get(a.action, a.action),
          "code": a.action, "actor": a.actor_name, "actor_id": str(a.actor_id), "comment": a.comment,
@@ -137,16 +124,14 @@ async def _notify_step(db: AsyncSession, org_id: uuid.UUID, step: dict | None, t
         return
     ids = [uuid.UUID(x) for x in step.get("reviewerUserIds") or [] if x]
     if not ids:
-        ids = list((await db.execute(select(User.id).where(
-            User.org_id == org_id, User.role == (step.get("role") or "org_admin"), User.is_active == True,
-        ))).scalars())
+        ids = await repo.active_user_ids_with_role(db, org_id, step.get("role") or "org_admin")
     await _notify(db, org_id, ids, title, body)
 
 
 async def _notify(db: AsyncSession, org_id: uuid.UUID, user_ids: list[uuid.UUID], title: str, body: str) -> None:
     from app.models.user_management import Alert
     for uid in dict.fromkeys(user_ids):
-        db.add(Alert(user_id=uid, org_id=org_id, alert_type="workflow", title=title[:200], body=body, severity="info"))
+        repo.add(db, Alert(user_id=uid, org_id=org_id, alert_type="workflow", title=title[:200], body=body, severity="info"))
 
 
 async def _audit(db: AsyncSession, user: CurrentUser, proposal_id: uuid.UUID, details: dict, sev=AuditSeverity.MEDIUM) -> None:
@@ -162,12 +147,7 @@ async def list_workflows(
 ) -> list[dict]:
     if not user.org_id:
         return []
-    rows = (await db.execute(
-        select(WorkflowInstance, Proposal.title)
-        .join(Proposal, WorkflowInstance.proposal_id == Proposal.id)
-        .where(WorkflowInstance.org_id == user.org_id, Proposal.is_deleted == False)
-        .order_by(WorkflowInstance.started_at.desc())
-    )).all()
+    rows = await repo.instances_with_titles(db, user.org_id)
     return [await _view(db, inst, user, title) for inst, title in rows]
 
 
@@ -177,13 +157,7 @@ async def my_pending_actions(
 ) -> list[dict]:
     if user.role == "viewer" or not user.org_id:
         return []
-    rows = (await db.execute(
-        select(WorkflowInstance, Proposal)
-        .join(Proposal, WorkflowInstance.proposal_id == Proposal.id)
-        .where(WorkflowInstance.org_id == user.org_id, WorkflowInstance.status == "in_progress",
-               Proposal.is_deleted == False)
-        .order_by(WorkflowInstance.started_at)
-    )).all()
+    rows = await repo.in_progress_with_proposals(db, user.org_id)
     out = []
     for inst, proposal in rows:
         steps = _steps_of(inst)
@@ -316,7 +290,7 @@ async def _decide(proposal_id: uuid.UUID, decision: str, body: ActionRequest, us
     steps = _steps_of(instance)
     i = rf.current_index(steps)
     if decision == "approve" and i >= 0:
-        owner = (await db.execute(select(Proposal.created_by).where(Proposal.id == proposal_id))).scalar_one_or_none()
+        owner = await repo.proposal_owner(db, proposal_id)
         named = str(user.user_id) in [str(x) for x in (steps[i].get("reviewerUserIds") or [])]
         if owner is not None and str(owner) == str(user.user_id) and not named \
                 and user.role not in ("org_admin", "super_admin"):
@@ -331,14 +305,14 @@ async def _decide(proposal_id: uuid.UUID, decision: str, body: ActionRequest, us
     except rf.FlowError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
-    db.add(WorkflowAction(instance_id=instance.id, step_number=i + 1, step_name=steps[i]["name"],
+    repo.add(db, WorkflowAction(instance_id=instance.id, step_number=i + 1, step_name=steps[i]["name"],
                           action={"approve": "approve", "reject": "reject", "revise": "request_revision"}[decision],
                           actor_id=user.user_id, actor_name=actor, comment=body.comment))
     instance.steps = new_steps
     flag_modified(instance, "steps")
     j = rf.current_index(new_steps)
     instance.current_step = j + 1 if j >= 0 else len(new_steps) + 1
-    proposal = (await db.execute(select(Proposal).where(Proposal.id == proposal_id))).scalar_one()
+    proposal = await repo.proposal_by_id(db, proposal_id)
     if run == "approved":
         instance.status, instance.completed_at = "approved", now
         proposal.status = ProposalStatus.APPROVED
