@@ -535,8 +535,8 @@ def test_dependency_pins_and_dev_split():
     for line in (l for l in req.splitlines() if l and not l.startswith("#") and not l.startswith("-")):
         assert "==" in line, line                                      # همه پین دقیق
     ci = read(".github/workflows/ci.yml")
-    assert "pip install -q -r /apps/api/requirements-dev.txt" in ci and "pip install -r apps/api/requirements-dev.txt" in ci
-    assert "pip install -q -r /apps/api/requirements-dev.txt" in read("tools/predeploy/run-all.sh")
+    assert "pip install -q -r /srv/qx/apps/api/requirements-dev.txt" in ci and "pip install -r apps/api/requirements-dev.txt" in ci
+    assert "pip install -q -r /srv/qx/apps/api/requirements-dev.txt" in read("tools/predeploy/run-all.sh")
     import yaml
     dep = yaml.safe_load(read(".github/dependabot.yml"))
     assert {u["package-ecosystem"] for u in dep["updates"]} == {"github-actions", "pip", "npm", "docker", "docker-compose"}

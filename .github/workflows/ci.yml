@@ -38,12 +38,11 @@ jobs:
         run: docker build -t qortex-api:ci apps/api
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
-          # مونوریپو (فاز ۱): مخزن با همان چیدمان زیر «/» سوار می‌شود تا parents[3] آزمون‌ها ریشه («/») باشد
-          docker run --rm --entrypoint sh -w /apps/api \
-            -v "$PWD/apps:/apps:ro" -v "$PWD/apps/api/tests_predeploy:/apps/api/tests_predeploy" \
-            -v "$PWD/tools:/tools:ro" -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
-            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
-            'pip install -q -r /apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
+          # مونوریپو (فاز ۱): کل مخزن در /srv/qx سوار می‌شود تا parents[3] آزمون‌ها خود مخزن باشد.
+          # پیش‌تر ریشهٔ آزمون‌ها «/» کانتینر بود و test_secret_scan… کل /proc را پیمایش می‌کرد و تا مهلت ۳۰ دقیقه گیر می‌کرد.
+          docker run --rm --entrypoint sh -w /srv/qx/apps/api -v "$PWD:/srv/qx:ro" \
+            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/srv/qx -e PYTHONDONTWRITEBYTECODE=1 qortex-api:ci -c \
+            'pip install -q -r /srv/qx/apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
 
   migrations:
     name: مهاجرت‌ها روی PostgreSQL واقعی + دودآزمایی api
