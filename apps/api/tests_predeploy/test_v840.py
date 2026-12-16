@@ -265,7 +265,7 @@ def test_small_open_items_closed():
     assert 'testpaths = ["tests_predeploy"]' in (BACK / "pyproject.toml").read_text(encoding="utf-8")      # R5
     main = source(APP / "main.py")
     assert '"X-2FA-Required", "X-Phone-OTP-Required"' in main                                              # R9
-    assert "Proposal.is_deleted == False" in _fn_src("routers/analytics.py", "convert_proposal_kpis")      # R10
+    assert "Proposal.is_deleted == False" in _fn_src("modules/ai_analytics/api/analytics.py", "convert_proposal_kpis")      # R10
     assert "DEPLOY.md" not in (ROOT / "infra/scripts/db/create_app_role.sql").read_text(encoding="utf-8")          # R11
 
 

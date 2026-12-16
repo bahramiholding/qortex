@@ -89,7 +89,7 @@ def test_codes_issued_on_enable_cleared_on_disable_and_regenerable():
 
 def test_recovery_column_never_leaves_server():
     assert '"totp_recovery_codes"' in source((BACK / "app/modules/backup/services/backup_service.py"))
-    assert '"totp_recovery_codes"' in source((BACK / "app/services/ai_service.py"))
+    assert '"totp_recovery_codes"' in source((BACK / "app/modules/ai_analytics/services/ai_service.py"))
     assert "totp_recovery_codes = None" in source((BACK / "app/modules/privacy/services/privacy_service.py"))
 
 

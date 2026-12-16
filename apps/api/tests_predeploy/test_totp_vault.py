@@ -64,4 +64,4 @@ def test_auth_router_never_uses_raw_column():
 
 def test_backup_and_ai_still_exclude_totp_columns():
     assert "totp_secret" in (APP / "modules/backup/services/backup_service.py").read_text(encoding="utf-8")
-    assert "totp_secret" in (APP / "services/ai_service.py").read_text(encoding="utf-8")
+    assert "totp_secret" in (APP / "modules/ai_analytics/services/ai_service.py").read_text(encoding="utf-8")

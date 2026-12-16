@@ -17,7 +17,7 @@ LEAK = re.compile(r"SECRET_KEY|PREVIOUS_SECRET|python3? -m|app\.tools|reset_2fa|
 FA = re.compile(r"[؀-ۿ]")
 STR = re.compile(r"""'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`|>([^<>{}\n]+)<""")
 # فقط پیام‌های خط فرمان سرور (برای مدیر سرور) و اعتبارسنجی پیکربندی هنگام بالا آمدن مجازند
-SERVER_ONLY = ("app/tools/", "app/core/config.py", "app/core/siem.py", "services/currency_service.py")
+SERVER_ONLY = ("app/tools/", "app/core/config.py", "app/core/siem.py", "modules/ai_analytics/services/currency_service.py")
 
 
 def _strip(t: str, py: bool) -> str:
