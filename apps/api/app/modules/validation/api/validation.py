@@ -1,31 +1,32 @@
 
+"""Controller for wizard validation rules and overrides. Authorization and audit logging stay here; rules in
+services/validation_engine.py, queries in repositories/validation_repository.py."""
 from __future__ import annotations
 
 import uuid
 
 from fastapi import APIRouter, Depends, Request
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditService, AuditSeverity
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.models.proposal import Proposal
-from app.models.validation import OrgValidationOverride, ProposalForceSubmit, ValidationRule
-from app.schemas.validation import (
+from app.modules.proposals.models.proposal import Proposal
+from app.modules.validation.models.validation import OrgValidationOverride, ProposalForceSubmit, ValidationRule
+from app.modules.validation.repositories import validation_repository as repo
+from app.modules.validation.schemas.validation import (
     ForceSubmitOut, ForceSubmitRequest, OrgValidationOverrideIn, OrgValidationOverrideOut,
     ValidationRuleCreate, ValidationRuleOut, ValidationRuleUpdate,
     ValidationStatusMinimal,
 )
-from app.services import validation_engine as engine
+from app.modules.validation.services import validation_engine as engine
 
 router = APIRouter(tags=["اعتبارسنجی هوشمند ویزارد"])
 
 
 async def _get_proposal_or_404(db: AsyncSession, proposal_id: uuid.UUID) -> Proposal:
-    result = await db.execute(select(Proposal).where(Proposal.id == proposal_id, Proposal.is_deleted == False))
-    p = result.scalar_one_or_none()
+    p = await repo.get_active_proposal(db, proposal_id)
     if not p:
         raise NotFoundError("طرح")
     return p
@@ -70,7 +71,7 @@ async def force_submit(
         proposal_id=proposal_id, submitted_by=user.user_id, reason=body.reason,
         validation_snapshot=report.model_dump(),
     )
-    db.add(record)
+    repo.add(db, record)
     await db.flush()
 
     await AuditService(db, request).log(
@@ -87,7 +88,7 @@ async def create_rule(
 ):
     user.require_role("super_admin")
     rule = ValidationRule(**body.model_dump(), created_by=user.user_id)
-    db.add(rule)
+    repo.add(db, rule)
     await db.flush()
     await AuditService(db, request).log("validation.rule.created", user_id=user.user_id, org_id=None,      # v8.3.10
                                         resource_type="validation_rule", resource_id=str(rule.id), severity=AuditSeverity.MEDIUM)
@@ -101,12 +102,7 @@ async def list_rules(
 ):
     if user.role != "super_admin" and not (user.role == "org_admin" and org_id == user.org_id):
         raise ForbiddenError("دسترسی ندارید")
-    conditions = [ValidationRule.org_id.is_(None)]
-    if org_id:
-        conditions.append(ValidationRule.org_id == org_id)
-    from sqlalchemy import or_
-    result = await db.execute(select(ValidationRule).where(or_(*conditions)))
-    return list(result.scalars().all())
+    return await repo.list_rules(db, org_id)
 
 
 @router.patch("/validation-rules/{rule_id}", response_model=ValidationRuleOut)
@@ -115,8 +111,7 @@ async def update_rule(
     user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
     user.require_role("super_admin")
-    result = await db.execute(select(ValidationRule).where(ValidationRule.id == rule_id))
-    rule = result.scalar_one_or_none()
+    rule = await repo.get_rule(db, rule_id)
     if not rule:
         raise NotFoundError("قانون اعتبارسنجی")
     changes = body.model_dump(exclude_unset=True)
@@ -133,12 +128,11 @@ async def delete_rule(
     rule_id: uuid.UUID, request: Request, user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
     user.require_role("super_admin")
-    result = await db.execute(select(ValidationRule).where(ValidationRule.id == rule_id))
-    rule = result.scalar_one_or_none()
+    rule = await repo.get_rule(db, rule_id)
     if rule:
         await AuditService(db, request).log("validation.rule.deleted", user_id=user.user_id, org_id=None,      # v8.3.10
                                             resource_type="validation_rule", resource_id=str(rule_id), severity=AuditSeverity.MEDIUM)
-        await db.delete(rule)
+        await repo.delete(db, rule)
         await db.flush()
 
 
@@ -157,11 +151,10 @@ async def set_override(
     user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
     user.require_role("super_admin")
-    result = await db.execute(select(OrgValidationOverride).where(OrgValidationOverride.org_id == org_id))
-    row = result.scalar_one_or_none()
+    row = await repo.get_override(db, org_id)
     if row is None:
         row = OrgValidationOverride(org_id=org_id)
-        db.add(row)
+        repo.add(db, row)
     row.disabled_until = body.disabled_until
     row.reason = body.reason
     row.disabled_by = user.user_id
@@ -180,10 +173,9 @@ async def clear_override(
     org_id: uuid.UUID, request: Request, user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
     user.require_role("super_admin")
-    result = await db.execute(select(OrgValidationOverride).where(OrgValidationOverride.org_id == org_id))
-    row = result.scalar_one_or_none()
+    row = await repo.get_override(db, org_id)
     if row:
         await AuditService(db, request).log("validation.override.cleared", user_id=user.user_id, org_id=org_id,      # v8.3.10
                                             resource_type="org_validation_override", resource_id=str(org_id), severity=AuditSeverity.MEDIUM)
-        await db.delete(row)
+        await repo.delete(db, row)
         await db.flush()
