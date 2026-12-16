@@ -72,8 +72,8 @@ def test_run_pdf_keeps_event_loop_responsive_and_carries_language():
 
 HEAVY = {"render_pdf", "to_pdf", "to_xlsx", "write_pdf"}
 HEAVY_ATTR_CALLS = {("_pdf", "build"), ("_excel", "build"), ("wb", "save")}
-SCAN = ["apps/api/app/routers/reporting.py", "apps/api/app/services/report_service.py",
-        "apps/api/app/services/report_scheduler.py", "apps/api/app/modules/search/services/search_service.py",
+SCAN = ["apps/api/app/modules/reports/api/reporting.py", "apps/api/app/modules/reports/services/report_service.py",
+        "apps/api/app/modules/reports/services/report_scheduler.py", "apps/api/app/modules/search/services/search_service.py",
         "apps/api/budget_svc/routers.py", "apps/api/budget_svc/services/io_service.py",
         "apps/api/budget_svc/services/saved_report_service.py"]
 

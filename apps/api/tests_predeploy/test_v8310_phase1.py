@@ -314,7 +314,7 @@ def test_put_refuses_enabling_without_own_2fa_and_audits():
 
 
 def test_every_ai_request_carries_the_org_decision():
-    sites = {"apps/api/app/routers/ai.py": 3, "apps/api/app/routers/reports.py": 1, "apps/api/app/tasks.py": 1,
+    sites = {"apps/api/app/routers/ai.py": 3, "apps/api/app/modules/reports/api/reports.py": 1, "apps/api/app/tasks.py": 1,
              "apps/api/app/services/ai_service.py": 1}
     for rel, want in sites.items():
         tree = ast.parse(read(rel))
