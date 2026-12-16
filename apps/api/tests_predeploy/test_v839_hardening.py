@@ -89,14 +89,14 @@ def test_user_dependency_names_match_the_real_functions():
     assert ("app.core.security", "get_current_user") in USER_DEPENDENCIES
     assert re.search(r"^async def get_current_user\(", read("apps/api/app/core/security.py"), re.M)
     assert ("app.routers.internal_budget", "acting_user") in USER_DEPENDENCIES
-    assert re.search(r"^async def acting_user\(", read("apps/api/app/routers/internal_budget.py"), re.M)
+    assert re.search(r"^async def acting_user\(", read("apps/api/app/modules/budget_bridge/api/internal_budget.py"), re.M)
 
 
 def test_auth_resolution_runs_before_any_query_and_get_db_marks_the_route():
     sec = _fn(read("apps/api/app/core/security.py"), "get_current_user")
     calls = _calls_in_order(sec)
     assert "resolving" in calls and calls.index("resolving") < calls.index("execute") < calls.index("apply_rls")
-    act = _fn(read("apps/api/app/routers/internal_budget.py"), "acting_user")
+    act = _fn(read("apps/api/app/modules/budget_bridge/api/internal_budget.py"), "acting_user")
     calls = _calls_in_order(act)
     assert calls.index("resolving") < calls.index("execute") < calls.index("apply_rls")
     db = read("apps/api/app/core/database.py")

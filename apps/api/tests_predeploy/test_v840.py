@@ -132,7 +132,7 @@ def test_primary_suspension_enforced_on_every_entry_point():
     assert fl.index("ensure_primary_access(db, user)") < fl.index("create_access_token(")
     rt = _fn_src("routers/auth.py", "refresh_token")
     assert rt.index("ensure_primary_access(db, user)") < rt.index("create_access_token(")
-    au = _fn_src("routers/internal_budget.py", "acting_user")
+    au = _fn_src("modules/budget_bridge/api/internal_budget.py", "acting_user")
     assert au.index("ensure_primary_access(db, row)") < au.index("apply_rls(")
     assert "finish_login(" in _fn_src("routers/licensing.py", "login_with_sms")
 

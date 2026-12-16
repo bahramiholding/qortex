@@ -595,7 +595,7 @@ PUBLIC_ROUTES = {
     ("modules/site/api/site_content.py", "GET", "/terms/current"): "متن قوانین (پیش از ثبت‌نام لازم است)",
     ("routers/user_management/accounts.py", "POST", "/register"): "ثبت‌نام — کپچا، سقف درخواست، پذیرش قوانین",
 }
-SERVICE_ROUTES = {("routers/internal_budget.py", "POST", "/events")}
+SERVICE_ROUTES = {("modules/budget_bridge/api/internal_budget.py", "POST", "/events")}
 
 
 def _matrix():
@@ -622,7 +622,7 @@ def test_suspended_member_blocked_on_every_way_in():
     (دانلود، گزارش، بودجه، پرداخت، لایسنس — همه از get_current_user می‌گذرند) و درخواست‌های سرویس بودجه."""
     checks = {("core/security.py", "get_current_user"), ("core/security.py", "_user_from_api_key"),
               ("routers/auth.py", "finish_login"), ("routers/auth.py", "refresh_token"),
-              ("routers/internal_budget.py", "acting_user")}
+              ("modules/budget_bridge/api/internal_budget.py", "acting_user")}
     for rel, fn in checks:
         assert "ensure_primary_access(db" in _fn_src(rel, fn), f"{rel}::{fn}"
     assert "finish_login(request, response, db, user, identifier, via='sms')" in _fn_src(
@@ -1297,10 +1297,10 @@ class _Redis842:
 def _core_event_fns(redis, record):
     env = {"EVENT_SEEN_TTL": 60, "_record_budget_event": record}
     mods = {"app.core.redis": types.SimpleNamespace(get_redis=lambda: _aw(redis))}
-    claim = _exec_fn("routers/internal_budget.py", "_claim_event", env)
-    release = _exec_fn("routers/internal_budget.py", "_release_event", env)
+    claim = _exec_fn("modules/budget_bridge/api/internal_budget.py", "_claim_event", env)
+    release = _exec_fn("modules/budget_bridge/api/internal_budget.py", "_release_event", env)
     env.update(_claim_event=claim, _release_event=release)
-    return _exec_fn("routers/internal_budget.py", "budget_event", env), mods
+    return _exec_fn("modules/budget_bridge/api/internal_budget.py", "budget_event", env), mods
 
 
 def test_core_accepts_a_repeated_event_once():
