@@ -24,6 +24,11 @@ def g2j(gy: int, gm: int, gd: int) -> tuple[int, int, int]:
     return jy, 7 + (days - 186) // 30, 1 + (days - 186) % 30
 
 
+# Restructure phase 3C: core's name for the same conversion (its former app/core/jalali.py had an identical copy;
+# compared on every day 1900-2100 before merging).
+gregorian_to_jalali = g2j
+
+
 def j2g(jy: int, jm: int, jd: int) -> date:
     jy += 1595
     days = -355668 + 365 * jy + (jy // 33) * 8 + ((jy % 33) + 3) // 4 + jd
