@@ -10,7 +10,7 @@ import { canEditProposals, canManageObservers } from '@/lib/rbac';
 import { normalizeWorkflow } from '@/lib/proposals/review-flow';
 import { resubmitProposal, submitForReview } from '@/lib/proposals/actions';
 import { computeDetailedKPIs } from '@/lib/engine/finance';
-import { fmt, fmtDec, fromNow, toFaDigits, toJalali, fmtPct } from '@/lib/format';
+import { fromNow, toFaDigits, toJalali, fmtPct } from '@/lib/format';
 import { WIZ_STEPS } from '@/lib/generated/wizard-schema';
 import { getPath } from '@/lib/wizard/draft';
 import { ProposalToBudgetButton } from '@/components/budget/ProposalToBudget';

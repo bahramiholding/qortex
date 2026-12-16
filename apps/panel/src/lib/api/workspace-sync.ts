@@ -32,8 +32,7 @@ interface Bundle {
   observers: Record<string, Rec[]>; org: { id: string; name: string } | null;
   members: { id: string; full_name: string; email: string; role: string; is_active: boolean }[];
 }
-const DOC_KEYS = ['reviewPipelines', 'validationRules', 'orgValidationOverrides'] as const;
-type DocKey = typeof DOC_KEYS[number];
+type DocKey = 'reviewPipelines' | 'validationRules' | 'orgValidationOverrides';
 
 const state = {
   ready: false,
