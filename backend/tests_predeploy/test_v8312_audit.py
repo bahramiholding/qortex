@@ -247,7 +247,7 @@ def test_playbook_and_its_tools_ship_with_the_project():
     pb = ROOT / "docs/TEST-DEBUG-PLAYBOOK-FA.md"
     assert pb.exists(), "دستورنامهٔ آزمون در ریشهٔ پروژه نیست"
     text = source(pb)
-    paths = set(re.findall(r"`((?:tools|backend|frontend|services)/[\w./\-{},]+?\.(?:sh|py|mjs|mts|json|md))`", text))
+    paths = set(re.findall(r"`((?:tools|infra|apps|backend|frontend|services)/[\w./\-{},]+?\.(?:sh|py|mjs|mts|json|md))`", text))
     paths |= {"tools/predeploy/local/full-run.sh", "tools/predeploy/local/pg-up.sh",
               "tools/predeploy/fixtures/needles.json", "tools/predeploy/fixtures/draft.json",
               "tools/predeploy/app-e2e/demo_sms_e2e.py"}

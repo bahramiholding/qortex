@@ -77,8 +77,8 @@ zip پروژه را بفرستید (و اگر دارید zipهای نسخه‌ه
 | مهاجرت هسته | `backend/alembic/versions` (001 تا 038) | Alembic؛ اجرا با نقش مالک (`MIGRATION_DATABASE_URL`) |
 | سرویس بودجه | `services/budget` (مهاجرت 022 تا 027، پایگاه جدا `qortex_budget`) | FastAPI |
 | فرانت | `frontend/src` | Next.js 15، React 19، Tailwind |
-| استقرار | `docker-compose.prod.yml` (۸ کانتینر)، `Caddyfile`، `install.sh`، `update.sh`، `backup.sh`، `restore.sh` | Docker، Caddy |
-| ابزار سرور | `tools/server-status.sh`، `tools/backup/*`، `tools/monitor/*`، `tools/predeploy/run-all.sh` | bash |
+| استقرار | `infra/compose/docker-compose.prod.yml` (۸ کانتینر)، `Caddyfile`، `install.sh`، `update.sh`، `backup.sh`، `restore.sh` | Docker، Caddy |
+| ابزار سرور | `infra/scripts/server-status.sh`، `infra/scripts/backup/*`، `tools/monitor/*`، `tools/predeploy/run-all.sh` | bash |
 | آزمون‌ها | `backend/tests_predeploy` (۳۰ فایل)، `frontend/tests_predeploy` (۳)، `tools/**/tests`، `tools/predeploy/*-e2e`، `tools/predeploy/local` (اجرای یک‌دستوری) | pytest، tsx، Playwright |
 | CI/CD | `.github/workflows/` (ci، deploy، deploy-self-hosted، dependabot) | هنوز هیچ‌وقت روی GitHub اجرا نشده |
 
@@ -200,14 +200,14 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 ### ۵.۲ زنده روی PostgreSQL و Redis (پس از `pg-up.sh`)
 | فرمان | چه می‌سنجد |
 |---|---|
-| `python3 tools/db-clean/tests/test_rls_live.py` | جداسازی سازمان‌ها روی همهٔ ۵۵ جدول با نقش بی دسترسی ویژه؛ چهار حالت؛ نوشتن و دیدن؛ سلسله‌مراتب؛ ناظر؛ تیکت؛ users و پروفایل؛ ساخت سازمان؛ trigger؛ برگشت مهاجرت‌ها؛ اجرای مهاجرت با مالک غیر superuser (بخش‌ها: `rls_v839_cases.py`، `rls_v8310_cases.py`، `rls_v8311_cases.py`) |
-| `python3 tools/db-clean/tests/test_upgrade_from_v82_live.py [ریشهٔ v8.2]` | همان مسیر سرور: پایگاه پُرِ v8.2 (031) ← 038، برگشت و دوباره بالا |
-| `python3 tools/db-clean/tests/test_prepared_sql_live.py <ریشه>` | هر رشتهٔ SQL مهاجرت‌ها و کد با پروتکل گستردهٔ asyncpg (خطای «چند فرمان» سرور ۲۹ آبان) |
-| `python3 tools/db-clean/tests/test_demo_data.py` | ابزار پاک‌سازی دادهٔ نمونه |
-| `python3 tools/backup/tests/test_backup_live.py [ریشهٔ v8.3.6]` | backup.sh، verify، check-backup، update.sh (صبر، نسخه و مهاجرت)، server-status، نسخهٔ بیرون از سرور |
-| `python3 tools/backup/tests/test_restore_live.py` | restore.sh واقعی |
+| `python3 infra/scripts/db-clean/tests/test_rls_live.py` | جداسازی سازمان‌ها روی همهٔ ۵۵ جدول با نقش بی دسترسی ویژه؛ چهار حالت؛ نوشتن و دیدن؛ سلسله‌مراتب؛ ناظر؛ تیکت؛ users و پروفایل؛ ساخت سازمان؛ trigger؛ برگشت مهاجرت‌ها؛ اجرای مهاجرت با مالک غیر superuser (بخش‌ها: `rls_v839_cases.py`، `rls_v8310_cases.py`، `rls_v8311_cases.py`) |
+| `python3 infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py [ریشهٔ v8.2]` | همان مسیر سرور: پایگاه پُرِ v8.2 (031) ← 038، برگشت و دوباره بالا |
+| `python3 infra/scripts/db-clean/tests/test_prepared_sql_live.py <ریشه>` | هر رشتهٔ SQL مهاجرت‌ها و کد با پروتکل گستردهٔ asyncpg (خطای «چند فرمان» سرور ۲۹ آبان) |
+| `python3 infra/scripts/db-clean/tests/test_demo_data.py` | ابزار پاک‌سازی دادهٔ نمونه |
+| `python3 infra/scripts/backup/tests/test_backup_live.py [ریشهٔ v8.3.6]` | backup.sh، verify، check-backup، update.sh (صبر، نسخه و مهاجرت)، server-status، نسخهٔ بیرون از سرور |
+| `python3 infra/scripts/backup/tests/test_restore_live.py` | restore.sh واقعی |
 | `python3 tools/predeploy/healthchecks/test_healthchecks_live.py` | healthcheck واقعی beat و caddy |
-| `python3 tools/monitor/tests/test_stack_live.py` | مجموعهٔ پایش اختیاری (بی رجیستری هیچ تغییری) |
+| `python3 infra/monitoring/tests/test_stack_live.py` | مجموعهٔ پایش اختیاری (بی رجیستری هیچ تغییری) |
 
 ### ۵.۳ مرورگر (Playwright؛ ساخت با esbuild)
 ```bash
@@ -224,7 +224,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 ### ۵.۴ روی سرور (کار صاحب پروژه یا با دسترسی؛ اینجا اجرا نمی‌شود)
 `sudo bash tools/predeploy/run-all.sh` (پیکربندی تولید، پورت‌ها، کلیدها، pytest در کانتینر، pip-audit و npm audit،
 هدر و گواهی، سلامت و ری‌استارت، نسخه و مهاجرت، پشتیبان، آزمون زندهٔ امنیت `backend/tests_predeploy/live/live_security_test.py`،
-تصویر صفحه‌ها) و `sudo bash tools/server-status.sh`. همراه بخش ۶ `CHECKLIST-v8.4.2-FA.md`.
+تصویر صفحه‌ها) و `sudo bash infra/scripts/server-status.sh`. همراه بخش ۶ `CHECKLIST-v8.4.2-FA.md`.
 
 ---
 
@@ -237,7 +237,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 |---|---|---|
 | ۱ | احراز هویت درست و تست عملکرد | `routers/auth.py`، `core/security.py`؛ `auth.log`؛ ۲FA، قفل، کپچا، ابطال نشست |
 | ۲ | کلیدهای API مخفی | کلید API درهم‌شده (`user_management_service.verify_api_key`)؛ `secret_scan`؛ هیچ کلیدی در فرانت |
-| ۳ | پایگاه‌داده امن | نقش `qortex_app` بی BYPASSRLS (`tools/db/create_app_role.sql`)؛ RLS ۵۵ جدول؛ پورت بیرونی ندارد |
+| ۳ | پایگاه‌داده امن | نقش `qortex_app` بی BYPASSRLS (`infra/scripts/db/create_app_role.sql`)؛ RLS ۵۵ جدول؛ پورت بیرونی ندارد |
 | ۴ | HTTPS | `Caddyfile` (TLS خودکار، HSTS)؛ گام ۵ `run-all.sh` روی سرور |
 | ۵ | هش همهٔ رمزها | bcrypt (`core/security.py`)، refresh با HMAC، کدهای بازیابی ۲FA نمک‌دار |
 | ۶ | اعتبارسنجی سمت سرور | Pydantic، `content_guard.py`، پیام ۴۲۲ ترجمه‌شده |
