@@ -65,8 +65,10 @@ _DATA_URL = re.compile(r"data:(image/(png|jpe?g|webp|gif|svg\+xml|x-icon)|font/(
                        r"application/(font-woff2?|x-font-[\w.-]+|vnd\.ms-fontobject|octet-stream));base64,[A-Za-z0-9+/]+={0,2}")
 
 
-def check_text(s: str, path: str = "", key: str = "") -> None:
-    if len(s) > MAX_STRING and not (len(s) <= MAX_DATA_URL and _DATA_URL.fullmatch(s)):
+def check_text(s: str, path: str = "", key: str = "", *, allow_data_urls: bool = True) -> None:
+    # Restructure phase 3C: one implementation for core and the budget module. allow_data_urls=False keeps the
+    # budget's stricter string limit (no exception for long image/font data URLs; budget_svc/content_guard.py).
+    if len(s) > MAX_STRING and not (allow_data_urls and len(s) <= MAX_DATA_URL and _DATA_URL.fullmatch(s)):
         raise Rejected(path, f"متن بیش از حد بلند است (حداکثر {MAX_STRING:,} نویسه)")
     if _CTRL.search(s):
         raise Rejected(path, "نویسهٔ کنترلی/نامرئیِ غیرمجاز دارد")
@@ -79,7 +81,7 @@ def check_text(s: str, path: str = "", key: str = "") -> None:
         raise Rejected(path, "متنی که با «=» یا الگوی فرمول شروع شود مجاز نیست (تزریق فرمول در اکسل)")
 
 
-def check_json(obj: Any) -> None:
+def check_json(obj: Any, *, allow_data_urls: bool = True) -> None:
     """کل یک بدنهٔ JSON را می‌گردد؛ در اولین مورد Rejected می‌دهد."""
     count = 0
     stack: list[tuple[Any, str, str, int]] = [(obj, "body", "", 0)]
@@ -91,13 +93,13 @@ def check_json(obj: Any) -> None:
         if depth > MAX_DEPTH:
             raise Rejected(path, "ساختار درخواست بیش از حد تودرتو است")
         if isinstance(node, str):
-            check_text(node, path, key)
+            check_text(node, path, key, allow_data_urls=allow_data_urls)
         elif isinstance(node, dict):
             for k, v in node.items():
                 ks = str(k)
                 if len(ks) > MAX_KEY:
                     raise Rejected(path, "نام فیلد بیش از حد بلند است")
-                check_text(ks, f"{path}.{ks[:40]}", "__key__")
+                check_text(ks, f"{path}.{ks[:40]}", "__key__", allow_data_urls=allow_data_urls)
                 stack.append((v, f"{path}.{ks[:40]}", ks.lower(), depth + 1))
         elif isinstance(node, list):
             for i, v in enumerate(node):
@@ -113,6 +115,7 @@ class ContentGuardMiddleware:
     ASGI خالص (نه BaseHTTPMiddleware) تا بدنه بدون وابستگی به نسخهٔ Starlette دوباره خوانده شود."""
 
     MAX_BODY = 8 * 1024 * 1024
+    allow_data_urls = True   # restructure phase 3C: the budget module's subclass sets False
 
     def __init__(self, app: Any, skip_prefixes: tuple[str, ...] = (), on_reject: Any = None) -> None:
         self.app = app
@@ -152,7 +155,7 @@ class ContentGuardMiddleware:
             except (UnicodeDecodeError, ValueError):
                 return await _json(send, 400, {"detail": "بدنهٔ درخواست JSON معتبر نیست"})
             try:
-                check_json(data)
+                check_json(data, allow_data_urls=self.allow_data_urls)
             except Rejected as exc:
                 if self.on_reject:
                     try:
