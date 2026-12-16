@@ -7,7 +7,7 @@
 | پوشه | چیست |
 | --- | --- |
 | `apps/panel/` | سایت معرفی و کنسول (Next.js 15) |
-| `backend/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
+| `apps/api/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
 | `apps/budget/` | ریزسرویس بودجهٔ سالانه |
 | `tools/predeploy/` | آزمون‌های پیش از استقرار، اسکرین‌شات و `run-all.sh` |
 | `.github/workflows/` | آزمون خودکار (CI) و استقرار خودکار (CD) |
@@ -18,9 +18,9 @@
 
 | بسته | فایل‌ها |
 | --- | --- |
-| `backend/app/routers/licensing/` | `schemas`، `_common`، `sms_auth`، `plans`، `purchases`، `payments`، `admin_gateways`، `admin_catalog`، `admin_licenses` |
-| `backend/app/routers/user_management/` | `_common`، `accounts`، `profiles`، `roles`، `users_admin`، `org_structure`، `referral_links`، `api_keys`، `alerts`، `analytics` |
-| `backend/app/routers/tickets/` | `_common`، `memberships`، `administration`، `moderation`، `tickets_core`، `messages` |
+| `apps/api/app/routers/licensing/` | `schemas`، `_common`، `sms_auth`، `plans`، `purchases`، `payments`، `admin_gateways`، `admin_catalog`، `admin_licenses` |
+| `apps/api/app/routers/user_management/` | `_common`، `accounts`، `profiles`، `roles`، `users_admin`، `org_structure`، `referral_links`، `api_keys`، `alerts`، `analytics` |
+| `apps/api/app/routers/tickets/` | `_common`، `memberships`، `administration`، `moderation`، `tickets_core`، `messages` |
 
 توضیح هر فایل در `__init__.py` همان بسته است. قاعده‌های خالص (بی پایگاه‌داده) در `app/services/*_rules.py` اند.
 

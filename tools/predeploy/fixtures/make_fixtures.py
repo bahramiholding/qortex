@@ -3,7 +3,7 @@
 
   python3 tools/predeploy/fixtures/make_fixtures.py [پوشهٔ خروجی=همین پوشه]
 
-  draft.json   : طرح تجاری نمونهٔ آزمون سرتاسری (e2e_full.py) — عیناً backend/tests_predeploy/data/business_plan_draft.py
+  draft.json   : طرح تجاری نمونهٔ آزمون سرتاسری (e2e_full.py) — عیناً apps/api/tests_predeploy/data/business_plan_draft.py
   needles.json : رشته‌های دادهٔ نمونهٔ فرانت (apps/panel/src/lib/generated/seed.ts) که در حالت واقعی (api) هرگز نباید روی
                  صفحه دیده شوند (api_demo_sweep.py). فقط رشته‌هایی که جای دیگری از apps/panel/src نیامده‌اند (یعنی متن
                  رابط نیستند) و به اندازهٔ کافی خاص‌اند (نام، ایمیل، شماره، عنوان طرح و تیکت، …).
@@ -22,7 +22,7 @@ OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
 
 
 def draft() -> dict:
-    sys.path.insert(0, str(ROOT / "backend/tests_predeploy"))
+    sys.path.insert(0, str(ROOT / "apps/api/tests_predeploy"))
     from data.business_plan_draft import DRAFT  # noqa: E402
     return DRAFT
 

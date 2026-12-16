@@ -1,4 +1,4 @@
-/* سقف حجم و فرمت مجاز آپلود — قرینهٔ `backend/app/core/upload_limits.py`.
+/* سقف حجم و فرمت مجاز آپلود — قرینهٔ `apps/api/app/core/upload_limits.py`.
 
    ══ چرا دو جا ══
 

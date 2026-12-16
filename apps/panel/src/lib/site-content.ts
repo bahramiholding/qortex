@@ -5,7 +5,7 @@
 export interface SiteLink { label: string; href: string }
 export interface SiteItem { title: string; body: string; icon?: string; image?: string }
 /* version/requiresReaccept فقط برای slug = terms معنا دارند و مرجع نسخهٔ قوانینِ ثبت‌نام و پذیرش دوباره‌اند
-   (سرور: backend/app/services/terms_source.py). version خالی = اثرانگشت محتوا، یعنی هر تغییر متن نسخهٔ تازه است. */
+   (سرور: apps/api/app/services/terms_source.py). version خالی = اثرانگشت محتوا، یعنی هر تغییر متن نسخهٔ تازه است. */
 export interface LegalPage {
   slug: 'terms' | 'privacy' | 'policy'; title: string; updatedAt?: string; sections: { title: string; body: string }[];
   version?: string; requiresReaccept?: boolean;

@@ -2,7 +2,7 @@
 # با exec از test_rls_live.py و پس از rls_v841_cases.py اجرا می‌شود؛ همان psql/ins/check/run/val/ins_sql/ctx_of/RC/allowed
 # و داده‌های بخش‌های پیشین (سازمان J، مدیرش uja، کاربر ud) را به کار می‌برد. همهٔ نوشتن‌ها با نقش برنامه (بی دسترسی ویژه).
 # ruff: noqa: F821
-M039 = ROOT / "backend/alembic/versions/039_plus_membership_guard.py"
+M039 = ROOT / "apps/api/alembic/versions/039_plus_membership_guard.py"
 spec39 = importlib.util.spec_from_file_location("m039", M039)
 m039 = importlib.util.module_from_spec(spec39)
 spec39.loader.exec_module(m039)  # type: ignore[union-attr]

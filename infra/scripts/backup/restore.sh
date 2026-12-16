@@ -146,14 +146,15 @@ if [ "$HAS_STORAGE" = 1 ]; then
 fi
 
 echo "▶ ۶. کلید رمزنگاری"
-OLD_SK="$(qx_get "$DIR/backend.env" SECRET_KEY)"; CUR_SK="$(qx_get backend/.env SECRET_KEY)"
+AENV="$(qx_env_path apps/api/.env)"   # پیش از update.sh هنوز ممکن است در مسیر قدیم (backend/.env) باشد
+OLD_SK="$(qx_get "$DIR/backend.env" SECRET_KEY)"; CUR_SK="$(qx_get "$AENV" SECRET_KEY)"
 if [ -n "$OLD_SK" ] && [ -n "$CUR_SK" ] && [ "$OLD_SK" != "$CUR_SK" ]; then
-  PREV="$(qx_get backend/.env PREVIOUS_SECRET_KEYS)"
+  PREV="$(qx_get "$AENV" PREVIOUS_SECRET_KEYS)"
   case ",$PREV," in
     *",$OLD_SK,"*) ok "SECRET_KEY پشتیبان از پیش در PREVIOUS_SECRET_KEYS هست" ;;
-    *) python3 - "$OLD_SK" <<'PY'
+    *) python3 - "$OLD_SK" "$AENV" <<'PY'
 import re, sys
-old = sys.argv[1]; p = "backend/.env"; s = open(p, encoding="utf-8").read()
+old, p = sys.argv[1], sys.argv[2]; s = open(p, encoding="utf-8").read()
 m = re.search(r"^PREVIOUS_SECRET_KEYS=(.*)$", s, re.M)
 if m:
     cur = m.group(1).strip().strip('"').strip("'")

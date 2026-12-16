@@ -14,7 +14,7 @@ import { sha256Hex } from '@/lib/sha256';
 
 /* بازیابی رمز.
    حالت api: پیامک واقعی — شماره + سؤال امنیتی → کد ۶ رقمی → تیکت تأیید → رمز تازه
-   (backend/app/routers/licensing.py › /auth/sms/*). قبلاً این صفحه حتی در تولید فقط
+   (apps/api/app/routers/licensing.py › /auth/sms/*). قبلاً این صفحه حتی در تولید فقط
    در دادهٔ محلیِ مرورگر می‌گشت، پس همیشه «کاربری با این ایمیل پیدا نشد» می‌گفت.
    حالت mock: همان دموی محلی. */
 export default function ResetPage() {

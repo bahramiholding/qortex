@@ -5,7 +5,7 @@
      GET/PUT/DELETE /api-access/grants[/{org}]  ← سوپرادمین: اعطا/لغو (لغو ⇒ همهٔ کلیدهای سازمان باطل)
      GET  /api-access/grants/me                ← مدیر سازمان: وضعیت حق اتصال خودش
      GET/POST/DELETE /user-mgmt/api-keys        ← کلید سازمانی (فقط با اعطای مؤثر) یا کلید شخصی سوپرادمین
-   کلید روی سرور با هدر «X-API-Key» احراز می‌شود (backend/app/core/security.py › _user_from_api_key):
+   کلید روی سرور با هدر «X-API-Key» احراز می‌شود (apps/api/app/core/security.py › _user_from_api_key):
    دامنهٔ read فقط GET، دامنهٔ write نوشتن هم؛ سقف نرخ هر کلید = سقف اعطا. */
 import { DATA_MODE, api } from './client';
 

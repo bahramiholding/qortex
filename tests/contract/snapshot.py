@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAP = Path(__file__).with_name("snapshots")
-BACKEND = ROOT / "backend"
+BACKEND = ROOT / "apps" / "api"
 BUDGET = ROOT / "apps" / "budget"
 
 

@@ -510,7 +510,7 @@ export function ticketError(e: unknown, fallback = 'انجام نشد.'): string
 
 /* ── اعتبارسنجی پیوست ─────────────────────────────────
    اعداد و whitelist از `lib/upload-limits.ts` می‌آیند — قرینهٔ
-   `backend/app/core/upload_limits.py`. قبلاً همین‌جا ۲۰MB و ۹ فرمت
+   `apps/api/app/core/upload_limits.py`. قبلاً همین‌جا ۲۰MB و ۹ فرمت
    هاردکد بود، در حالی که سرور عدد دیگری داشت. */
 import {
   acceptOf, extensionsOf, uploadHint, uploadProfile, validateUpload,

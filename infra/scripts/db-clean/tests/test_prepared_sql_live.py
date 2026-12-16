@@ -141,7 +141,7 @@ def load_static_extractor():
         stub.skip = stub.raises = lambda *a, **k: None  # type: ignore[attr-defined]
         sys.modules["pytest"] = stub
     spec = importlib.util.spec_from_file_location(
-        "v82", Path(__file__).resolve().parents[4] / "backend/tests_predeploy/test_v82_deploy.py")
+        "v82", Path(__file__).resolve().parents[4] / "apps/api/tests_predeploy/test_v82_deploy.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules["v82"] = m                 # dataclass ماژول را در sys.modules می‌خواهد
     spec.loader.exec_module(m)  # type: ignore[union-attr]
@@ -150,7 +150,7 @@ def load_static_extractor():
 
 def runtime_024(root: Path) -> list[tuple[str, str]]:
     """مهاجرت ۰۲۴ را با op ساختگی اجرا می‌کند و رشته‌های واقعیِ زمان اجرا را برمی‌گرداند."""
-    path = root / "backend/alembic/versions/024_plus_row_level_security.py"
+    path = root / "apps/api/alembic/versions/024_plus_row_level_security.py"
     sqls: list[str] = []
     alembic = types.ModuleType("alembic")
     bind = types.SimpleNamespace(exec_driver_sql=lambda q: types.SimpleNamespace(scalar=lambda: "x"))
@@ -165,7 +165,7 @@ def runtime_024(root: Path) -> list[tuple[str, str]]:
 
 def static_literals(root: Path, v82) -> list[tuple[str, str]]:
     out = []
-    for sub in ("backend/alembic", "backend/app", "apps/budget/alembic", "apps/budget/budget_svc"):
+    for sub in ("apps/api/alembic", "apps/api/app", "apps/budget/alembic", "apps/budget/budget_svc"):
         base = root / sub
         if base.exists():
             for f in sorted(base.rglob("*.py")):

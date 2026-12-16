@@ -23,7 +23,7 @@
 from __future__ import annotations
 
 FE = "apps/panel/src"
-BE = "backend/app"
+BE = "apps/api/app"
 
 GROUPS = [
     ("S", "بازبینی امنیت و عملکرد، دورهای ۲ تا ۴ (پیش از v8، آبان ۱۴۰۵)"),
@@ -147,7 +147,7 @@ ITEMS: list[dict] = [
 
     # ───────────────────────────── A: v8.1
     dict(id="A01", title="۵۰۲ سؤال امنیتی: کلید کوتاه، ۴ ورکر، بی‌تلاشِ دوباره", origin="v8", fixed="v8.1", sev="بالا",
-         checks=[("has", "infra/scripts/setup-env.sh", r'\[ "\$\{#sk\}" -lt 64 \]'), ("has", "backend/docker-entrypoint.sh", r'API_WORKERS:-2'),
+         checks=[("has", "infra/scripts/setup-env.sh", r'\[ "\$\{#sk\}" -lt 64 \]'), ("has", "apps/api/docker-entrypoint.sh", r'API_WORKERS:-2'),
                  ("has", "infra/caddy/Caddyfile", r"lb_try_duration 15s"), ("has", f"{FE}/components/auth/Captcha.tsx", r"st === 502 \|\| st === 503 \|\| st === 504")]),
     dict(id="A02", title="رنگ تم: اول زرد، بعد آبی", origin="v8", fixed="v8.1", sev="پایین",
          checks=[("has", f"{FE}/styles/globals.css", r"--accent: var\(--brand\)")]),
@@ -302,8 +302,8 @@ ITEMS: list[dict] = [
     dict(id="R06", title="پشتیبانِ ۴ کیلوبایتی (پایگاهِ بی‌جدول) «✓» می‌گرفت؛ محتوای پشتیبان شمرده نمی‌شد", origin="v8 (گزارش ۲)", fixed="v8.3.7", sev="بحرانی",
          checks=[("has", "infra/scripts/backup.sh", r"تقریباً خالی"), ("has", "infra/scripts/backup/check-backup.sh", r"core_tables"), ("tool", "opslive")],
          ask="روی سرور: `sudo bash backup.sh` و بعد `sudo bash infra/scripts/backup/verify-backup.sh` ← «بازیابی‌پذیر است»"),
-    dict(id="R07", title=".env ریشه هیچ‌وقت در پشتیبان نبود (cp .env backend/.env هر دو را یک نام می‌داد)", origin="v8", fixed="v8.3.7", sev="بالا",
-         checks=[("py", "test_v837_ops.py::test_backup_keeps_root_env_separately"), ("not", "infra/scripts/backup.sh", r"cp \.env backend/\.env")]),
+    dict(id="R07", title=".env ریشه هیچ‌وقت در پشتیبان نبود (cp .env apps/api/.env هر دو را یک نام می‌داد)", origin="v8", fixed="v8.3.7", sev="بالا",
+         checks=[("py", "test_v837_ops.py::test_backup_keeps_root_env_separately"), ("not", "infra/scripts/backup.sh", r"cp \.env apps/api/\.env")]),
     dict(id="R08", title="نام پایگاه بودجه در backup.sh و install.sh ثابت بود؛ با نام دیگر پشتیبان بی‌صدا جا می‌ماند و نصب می‌افتاد", origin="v8", fixed="v8.3.7", sev="متوسط",
          checks=[("py", "test_v837_ops.py::test_scripts_parse_and_use_shared_env"), ("has", "infra/scripts/lib/qx-env.sh", r"qx_budget_db\(\)")]),
     dict(id="R09", title="بازیابی‌پذیریِ پشتیبان سنجیده نمی‌شد (tools/verify-backup.sh فقط قالب قدیمی .sql.gz را می‌شناخت)", origin="v8", fixed="v8.3.7", sev="بالا",

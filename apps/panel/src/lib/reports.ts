@@ -3,7 +3,7 @@
    ══ سه چیز اینجاست و باید از هم تفکیک شوند ══
 
    ۱) **فراداده** (`REPORT_SUBJECTS`): کلید و برچسب موضوع‌ها. قرینهٔ
-      `backend/app/services/reporting_service.py` است و `tests/reports.test.mjs`
+      `apps/api/app/services/reporting_service.py` است و `tests/reports.test.mjs`
       همان فایل پایتون را می‌خواند و کلید و «فقط‌پلتفرمی بودن» را
       مقایسه می‌کند. اگر یکی عوض شود و دیگری نه، تست قرمز می‌شود.
 

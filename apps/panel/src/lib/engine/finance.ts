@@ -54,7 +54,7 @@ export function npvOf(cashFlows: number[], rate: number): number {
 
 /* نقاط آزمون برای یافتن بازه‌ای که NPV در آن تغییر علامت می‌دهد. پیش‌تر فقط [-۹۰٪، ۵۰۰٪] جست‌وجو می‌شد و
    طرحِ به‌شدت زیان‌ده یا بسیار سودآور «IRR = ۰» می‌گرفت. حالا تا ‎-99.99٪‎ و ‎+۱۰۰ میلیون٪‎؛ اگر IRR تعریف
-   نشود null. هم‌تراز با backend/app/services/finance_engine.py — همان نقاط و همان تعداد تکرار. */
+   نشود null. هم‌تراز با apps/api/app/services/finance_engine.py — همان نقاط و همان تعداد تکرار. */
 export const IRR_GRID: readonly number[] = [
   -0.9999, -0.999, -0.99, -0.95, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0.0,
   0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0, 20.0, 50.0,
@@ -191,7 +191,7 @@ export function computeDetailedKPIs(w: Draft): DetailedKPIs {
   const a = w.assumptions ?? {};
   /* فیلد ویزارد و قالب اکسل «projectLifetimeYears» است؛ موتور فقط «projectLifeYears» را می‌خواند
      و عمر واردشدهٔ کاربر نادیده می‌ماند (همیشه ۵ سال). هر دو نام پذیرفته می‌شود، نام فیلد فرم اولویت دارد.
-     هم‌تراز با backend/app/services/finance_engine.py — هر تغییر باید در هر دو باشد. */
+     هم‌تراز با apps/api/app/services/finance_engine.py — هر تغییر باید در هر دو باشد. */
   const lifeRaw = n((a as Record<string, unknown>).projectLifetimeYears as number | string | undefined) || n(a.projectLifeYears);
   const years = Math.max(1, Math.min(15, Math.round(lifeRaw || DEFAULT_YEARS)));
   const utilDefault = Array.from({ length: years }, (_, i) => DEFAULT_UTILIZATION[i] ?? 1);

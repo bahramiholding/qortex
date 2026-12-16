@@ -3,7 +3,7 @@
 
   python3 run_captcha_e2e.py <dist حالت api> [خروجی]
 
-کپچا همان کد سرور است (real_captcha.py ← backend/app/routers/auth_security.py).
+کپچا همان کد سرور است (real_captcha.py ← apps/api/app/routers/auth_security.py).
 بخش ۱: سؤال با رقم دیده می‌شود. هر سه صفحه بررسی می‌شوند: ثبت‌نام، ورود با پیامک و بازیابی رمز. هر کدام در
 فارسی و انگلیسی و در دو اندازهٔ رایانه و گوشی. سؤالِ روی صفحه خوانده و حل می‌شود و پاسخ با verify_captcha
 خودِ سرور سنجیده می‌شود.

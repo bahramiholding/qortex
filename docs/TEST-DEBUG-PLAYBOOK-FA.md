@@ -32,12 +32,12 @@ zip پروژه را بفرستید (و اگر دارید zipهای نسخه‌ه
 
 ### ۱.۱ دست‌نخوردنی‌ها
 - **منطق ماژول لایسنس، پرداخت و پیامک عوض نشود** («فعلا دست به ماژول لایسنس نزن!! نگرانم بهم بریزد»). در v8.4.0 صاحب
-  پروژه خواست این ماژول «تفکیک» شود؛ کد آن عیناً به بستهٔ `backend/app/routers/licensing/` رفت و منطقش همان ماند.
+  پروژه خواست این ماژول «تفکیک» شود؛ کد آن عیناً به بستهٔ `apps/api/app/routers/licensing/` رفت و منطقش همان ماند.
   نگهبان: `test_v8311_rls_identity.py::test_licensing_module_untouched` اثرانگشت AST هر تابع، کلاس و ثابتِ آن را با
-  v8.3.12 می‌سنجد (`backend/tests_predeploy/data/licensing_fingerprint.json`؛ جایگزین md5 فایل تکی). این‌ها عوض نشوند:
-  - `backend/app/routers/licensing/` (هر تابع؛ جابه‌جایی میان فایل‌های بسته مجاز، تغییر بدنه نه)
-  - `backend/app/models/licensing.py`
-  - `backend/app/services/gateway_adapters.py`، `gateway_presets.py`، `licensing_admin_service.py`، `phone_otp_rules.py`،
+  v8.3.12 می‌سنجد (`apps/api/tests_predeploy/data/licensing_fingerprint.json`؛ جایگزین md5 فایل تکی). این‌ها عوض نشوند:
+  - `apps/api/app/routers/licensing/` (هر تابع؛ جابه‌جایی میان فایل‌های بسته مجاز، تغییر بدنه نه)
+  - `apps/api/app/models/licensing.py`
+  - `apps/api/app/services/gateway_adapters.py`، `gateway_presets.py`، `licensing_admin_service.py`، `phone_otp_rules.py`،
     `admin_guard.py` و سرویس‌های پیامک
   - رفتار جدول‌های `license_plans`، `plan_categories`، `addon_rates`، `discount_codes`، `payment_gateway_configs`،
     `sms_provider_configs_v2`، `phone_otps`، `terms_acceptances` عوض نشود (این ۸ جدول عمداً بیرون از RLS‌اند).
@@ -73,18 +73,18 @@ zip پروژه را بفرستید (و اگر دارید zipهای نسخه‌ه
 
 | بخش | محل | فناوری |
 |---|---|---|
-| بک‌اند هسته | `backend/app` (routers ۳۳ ماژول که سه‌تایشان بسته‌اند: `licensing/`، `user_management/`، `tickets/`؛ services ۴۷، models ۲۳، core ۴۲ فایل) | Python 3.12، FastAPI، SQLAlchemy async، Celery |
-| مهاجرت هسته | `backend/alembic/versions` (001 تا 038) | Alembic؛ اجرا با نقش مالک (`MIGRATION_DATABASE_URL`) |
+| بک‌اند هسته | `apps/api/app` (routers ۳۳ ماژول که سه‌تایشان بسته‌اند: `licensing/`، `user_management/`، `tickets/`؛ services ۴۷، models ۲۳، core ۴۲ فایل) | Python 3.12، FastAPI، SQLAlchemy async، Celery |
+| مهاجرت هسته | `apps/api/alembic/versions` (001 تا 038) | Alembic؛ اجرا با نقش مالک (`MIGRATION_DATABASE_URL`) |
 | سرویس بودجه | `apps/budget` (مهاجرت 022 تا 027، پایگاه جدا `qortex_budget`) | FastAPI |
 | فرانت | `apps/panel/src` | Next.js 15، React 19، Tailwind |
 | استقرار | `infra/compose/docker-compose.prod.yml` (۸ کانتینر)، `Caddyfile`، `install.sh`، `update.sh`، `backup.sh`، `restore.sh` | Docker، Caddy |
 | ابزار سرور | `infra/scripts/server-status.sh`، `infra/scripts/backup/*`، `tools/monitor/*`، `tools/predeploy/run-all.sh` | bash |
-| آزمون‌ها | `backend/tests_predeploy` (۳۰ فایل)، `apps/panel/tests_predeploy` (۳)، `tools/**/tests`، `tools/predeploy/*-e2e`، `tools/predeploy/local` (اجرای یک‌دستوری) | pytest، tsx، Playwright |
+| آزمون‌ها | `apps/api/tests_predeploy` (۳۰ فایل)، `apps/panel/tests_predeploy` (۳)، `tools/**/tests`، `tools/predeploy/*-e2e`، `tools/predeploy/local` (اجرای یک‌دستوری) | pytest، tsx، Playwright |
 | CI/CD | `.github/workflows/` (ci، deploy، deploy-self-hosted، dependabot) | هنوز هیچ‌وقت روی GitHub اجرا نشده |
 
 دو منبع نقش: «نقش حساب» (`users.role`، برای `require_roles`) و «نقش عضویت» (`organization_memberships.org_role`، برای پشتیبان،
 لینک دعوت، دپارتمان، تیکت و دیدن پروفایل اعضا). از v8.3.12 در سازمان اصلیِ کاربر با هم عوض می‌شوند
-(`backend/app/services/membership_rules.py`)؛ هر مسیر تازه‌ای که یکی را عوض می‌کند باید دیگری را هم ببیند.
+(`apps/api/app/services/membership_rules.py`)؛ هر مسیر تازه‌ای که یکی را عوض می‌کند باید دیگری را هم ببیند.
 از v8.4.0 «تعلیق» در سازمان اصلی هم همین‌جا معنا دارد: `ensure_primary_access` در ورود، تازه‌سازی، هر درخواست، کلید API
 و سرویس بودجه. هر راه تازهٔ ورود باید آن را صدا بزند.
 
@@ -123,7 +123,7 @@ eval "$(bash tools/predeploy/local/pg-up.sh --env)"
 | openssl، soffice، pdftoppm | `which …` | پشتیبان رمزنگاری‌شده / تبدیل سند |
 
 **چیزهایی که در این محیط هرگز اجرا نمی‌شوند** (پیش‌تر هم نشدند؛ در گزارش «بررسی نشد» بنویس):
-FastAPI، SQLAlchemy و asyncpg واقعی (نصب نیستند؛ آزمون‌های بک‌اند با جانشین‌های `backend/tests_predeploy/_stubs`
+FastAPI، SQLAlchemy و asyncpg واقعی (نصب نیستند؛ آزمون‌های بک‌اند با جانشین‌های `apps/api/tests_predeploy/_stubs`
 اجرا می‌شوند)، `pydantic_settings` (آزمون G06)، ساخت تصویر Docker، `npm ci` و `next build`، درگاه و پنل پیامک واقعی،
 CVE وابستگی‌ها (`pip-audit`، `npm audit`)، تست بار، سرور واقعی. این‌ها روی سرور با `sudo bash tools/predeploy/run-all.sh`
 و در CI روی GitHub اجرا می‌شوند.
@@ -145,7 +145,7 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 
 | گام | لاگ | انتظار |
 |---|---|---|
-| ruff (قاعده‌های F؛ backend/app، alembic، tests_predeploy، apps/budget، tools) | `ruff.log` | All checks passed |
+| ruff (قاعده‌های F؛ apps/api/app، alembic، tests_predeploy، apps/budget، tools) | `ruff.log` | All checks passed |
 | پویشگر رازها | `secrets.log` | ۰ مورد مشکوک |
 | آزمون‌های بک‌اند | `pytest.log` | ۵۶۲ موفق، ۰ رد، ۱ اجرانشده (G06) |
 | پوشش آزمون منطق مالی و امنیتی (v8.4.1؛ فقط گزارش) | `coverage.log` | جمع ۶۶٫۲٪؛ `financial_engine.py` ۹۵٪، `finance_engine.py` ۹۹٪ |
@@ -185,7 +185,7 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 ## ۵. فهرست کامل آزمون‌ها (اگر بخواهی یکی‌یکی اجرا کنی)
 
 ### ۵.۱ ایستا و واحد
-- `cd backend && QX_ESBUILD=/opt/npm-tools/node_modules/.bin/esbuild NODE_PATH=/opt/npm-tools/node_modules python3 -m pytest -q tests_predeploy -p no:cacheprovider -rs`
+- `cd apps/api && QX_ESBUILD=/opt/npm-tools/node_modules/.bin/esbuild NODE_PATH=/opt/npm-tools/node_modules python3 -m pytest -q tests_predeploy -p no:cacheprovider -rs`
   - فایل هر نسخه: `test_round4_static.py` تا `test_round8.py` (دورهای پیش از v8)، `test_v82_deploy.py`،
     `test_v83_*`، `test_v831_phone_verify.py`، `test_v832_i18n.py`، `test_v837_ops.py`، `test_v838_audit.py`،
     `test_v839_hardening.py`، `test_v8310_phase1.py`، `test_v8311_rls_identity.py`، `test_v8312_audit.py`؛ موتور مالی: `test_engine_parity.py`،
@@ -223,7 +223,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 
 ### ۵.۴ روی سرور (کار صاحب پروژه یا با دسترسی؛ اینجا اجرا نمی‌شود)
 `sudo bash tools/predeploy/run-all.sh` (پیکربندی تولید، پورت‌ها، کلیدها، pytest در کانتینر، pip-audit و npm audit،
-هدر و گواهی، سلامت و ری‌استارت، نسخه و مهاجرت، پشتیبان، آزمون زندهٔ امنیت `backend/tests_predeploy/live/live_security_test.py`،
+هدر و گواهی، سلامت و ری‌استارت، نسخه و مهاجرت، پشتیبان، آزمون زندهٔ امنیت `apps/api/tests_predeploy/live/live_security_test.py`،
 تصویر صفحه‌ها) و `sudo bash infra/scripts/server-status.sh`. همراه بخش ۶ `CHECKLIST-v8.4.2-FA.md`.
 
 ---
@@ -346,7 +346,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 4. **آزمون روی نسخهٔ قبل رد و روی نسخهٔ تازه قبول** شود (`run_checklist.py --root <نسخهٔ قبل>`).
 5. **ردیف تازه در `tools/predeploy/regression/items.py`** با گروه تازه (حرف بعدی، مثلاً Y) و بررسی‌هایش.
 6. **همهٔ `full-run.sh` دوباره**؛ هیچ عددی از خط پایهٔ بخش ۴ کم نشود. اگر کم شد، یا پسرفت است یا آزمون باید با دلیل به‌روز شود.
-7. **نسخهٔ تازه:** `VERSION`، `backend/app/version.py`، `apps/budget/budget_svc/__init__.py`، `README.md`؛
+7. **نسخهٔ تازه:** `VERSION`، `apps/api/app/version.py`، `apps/budget/budget_svc/__init__.py`، `README.md`؛
    `CHANGES-v<نسخه>-FA.md` (خلاصه، رفع‌ها، روی سرور، برگشت، آزمون‌ها، فایل‌ها)؛ `CHECKLIST-v<نسخه>-FA.md` جای قبلی.
 8. **مهاجرت تازه:** هر `op.execute` یک فرمان؛ هیچ `SET <پارامتر سفارشی>` در تعریف تابع؛ `downgrade` کامل؛ اجرا با مالک
    غیر superuser آزموده شود؛ سرِ زنجیره در آزمون‌ها سخت‌کد نشود.

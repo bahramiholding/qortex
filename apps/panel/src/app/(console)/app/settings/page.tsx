@@ -272,7 +272,7 @@ function SystemSettings() {
 
       {/* ── سقف آپلود ──
           سیاست واقعی در `lib/upload-limits.ts` و قرینه‌اش در
-          `backend/app/core/upload_limits.py` است و آزمون تطابق
+          `apps/api/app/core/upload_limits.py` است و آزمون تطابق
           نگه‌شان می‌دارد. این کارت آن سیاست را *نشان* می‌دهد و اجازهٔ
           سخت‌گیرانه‌ترکردن می‌دهد.
 

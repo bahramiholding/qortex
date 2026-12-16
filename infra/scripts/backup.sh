@@ -62,7 +62,8 @@ fi
 
 # ۴) تنظیمات
 cp .env "$OUT/root.env" 2>/dev/null || WARN+=(".env ریشه نیست")
-cp backend/.env "$OUT/backend.env" 2>/dev/null || WARN+=("backend/.env نیست")
+AENV="$(qx_env_path apps/api/.env)"
+cp "$AENV" "$OUT/backend.env" 2>/dev/null || WARN+=("$AENV نیست")
 BENV="$(qx_env_path apps/budget/.env)"
 cp "$BENV" "$OUT/budget.env" 2>/dev/null || WARN+=("$BENV نیست")
 

@@ -106,7 +106,7 @@ function signInError(err: ApiError, who: string, opts: SignInOptions): SignInRes
   if (err.status === 409) {
     return { ok: false, error: err.message, useRecovery: true };
   }
-  /* سرور برای «کد ۲FA لازم است» ۴۰۰ با سرآیند X-2FA-Required می‌دهد (backend/app/routers/auth.py). */
+  /* سرور برای «کد ۲FA لازم است» ۴۰۰ با سرآیند X-2FA-Required می‌دهد (apps/api/app/routers/auth.py). */
   if ((err.status === 400 || err.status === 401) && needsTotp(err) && !opts.totpCode && !opts.recoveryCode) {
     /* هویت کاربر را هنوز نداریم — تا وقتی کد درست نیامده، توکنی صادر نشده. نگهدارنده فقط ایمیل
        یا شماره دارد؛ مرحلهٔ دوم همان درخواست را با کد اپ دوباره می‌فرستد. */

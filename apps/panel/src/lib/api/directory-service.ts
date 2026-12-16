@@ -6,7 +6,7 @@
    صفحه‌های «مدیریت کاربران»، «سازمان‌ها» و «طرح‌ها» مستقیم از
    `useAppStore().db` می‌خواندند، یعنی از دادهٔ اولیهٔ محلی. هر کاربری
    که واقعاً ثبت‌نام می‌کرد یا هر سازمانی که
-   `backend/app/tools/seed_load.py` می‌ساخت، در دیتابیس بود ولی در این
+   `apps/api/app/tools/seed_load.py` می‌ساخت، در دیتابیس بود ولی در این
    فهرست‌ها *هرگز* دیده نمی‌شد. گزارش مالک دقیقاً همین بود: «۵۰ کاربر و
    ۵ سازمان و ۶ طرح ساختی، ولی در فهرست‌ها هیچ‌چیز تازه‌ای نیست».
 
@@ -225,7 +225,7 @@ export async function setUserActive(id: string, active: boolean): Promise<void> 
 
 /** ارسال کد بازیابی رمز با پیامک. */
 /** «ارسال کد بازیابی رمز» از پنل سوپرادمین — سرور خودش کانال را انتخاب می‌کند: پیامک اگر فعال است و کاربر
-    شماره دارد، وگرنه ایمیل (backend/app/routers/user_management.py › send_password_reset). پیش‌تر فقط پیامک بود
+    شماره دارد، وگرنه ایمیل (apps/api/app/routers/user_management.py › send_password_reset). پیش‌تر فقط پیامک بود
     و بدون درگاه پیامک یا شمارهٔ موبایل همیشه شکست می‌خورد. */
 export async function sendPasswordReset(userId: string): Promise<{ channel: 'sms' | 'email'; to: string } | null> {
   if (!directoryIsLive) return null;

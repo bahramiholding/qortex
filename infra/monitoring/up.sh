@@ -54,7 +54,7 @@ case "${1:-}" in
   *) die "گزینهٔ ناشناخته: $1 (بی گزینه، --status یا --stop)" ;;
 esac
 
-[ -f .env ] && [ -f backend/.env ] && [ -f "$(qx_env_path apps/budget/.env)" ] || die "فایل‌های .env سامانه نیستند — اول install.sh"
+[ -f .env ] && [ -f "$(qx_env_path apps/api/.env)" ] && [ -f "$(qx_env_path apps/budget/.env)" ] || die "فایل‌های .env سامانه نیستند — اول install.sh"
 
 echo "▶ ۱. یافتن سامانهٔ اصلی"
 cid="$(qx_compose ps -q api 2>/dev/null | head -1)" || true
@@ -72,10 +72,10 @@ chmod 600 "$ENVF"
 put QX_APP_NETWORK "$net"
 put QX_PG_DB "$(qx_core_db)"
 put QX_REDIS_PASSWORD "$(qx_get .env REDIS_PASSWORD)"
-put QX_CORE_METRICS_TOKEN "$(qx_get backend/.env METRICS_TOKEN)"
+put QX_CORE_METRICS_TOKEN "$(qx_get "$(qx_env_path apps/api/.env)" METRICS_TOKEN)"
 put QX_BUDGET_METRICS_TOKEN "$(qx_get "$(qx_env_path apps/budget/.env)" METRICS_TOKEN)"
-[ -n "$(qx_get backend/.env METRICS_TOKEN)" ] || \
-  echo "  ⚠ METRICS_TOKEN در backend/.env خالی است؛ /metrics فقط درون شبکهٔ Docker باز است (بیرون نمی‌رود). README-FA را ببینید."
+[ -n "$(qx_get "$(qx_env_path apps/api/.env)" METRICS_TOKEN)" ] || \
+  echo "  ⚠ METRICS_TOKEN در apps/api/.env خالی است؛ /metrics فقط درون شبکهٔ Docker باز است (بیرون نمی‌رود). README-FA را ببینید."
 mon config -q || die "پیکربندی پایش نامعتبر است."
 echo "✓ آماده"
 

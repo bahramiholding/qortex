@@ -39,7 +39,7 @@ FRONTEND = [
 
 
 def _load_i18n():
-    spec = importlib.util.spec_from_file_location("qx_i18n", ROOT / "backend/app/core/i18n.py")
+    spec = importlib.util.spec_from_file_location("qx_i18n", ROOT / "apps/api/app/core/i18n.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -105,7 +105,7 @@ def main() -> int:
     cat = i18n.catalog()
     bad_be, eng_be = [], []
     for rel in BACKEND:
-        p0 = ROOT / "backend" / rel
+        p0 = ROOT / "apps" / "api" / rel
         # v8.4.0: فایل تکی یا همهٔ فایل‌های بستهٔ تفکیک‌شده (app/routers/licensing/…)؛ پیش‌تر فایلِ نبود بی‌صدا رد می‌شد
         pkg = p0.with_suffix("")
         files = [p0] if p0.is_file() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
@@ -119,10 +119,10 @@ def main() -> int:
                 continue
             en = i18n.translate_with(cat, s)
             if FA.search(en):
-                bad_be.append((str(p.relative_to(ROOT / "backend")), ln, s, en))
+                bad_be.append((str(p.relative_to(ROOT / "apps" / "api")), ln, s, en))
         for p in files:
             for ln, s in english_errors(p):
-                eng_be.append((str(p.relative_to(ROOT / "backend")), ln, s))
+                eng_be.append((str(p.relative_to(ROOT / "apps" / "api")), ln, s))
     print(f"── بک‌اند: پیام فارسیِ بی‌ترجمهٔ انگلیسی ({len(bad_be)})")
     for rel, ln, s, en in bad_be:
         print(f"  {rel}:{ln}  {s!r}  →  {en!r}")

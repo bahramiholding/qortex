@@ -28,7 +28,7 @@ import { myOrganizations } from '@/lib/api/ticket-service';
 import { OrgApiKeysCard } from '@/components/team/OrgApiKeysCard';
 
 /** نقشی که لینک دعوت اعطا می‌کند، نقشِ *عضویت سازمانی* است
-    (`backend/app/models/ticket.py › ORG_ROLES`) نه نقش کنسول.
+    (`apps/api/app/models/ticket.py › ORG_ROLES`) نه نقش کنسول.
 
     ⚠️ این دو واژگان جدا هستند و اشتباه‌گرفتنشان ۴۲۲ می‌دهد: سرور فقط
     `org_admin` / `staff` / `member` را می‌پذیرد و «analyst» را رد

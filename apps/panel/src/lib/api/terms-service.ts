@@ -3,7 +3,7 @@
 
    پیش از این، پذیرش دوبارهٔ نسخهٔ تازه فقط در localStorage ثبت می‌شد: روی دستگاه دیگر یا پس از
    پاک‌شدن مرورگر دوباره «امضا نشده» دیده می‌شد و هیچ سندی روی سرور نبود که کاربر کدام نسخه را
-   کِی پذیرفته. حالا سرور مرجع است (backend/app/routers/user_management.py › /me/terms-acceptances،
+   کِی پذیرفته. حالا سرور مرجع است (apps/api/app/routers/user_management.py › /me/terms-acceptances،
    با IP، مرورگر و لاگ ممیزی «terms.accepted») و فهرست محلی فقط آینهٔ آن است. */
 import { useEffect } from 'react';
 import { DATA_MODE } from '@/lib/api/client';

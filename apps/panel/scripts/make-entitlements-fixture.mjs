@@ -35,7 +35,7 @@ const catalog = Object.fromEntries(sellableFeatures().map((f) => [f.key, f.label
 const fixture = { rates, catalog, cases: cases.map((c) => ({ ...c, result: priceCart(c.selection, rates) })) };
 
 /* دو مصرف‌کننده: آزمون تطابق پایتون و آزمون تطابق دمو (مسیر قبلی «backend-additions» دیگر وجود نداشت) */
-for (const rel of ['../backend/tests/entitlements_fixture.json', '../demo/tests/fixtures/entitlements_fixture.json']) {
+for (const rel of ['../apps/api/tests/entitlements_fixture.json', '../demo/tests/fixtures/entitlements_fixture.json']) {
   fs.writeFileSync(path.resolve(rel), JSON.stringify(fixture, null, 1));
 }
 console.log(`fixture: ${cases.length} سناریو`);

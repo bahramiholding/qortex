@@ -6,7 +6,7 @@
 
    سرور: PUT /users/me/password · POST /auth/2fa/enable · /auth/2fa/verify · /auth/2fa/disable · GET /auth/me
    · POST /auth/2fa/recovery-codes — کدهای بازیابی مستقل از SECRET_KEY‌اند: اگر گوشی گم شود یا کلید سرور
-   عوض شود، کاربر با یکی از آن‌ها وارد می‌شود (backend/app/core/totp_recovery.py). */
+   عوض شود، کاربر با یکی از آن‌ها وارد می‌شود (apps/api/app/core/totp_recovery.py). */
 import { useEffect, useState } from 'react';
 import { currentLang } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';

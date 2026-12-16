@@ -37,7 +37,7 @@ OK, BAD, NA = "✓", "✗", "—"
 contract_out: dict[str, str] = {}
 TSX = os.environ.get("QX_TSX", "/opt/npm-tools/node_modules/.bin/tsx")
 NODE_PATH = os.environ.get("QX_NODE_PATH", "/opt/npm-tools/node_modules")
-OVERLAY = ["backend/tests_predeploy", "apps/panel/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
+OVERLAY = ["apps/api/tests_predeploy", "apps/panel/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
            "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "infra/scripts/db-clean/tests",
            "infra/scripts/backup/tests", "tools/predeploy/healthchecks", "infra/monitoring/tests"]
 
@@ -69,7 +69,7 @@ def prepare(root: Path) -> Path:
 def run_pytest(tree: Path) -> tuple[dict, set]:
     junit = Path(tempfile.mkdtemp(prefix="qx-junit-")) / "junit.xml"   # بیرون از مخزن تا در git نیفتد
     sh([sys.executable, "-m", "pytest", "-q", "tests_predeploy", "-p", "no:cacheprovider", "--continue-on-collection-errors",
-        f"--junitxml={junit}"], cwd=tree / "backend", timeout=1800,
+        f"--junitxml={junit}"], cwd=tree / "apps" / "api", timeout=1800,
        env={"QX_ESBUILD": os.environ.get("QX_ESBUILD", "/opt/npm-tools/node_modules/.bin/esbuild"), "NODE_PATH": NODE_PATH})
     seen: dict[str, set] = {}
     broken: set[str] = set()

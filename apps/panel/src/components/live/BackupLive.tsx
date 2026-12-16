@@ -1,5 +1,5 @@
 'use client';
-/* پشتیبان‌گیری در حالت api — به سرور وصل (backend/app/routers/backup.py).
+/* پشتیبان‌گیری در حالت api — به سرور وصل (apps/api/app/routers/backup.py).
 
    سوپرادمین: پشتیبان کل سامانه (POST/GET /backup/platform). مدیر سازمان: فقط سازمان خودش
    (POST/GET /backup/org/{id}) و پیکربندی پشتیبان خودکار (PUT /backup/org/{id}/config).
@@ -24,7 +24,7 @@ interface Cfg {
   google_drive_last_error?: string | null; google_drive_needs_reconnect?: boolean;
 }
 
-/* پیام کاربر کوتاه و بدون جزئیات فنی؛ راهنمای مدیر سرور (انتشار برنامهٔ OAuth) در backend/.env.example است */
+/* پیام کاربر کوتاه و بدون جزئیات فنی؛ راهنمای مدیر سرور (انتشار برنامهٔ OAuth) در apps/api/.env.example است */
 const TESTING_HELP = 'این اتصال موقت است و پس از این تاریخ باید دوباره وصل شوید. برای اتصال دائمی با پشتیبانی تماس بگیرید.';
 
 export function BackupLive() {

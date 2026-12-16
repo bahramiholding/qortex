@@ -50,7 +50,7 @@ fi
 
 say "۳/۷ فایل‌های تنظیمات"
 bash infra/scripts/setup-env.sh "$DOMAIN"
-chmod 600 .env backend/.env apps/budget/.env
+chmod 600 .env apps/api/.env apps/budget/.env
 ok "رمزها فقط برای root خواندنی‌اند"
 
 say "۴/۷ ساخت تصویرها و اجرای سرویس‌ها (بار اول ۱۰ تا ۲۵ دقیقه)"
@@ -75,13 +75,13 @@ wait_healthy api 300
 wait_healthy budget 300
 
 say "۵/۷ جداسازی ردیفی پایگاه داده (RLS)"
-if [[ "$(get backend/.env DATABASE_URL)" != *qortex_app* ]]; then
+if [[ "$(get apps/api/.env DATABASE_URL)" != *qortex_app* ]]; then
   APP_PW="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
   # v8.3.7: نام پایگاه بودجه از apps/budget/.env، نه نوشته‌شده در اسکریپت (اگر نام دیگری تنظیم شده باشد، نصب نمی‌افتد)
   for db in "$PD" "$(qx_budget_db)"; do
     $C exec -T db psql -v ON_ERROR_STOP=1 -U "$PU" -d "$db" -v app_password="'$APP_PW'" -f - < infra/scripts/db/create_app_role.sql >/dev/null
   done
-  OWNER_CORE="$(get backend/.env DATABASE_URL)"
+  OWNER_CORE="$(get apps/api/.env DATABASE_URL)"
   OWNER_BUDGET="$(get apps/budget/.env BUDGET_DATABASE_URL)"
   python3 - "$OWNER_CORE" "$OWNER_BUDGET" "$APP_PW" <<'PY'
 import re, sys
@@ -95,8 +95,8 @@ def put(path, key, val):
     else:
         s = s.rstrip("\n") + f"\n{key}={val}\n"
     open(path, "w", encoding="utf-8").write(s)
-put("backend/.env", "MIGRATION_DATABASE_URL", core)
-put("backend/.env", "DATABASE_URL", app(core))
+put("apps/api/.env", "MIGRATION_DATABASE_URL", core)
+put("apps/api/.env", "DATABASE_URL", app(core))
 put("apps/budget/.env", "BUDGET_MIGRATION_DATABASE_URL", budget)
 put("apps/budget/.env", "BUDGET_DATABASE_URL", app(budget))
 PY
@@ -141,7 +141,7 @@ cat <<EOF
   آزمون پشتیبان:  sudo bash infra/scripts/backup/verify-backup.sh
   وضعیت سرور:    sudo bash infra/scripts/server-status.sh
 
-  ⚠ از backend/.env (به‌ویژه SECRET_KEY) یک نسخه بیرون از سرور نگه دارید.
+  ⚠ از apps/api/.env (به‌ویژه SECRET_KEY) یک نسخه بیرون از سرور نگه دارید.
     راز ورود دومرحله‌ای، توکن گوگل‌درایو و تنظیمات درگاه با همین کلید رمزنگاری شده‌اند؛
     بدون آن، کاربران ۲FA فقط با «کد بازیابی» وارد می‌شوند. بررسی:
       docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.check_keys

@@ -5,7 +5,7 @@ sys.monitoring (پایتون ۳.۱۲ به بعد) خط‌های اجراشدهٔ
 گزارش می‌شود (DISABLE). خط‌های «اجراشدنی» از جدول خط‌های بایت‌کد همان فایل به دست می‌آید (همان معیار coverage.py
 نزدیک به آن). در CI با pytest-cov واقعی جایگزین می‌شود؛ این فقط برای دیدن پوشش منطق مالی و امنیتی در همین محیط است.
 
-  cd backend && QX_COV="app/services/finance_engine.py,app/core/security.py" \\
+  cd apps/api && QX_COV="app/services/finance_engine.py,app/core/security.py" \\
       python3 -m pytest tests_predeploy -p coverage_lite --rootdir . -q
   (پوشهٔ tools/predeploy باید در PYTHONPATH باشد؛ گزارش در خروجی و در $QX_COV_JSON اگر داده شود)
 """

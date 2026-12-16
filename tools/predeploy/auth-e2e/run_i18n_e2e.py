@@ -4,7 +4,7 @@
   python3 tools/predeploy/auth-e2e/run_i18n_e2e.py <dist حالت api> <پوشهٔ خروجی>
 
 چرا این آزمون به «سرور واقعی» نزدیک است، با اینکه FastAPI و پایگاه‌داده اینجا نیستند:
-  • لایهٔ زبانِ خودِ سرور اجرا می‌شود: LangMiddleware و واژه‌نامهٔ backend/app/i18n_en.json (app/core/i18n.py)
+  • لایهٔ زبانِ خودِ سرور اجرا می‌شود: LangMiddleware و واژه‌نامهٔ apps/api/app/i18n_en.json (app/core/i18n.py)
     روی همین سرور ASGI (Starlette + uvicorn) سوار است؛ ترجمهٔ پیام‌ها همان است که روی سرور اصلی رخ می‌دهد.
   • پیام‌های ۴۲۲ با همان ماژول سرور ساخته می‌شوند (app/core/validation_messages.py)، قاعدهٔ رمز همان
     app/core/password_policy.py، شماره همان app/core/phone.py، و پیام‌های کد پیامکی همان app/services/phone_otp_rules.py.
@@ -41,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import real_captcha as RC  # noqa: E402  کپچای واقعیِ سرور (v8.3.4)
 
 ROOT = Path(__file__).resolve().parents[3]
-BE = ROOT / "backend/app"
+BE = ROOT / "apps/api/app"
 DIST = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "i18n-e2e-out").resolve()
 OUT.mkdir(parents=True, exist_ok=True)
@@ -343,7 +343,7 @@ async def api(request: Request):
     S["log"].append({"m": request.method, "p": p, "b": b, "lang": request.headers.get("x-lang")})
     try:
         status, payload, hdrs = handle(request.method, p, b, request.headers)
-    except ValidationError as e:                # همان validation_handler سرور (backend/app/main.py)
+    except ValidationError as e:                # همان validation_handler سرور (apps/api/app/main.py)
         errs = VM.localize(e.errors())
         return JSONResponse({"detail": VM.summary(errs), "errors": errs}, 422)
     except HttpErr as e:

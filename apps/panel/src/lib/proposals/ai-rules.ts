@@ -1,5 +1,5 @@
-/* تحلیل قاعده‌محور طرح — همتای backend/app/services/ai_rules.py (آزمون تطابق: tests/ai-rules.test.mjs با
-   فیکسچر tests/fixtures/ai-rules.json که backend/tests/test_ai_rules.py می‌سازد).
+/* تحلیل قاعده‌محور طرح — همتای apps/api/app/services/ai_rules.py (آزمون تطابق: tests/ai-rules.test.mjs با
+   فیکسچر tests/fixtures/ai-rules.json که apps/api/tests/test_ai_rules.py می‌سازد).
    در حالت نمایشی (بدون سرور) زبانهٔ «تحلیل هوشمند» همین را نشان می‌دهد؛ در حالت سرور، پاسخ /ai/… است
    (هوش مصنوعی اگر کلید تنظیم شده باشد، وگرنه همین قواعد روی سرور).
    واحدها مثل موتور: میلیون ریال، درصد، و دورهٔ بازگشت به ماه. */

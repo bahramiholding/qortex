@@ -23,18 +23,18 @@ apps/panel/test-results/
 apps/panel/playwright-report/
 
 # لاگ زمان اجرا — با هر اجرا عوض می‌شود و کامیت الکی می‌سازد
-backend/logs/
+apps/api/logs/
 
 # فایل‌های آپلودشدهٔ کاربران (آواتار، پیوست تیکت، سند طرح) — دادهٔ
 # زمان اجراست نه کد. با هر آپلود عوض می‌شود و نباید در مخزن بنشیند.
-backend/storage/
+apps/api/storage/
 
 # اسکرین‌شات‌های موقتِ عیب‌یابی — ابزار کارند، نه فایل پروژه
 *.debug.png
 fin-table*.png
 
 # لاگ موقت اجرای سرور — با هر اجرا عوض می‌شود
-backend/_api*.log
+apps/api/_api*.log
 
 # فایل ذخیرهٔ Redis — وقتی redis بدون «--save ""» بالا بیاید ساخته می‌شود
 dump.rdb
@@ -48,8 +48,8 @@ dist-package/
 backups/
 
 # خروجی آزمون‌های پیش از استقرار
-backend/tests_predeploy/out/
-backend/tests_predeploy/live/live-report.*
+apps/api/tests_predeploy/out/
+apps/api/tests_predeploy/live/live-report.*
 tools/predeploy/report-*/
 tools/predeploy/round5-preview/dist/
 tools/predeploy/site-test/dist/

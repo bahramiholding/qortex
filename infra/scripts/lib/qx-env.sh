@@ -14,7 +14,7 @@ qx_get() {  # qx_get FILE KEY
 
 # پلن بازسازی، فاز ۱ (۲۶ آذر ۱۴۰۵): فایل‌های .env سرور به پوشهٔ تازهٔ هر اپ می‌روند. «قدیم:تازه»، با فاصله جدا.
 # این فایل‌ها در git نیستند؛ پس پس از «git pull» تا اجرای update.sh هنوز در مسیر قدیم‌اند.
-QX_ENV_MOVES="services/budget/.env:apps/budget/.env"
+QX_ENV_MOVES="backend/.env:apps/api/.env services/budget/.env:apps/budget/.env"
 
 # مسیر خواندنی یک فایل env: مسیر تازه، یا اگر هنوز جابه‌جا نشده، مسیر قدیم (مثلاً پشتیبان شبانهٔ cron پیش از update.sh)
 qx_env_path() {  # qx_env_path NEW
@@ -125,7 +125,7 @@ print(d.get('status') or '-', d.get('version') or '-', d.get('migration') or '-'
 qx_check_versions() {
   local want core_head bud_head av am bv bm bad=0 _s
   want="$(tr -d ' \r\n' < VERSION 2>/dev/null || true)"
-  core_head="$(qx_code_head backend/alembic/versions)"
+  core_head="$(qx_code_head apps/api/alembic/versions)"
   bud_head="$(qx_code_head apps/budget/alembic/versions)"
   read -r _s av am <<<"${1:-- - -}"
   read -r _s bv bm <<<"${2:-- - -}"

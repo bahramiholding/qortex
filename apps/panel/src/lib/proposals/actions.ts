@@ -3,7 +3,7 @@
 
    یک امضا، دو پیاده‌سازی (همان الگوی ticket-service):
      • api  — سرور تصمیم می‌گیرد و حق تصمیم را خودش می‌سنجد؛ بعد فضای کاری دوباره خوانده می‌شود.
-     • mock — همان قواعد (review-flow.ts ≡ backend/app/services/review_flow.py) روی دادهٔ محلی.
+     • mock — همان قواعد (review-flow.ts ≡ apps/api/app/services/review_flow.py) روی دادهٔ محلی.
    پیام خطا به‌صورت Error برمی‌گردد تا صفحه toast کند. */
 import { api } from '@/lib/api/client';
 import { flushWorkspace, pullWorkspace, syncIsLive } from '@/lib/api/workspace-sync';

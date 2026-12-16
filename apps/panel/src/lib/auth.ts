@@ -20,7 +20,7 @@ export const SESSION_MINUTES_DEFAULT = 60;
 export const MAX_ATTEMPTS = 5;
 export const LOCK_MINUTES = 10;
 
-/** شمارهٔ موبایل ایران → «09xxxxxxxxx» یا '' اگر معتبر نیست — همان قاعدهٔ سرور (backend/app/core/phone.py).
+/** شمارهٔ موبایل ایران → «09xxxxxxxxx» یا '' اگر معتبر نیست — همان قاعدهٔ سرور (apps/api/app/core/phone.py).
     ارقام فارسی و عربی (صفحه‌کلید گوشی)، +98، 0098، 98 و فاصله پذیرفته می‌شوند. v8.3: پیش‌تر «۰۹۱۲…» رد می‌شد. */
 export function normalizeIranMobile(raw: string): string {
   let s = String(raw ?? '')
@@ -48,13 +48,13 @@ export const isValidEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(
 export function passwordIssues(pw: string): string[] {
   const out: string[] = [];
   if ((pw ?? '').length < 8) out.push('حداقل ۸ کاراکتر');
-  // v8.3.12: همان سقف سرور (backend/app/core/password_policy.py) — bcrypt فقط ۷۲ بایت اول را می‌سنجد
+  // v8.3.12: همان سقف سرور (apps/api/app/core/password_policy.py) — bcrypt فقط ۷۲ بایت اول را می‌سنجد
   if (new TextEncoder().encode(pw ?? '').length > 72) out.push('حداکثر ۷۲ نویسه');
   if (!/[A-Z]/.test(pw)) out.push('حداقل یک حرف بزرگ انگلیسی');
   if (!/[a-z]/.test(pw)) out.push('حداقل یک حرف کوچک انگلیسی');
   if (!/\d/.test(pw)) out.push('حداقل یک رقم');
   if (!/[^A-Za-z0-9]/.test(pw)) out.push('حداقل یک نماد (@ # $ …)');
-  // v8.3.9: همان بررسی سرور (backend/app/core/password_policy.py) — فقط وقتی بقیهٔ قاعده‌ها برقرار است
+  // v8.3.9: همان بررسی سرور (apps/api/app/core/password_policy.py) — فقط وقتی بقیهٔ قاعده‌ها برقرار است
   if (!out.length && isCommonPassword(pw)) out.push(COMMON_PASSWORD_MESSAGE);
   return out;
 }

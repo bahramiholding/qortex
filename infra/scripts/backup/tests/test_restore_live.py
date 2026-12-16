@@ -61,7 +61,7 @@ def main() -> int:
     print("▶ آماده‌سازی: پایگاهِ پُر و یک پشتیبان")
     T.make_dbs()
     d = T.project(T.ROOT)
-    (d / "backend/.env").write_text("SECRET_KEY=key-at-backup-time-0123456789\n", encoding="utf-8")
+    (d / "apps/api/.env").write_text("SECRET_KEY=key-at-backup-time-0123456789\n", encoding="utf-8")
     r = run(d, "bash", "infra/scripts/backup.sh")
     b1 = T.latest(d)
     check("پشتیبانِ پایه گرفته شد", r.returncode == 0 and b1 is not None, r.stdout + r.stderr)
@@ -70,12 +70,12 @@ def main() -> int:
 
     print("▶ تغییر دادهٔ زنده پس از پشتیبان (همان چیزی که بازیابی باید برگرداند)")
     import glob
-    schema = T.tables(sorted(glob.glob(str(T.ROOT / "backend/app/models/*.py"))))
+    schema = T.tables(sorted(glob.glob(str(T.ROOT / "apps/api/app/models/*.py"))))
     psql("SET session_replication_role = replica; DELETE FROM proposals; DELETE FROM users WHERE email LIKE 'u1%';"
          + T.fill(schema, "organizations", 1, slug="'new'", name="'سازمان تازه'"), T.CORE)
     psql("DELETE FROM budgets WHERE id > 1", T.BUDGET)
     (d / "fakeapp/storage/org1/a.pdf").unlink()
-    (d / "backend/.env").write_text("SECRET_KEY=key-after-incident-ABCDEFGHIJ\n", encoding="utf-8")
+    (d / "apps/api/.env").write_text("SECRET_KEY=key-after-incident-ABCDEFGHIJ\n", encoding="utf-8")
     changed = counts()
     check("دادهٔ زنده تغییر کرد", changed != base, changed)
 
@@ -120,14 +120,14 @@ def main() -> int:
     check("نقش برنامه (qortex_app) روی پایگاه بازیابی‌شده دسترسی دارد",
           psql("select has_table_privilege('qortex_app','users','SELECT,INSERT,UPDATE,DELETE')", T.CORE) == "t"
           and psql(f"select has_database_privilege('qortex_app','{T.CORE}','CONNECT')", T.CORE) == "t")
-    benv = (d / "backend/.env").read_text(encoding="utf-8")
+    benv = (d / "apps/api/.env").read_text(encoding="utf-8")
     check("SECRET_KEYِ زمانِ پشتیبان به PREVIOUS_SECRET_KEYS افزوده شد و کلید فعلی ماند",
           "PREVIOUS_SECRET_KEYS=key-at-backup-time-0123456789" in benv and "SECRET_KEY=key-after-incident-ABCDEFGHIJ" in benv, benv)
     check("شمارش‌ها با مانیفست سنجیده شد", "(همان پشتیبان)" in out, out)
 
     print("▶ بازیابی دوباره (کلید از پیش افزوده شده)")
     r = run(d, "bash", "infra/scripts/backup/restore.sh", str(b1), "--yes-replace-live-data", **env)
-    benv = (d / "backend/.env").read_text(encoding="utf-8")
+    benv = (d / "apps/api/.env").read_text(encoding="utf-8")
     check("بار دوم هم موفق و کلید تکراری افزوده نشد", r.returncode == 0 and benv.count("key-at-backup-time") == 1, r.stdout + benv)
 
     print("▶ شکست در بازیابی ← پایگاه فعلی دست نمی‌خورد")

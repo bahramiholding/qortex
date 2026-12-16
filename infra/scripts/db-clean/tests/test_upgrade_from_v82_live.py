@@ -31,7 +31,7 @@ from schema_from_models import ddl, tables  # noqa: E402
 
 DB = "qx_upgrade_v82"
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5432"), os.environ.get("PGUSER", "postgres")
-MIG = ROOT / "backend/alembic/versions"
+MIG = ROOT / "apps/api/alembic/versions"
 fails: list[str] = []
 
 
@@ -139,10 +139,10 @@ def db_columns() -> set:
 
 
 def main() -> int:
-    cur = tables(sorted(glob.glob(str(ROOT / "backend/app/models/*.py"))))
+    cur = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
     old_root = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if old_root:
-        v82 = tables(sorted(glob.glob(str(old_root / "backend/app/models/*.py"))))
+        v82 = tables(sorted(glob.glob(str(old_root / "apps/api/app/models/*.py"))))
         print(f"▶ طرح‌وارهٔ v8.2 از مدل‌های {old_root}")
     else:
         # جدول‌هایی که مهاجرت‌های پس از 031 می‌سازند (مثل org_security_settings در 037) در v8.2 نبودند

@@ -78,11 +78,11 @@ def make_tree(tmp: Path, core_token: str = "core-tok-1234", budget_token: str = 
     shutil.copy(ROOT / "infra/scripts/lib/qx-env.sh", root / "infra/scripts/lib/qx-env.sh")
     shutil.copytree(ROOT / "infra/monitoring", root / "infra/monitoring",
                     ignore=shutil.ignore_patterns(".env"))
-    (root / "backend").mkdir()
+    (root / "apps" / "api").mkdir()
     (root / "apps/budget").mkdir(parents=True)
     (root / ".env").write_text("POSTGRES_USER=qortex\nPOSTGRES_PASSWORD=x\nPOSTGRES_DB=qortex\n"
                                "REDIS_PASSWORD=0123456789abcdef0123\n", encoding="utf-8")
-    (root / "backend/.env").write_text(f"SECRET_KEY=s\nMETRICS_TOKEN={core_token}\n", encoding="utf-8")
+    (root / "apps/api/.env").write_text(f"SECRET_KEY=s\nMETRICS_TOKEN={core_token}\n", encoding="utf-8")
     (root / "apps/budget/.env").write_text(f"METRICS_TOKEN={budget_token}\n", encoding="utf-8")
     for name, body in (("docker", FAKE_DOCKER), ("prodcompose", FAKE_PROD)):
         p = tmp / name
@@ -153,7 +153,7 @@ def main() -> int:
                   and e.get("QX_REDIS_PASSWORD") == "0123456789abcdef0123" and e.get("QX_CORE_METRICS_TOKEN") == "core-tok-1234"
                   and e.get("QX_BUDGET_METRICS_TOKEN") == "", e)
             check("هشدارِ METRICS_TOKEN خالی فقط برای سرویسی که خالی است چاپ نشد (هسته رمز دارد)",
-                  "METRICS_TOKEN در backend/.env خالی است" not in r.stdout)
+                  "METRICS_TOKEN در apps/api/.env خالی است" not in r.stdout)
             check("هیچ رمزی در خروجی چاپ نشد",
                   not any(v and v in r.stdout + r.stderr for k, v in e.items() if "PASSWORD" in k or "TOKEN" in k))
             calls = (tmp / "calls.log").read_text(encoding="utf-8").splitlines()

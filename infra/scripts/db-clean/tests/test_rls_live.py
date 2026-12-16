@@ -27,7 +27,7 @@ from schema_from_models import ddl, tables  # noqa: E402
 
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5433"), os.environ.get("PGUSER", "postgres")
 DB, APP = "qx_rls_live", "qx_rls_app"
-SCHEMA = tables(sorted(glob.glob(str(ROOT / "backend/app/models/*.py"))))
+SCHEMA = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
 FILL = {"uuid": "gen_random_uuid()", "text": "'x'", "integer": "0", "bigint": "0", "double precision": "0", "numeric": "0",
         "boolean": "false", "timestamptz": "now()", "date": "current_date", "jsonb": "'{}'", "text[]": "'{}'", "uuid[]": "'{}'",
         "time": "'00:00'", "interval": "'0'", "bytea": "''"}
@@ -104,11 +104,11 @@ class _Bind:
 alembic = types.ModuleType("alembic")
 alembic.op = types.SimpleNamespace(execute=lambda s: mig_sql.append(str(s)), get_bind=lambda: _Bind())  # type: ignore[attr-defined]
 sys.modules["alembic"] = alembic
-spec = importlib.util.spec_from_file_location("m024", ROOT / "backend/alembic/versions/024_plus_row_level_security.py")
+spec = importlib.util.spec_from_file_location("m024", ROOT / "apps/api/alembic/versions/024_plus_row_level_security.py")
 m024 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m024)  # type: ignore[union-attr]
 m024.upgrade()
-M035 = ROOT / "backend/alembic/versions/035_plus_rls_coverage.py"
+M035 = ROOT / "apps/api/alembic/versions/035_plus_rls_coverage.py"
 HAS035 = M035.exists()   # v8.3.9؛ روی نسخه‌های پیشین (چک‌لیست پسرفت) بخش‌های 035 «—» است
 if HAS035:
     spec35 = importlib.util.spec_from_file_location("m035", M035)
@@ -121,7 +121,7 @@ if HAS035:
     m035.upgrade()
     for s in mig_sql:
         psql(s)
-M036 = ROOT / "backend/alembic/versions/036_plus_rls_tickets_config.py"
+M036 = ROOT / "apps/api/alembic/versions/036_plus_rls_tickets_config.py"
 HAS036 = HAS035 and M036.exists()   # v8.3.10
 if HAS036:
     spec36 = importlib.util.spec_from_file_location("m036", M036)
@@ -131,7 +131,7 @@ if HAS036:
     m036.upgrade()
     for s in mig_sql:
         psql(s)
-M037 = ROOT / "backend/alembic/versions/037_plus_org_security_settings.py"
+M037 = ROOT / "apps/api/alembic/versions/037_plus_org_security_settings.py"
 HAS037 = HAS036 and M037.exists()   # v8.3.10: تنظیمات امنیتی سازمان
 if HAS037:
     spec37 = importlib.util.spec_from_file_location("m037", M037)
@@ -213,7 +213,7 @@ if HAS036:
     exec((Path(__file__).parent / "rls_v8310_cases.py").read_text(encoding="utf-8"))
 elif HAS035:
     print("── v8.3.10 (مهاجرت 036): — این نسخه آن را ندارد")
-M038 = ROOT / "backend/alembic/versions/038_plus_rls_identity.py"
+M038 = ROOT / "apps/api/alembic/versions/038_plus_rls_identity.py"
 HAS038 = HAS037 and M038.exists()   # v8.3.11: جدول‌های هویت و ساختار
 if HAS038:
     if psql("SELECT count(*) FROM pg_class WHERE relname = 'org_security_settings';").stdout.strip() == "0":
@@ -226,7 +226,7 @@ if HAS038:
     if V841.exists():   # v8.4.1: پیوستن با لینک دعوت، قفل لینک، گیرندهٔ تیکت، حلقهٔ سلسله‌مراتب
         exec(V841.read_text(encoding="utf-8"))
     V842 = Path(__file__).parent / "rls_v842_cases.py"
-    if V842.exists() and (ROOT / "backend/alembic/versions/039_plus_membership_guard.py").exists():
+    if V842.exists() and (ROOT / "apps/api/alembic/versions/039_plus_membership_guard.py").exists():
         exec(V842.read_text(encoding="utf-8"))   # v8.4.2: نگهبان عضویت (مهاجرت 039)
 elif HAS037:
     print("── v8.3.11 (مهاجرت 038): — این نسخه آن را ندارد")

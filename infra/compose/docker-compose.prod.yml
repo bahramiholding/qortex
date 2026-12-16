@@ -39,7 +39,7 @@ services:
 
   api:
     build:
-      context: ./backend
+      context: ./apps/api
       dockerfile: Dockerfile
       args:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-}
@@ -47,7 +47,7 @@ services:
     # v8.3.10: سخت‌گیری کانتینر — فرایند با کاربر غیرroot اجرا می‌شود (USER در Dockerfile)، پس هیچ capability لازم ندارد
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
-    env_file: ./backend/.env
+    env_file: ./apps/api/.env
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:?رمز Redis در .env تعریف نشده}@redis:6379/0
       # هر ورکر numpy/scipy/weasyprint را جدا بار می‌کند (~۲۰۰MB). روی VPS کم‌حافظه ۴ ورکر = کشته‌شدن با OOM و ۵۰۲.
@@ -71,7 +71,7 @@ services:
   # فقط در صف Redis می‌ماند و هیچ کار زمان‌بندی‌شده‌ای اجرا نمی‌شد.
   worker:
     build:
-      context: ./backend
+      context: ./apps/api
       dockerfile: Dockerfile
       args:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-}
@@ -82,7 +82,7 @@ services:
     entrypoint: ["celery", "-A", "app.core.celery_app", "worker",
                  "-Q", "celery,calculations,reports,ai,emails,maintenance",
                  "--concurrency", "2", "--loglevel", "info"]
-    env_file: ./backend/.env
+    env_file: ./apps/api/.env
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:?رمز Redis در .env تعریف نشده}@redis:6379/0
       DB_NULLPOOL: "1"
@@ -104,7 +104,7 @@ services:
 
   beat:
     build:
-      context: ./backend
+      context: ./apps/api
       dockerfile: Dockerfile
       args:
         PIP_INDEX_URL: ${PIP_INDEX_URL:-}
@@ -114,7 +114,7 @@ services:
     cap_drop: ["ALL"]
     entrypoint: ["celery", "-A", "app.core.celery_app", "beat", "--loglevel", "info",
                  "--schedule", "/tmp/celerybeat-schedule"]
-    env_file: ./backend/.env
+    env_file: ./apps/api/.env
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:?رمز Redis در .env تعریف نشده}@redis:6379/0
       DB_NULLPOOL: "1"
@@ -144,7 +144,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     env_file:
-      - ./backend/.env
+      - ./apps/api/.env
       - ./apps/budget/.env
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:?رمز Redis در .env تعریف نشده}@redis:6379/0

@@ -111,7 +111,7 @@ export function navFor(role: Role, userId: string, grants: Grants, toggles?: Pla
 
 /** نقش‌هایی که حق ساخت و تغییر طرح دارند — همان قاعدهٔ دمو (`canEdit` در
     pageProposalDetail) و همان `PROPOSAL_EDITOR_ROLES` بک‌اند
-    (backend/app/routers/proposals.py). ناظر فقط می‌بیند.
+    (apps/api/app/routers/proposals.py). ناظر فقط می‌بیند.
 
     ⚠️ پنهان‌کردن دکمه در فرانت امنیت نیست؛ API خودش ۴۰۳ می‌دهد. این فقط
     نمی‌گذارد ناظر ۲۱ مرحله را پر کند و آخرش با خطا روبه‌رو شود. */

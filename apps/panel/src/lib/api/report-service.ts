@@ -3,7 +3,7 @@
 
    حالت `api`: سرور جمع می‌زند، گروه‌بندی می‌کند و فایل می‌سازد. **دامنهٔ
    داده آنجا بسته می‌شود** و هرچه اینجا فرستاده شود آن را باز نمی‌کند —
-   `backend/app/services/reporting_service.py › resolve_scope`.
+   `apps/api/app/services/reporting_service.py › resolve_scope`.
 
    حالت `mock`: بک‌اند بالا نیست و صفحه روی `seed` کار می‌کند. ردیف‌ها
    همین‌جا از `db` ساخته و به موتور محلی `lib/reports.ts` داده می‌شوند.

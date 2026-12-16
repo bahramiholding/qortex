@@ -1,9 +1,9 @@
 # بخش v8.3.9 آزمون زندهٔ RLS (مهاجرت 035). با exec از test_rls_live.py اجرا می‌شود و همان psql/ins/check/A/B/…
 # را به کار می‌برد. زمینه‌ها دقیقاً با کد برنامه ساخته می‌شوند: rls_values و ALLOWED_ORGS_SQL و SET_SQL از
-# backend/app/core/rls_ctx.py (همان ماژولی که app/core/rls.py می‌خواند).
+# apps/api/app/core/rls_ctx.py (همان ماژولی که app/core/rls.py می‌خواند).
 # ruff: noqa: F821
 import sys as _sys
-_sys.path.insert(0, str(ROOT / "backend"))
+_sys.path.insert(0, str(ROOT / "apps" / "api"))
 from app.core import rls_ctx as RC  # noqa: E402
 
 N035 = [t for t in m035.NEW_TABLES if t in SCHEMA]

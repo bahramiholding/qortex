@@ -126,7 +126,7 @@ class H(BaseHTTPRequestHandler):
     def _api(self, m, p, b):
         S["log"].append({"m": m, "p": p, "b": b})
         auth = self.headers.get("Authorization") or ""
-        # v8.3.9: همان قاعدهٔ backend/app/services/admin_guard.py › mfa_blocked
+        # v8.3.9: همان قاعدهٔ apps/api/app/services/admin_guard.py › mfa_blocked
         _e, _u = bearer_user(self.headers)
         if _u and _u.get("role") == "super_admin" and not _u.get("totp"):
             full = "/api/v1" + p

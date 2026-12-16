@@ -28,7 +28,7 @@ from schema_from_models import ddl, tables  # noqa: E402
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5433"), os.environ.get("PGUSER", "postgres")
 CORE, BUDGET = "qx_demo_core", "qx_demo_budget"
 PSQL = ["psql", "-h", HOST, "-p", PORT, "-U", USER, "-X", "-q", "-v", "ON_ERROR_STOP=1"]
-CORE_T = tables(sorted(glob.glob(str(ROOT / "backend/app/models/*.py"))))
+CORE_T = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
 CORE_T["audit_logs"] = [dict(name="id", type="uuid", fk=None, ondelete=None, pk=True, nullable=False),
                         dict(name="user_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),
                         dict(name="org_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),
@@ -213,7 +213,7 @@ def markers_match_sources():
     q = (ROOT / "infra/scripts/db-clean/qx_core.sql").read_text(encoding="utf-8")
     rx = dict(re.findall(r"u(\d) := pg_temp\.qx_root\('users', \$\$lower\(x\.email\) ~ '([^']+)'", q))
     org3 = re.search(r"lower\(x\.slug\) ~ '([^']+)'", q).group(1)
-    seed_dev = (ROOT / "backend/app/tools/seed_dev.py").read_text(encoding="utf-8")
+    seed_dev = (ROOT / "apps/api/app/tools/seed_dev.py").read_text(encoding="utf-8")
     emails = re.findall(r'^\s+\("([^"]+@[^"]+)",', seed_dev, re.M)
     check("seed_dev: همهٔ حساب‌ها جز admin@qortex.ir با نشانهٔ ermis پیدا می‌شوند",
           emails and all(bool(re.search(rx["1"], e)) == (e != "admin@qortex.ir") for e in emails), (rx, emails))
@@ -221,7 +221,7 @@ def markers_match_sources():
     for name, lt, price in re.findall(r'name="([^"]+)", license_type="(\w+)".*?price_rial=([\d_]+)', seed_dev, re.S):
         norm = re.sub(r"[\s\u200c]", "", name)
         check(f"seed_dev: پلن نمونهٔ «{name}» در فهرست ابزار", f"('{norm}', '{lt}', {int(price.replace('_', ''))})" in q)
-    seed_load = (ROOT / "backend/app/tools/seed_load.py").read_text(encoding="utf-8")
+    seed_load = (ROOT / "apps/api/app/tools/seed_load.py").read_text(encoding="utf-8")
     orgs_block = re.search(r"^ORGS:.*?^\]", seed_load, re.M | re.S).group(0)
     slugs = re.findall(r'^\s+\("[^"]+",\s+"([a-z-]+)",', orgs_block, re.M)
     check("seed_load: همهٔ نامک‌ها در فهرست ابزار", len(slugs) == 5 and all(f"'{x}'" in q for x in slugs), slugs)
@@ -230,7 +230,7 @@ def markers_match_sources():
     made = [ns["_slug_email"](x, i) for x in slugs for i in range(0, 40)]
     check("seed_load: همهٔ ایمیل‌های ساخته‌شده با نشانهٔ ابزار پیدا می‌شوند", all(re.search(rx["2"], e) for e in made),
           [e for e in made if not re.search(rx["2"], e)][:5])
-    live = (ROOT / "backend/tests_predeploy/live/live_security_test.py").read_text(encoding="utf-8")
+    live = (ROOT / "apps/api/tests_predeploy/live/live_security_test.py").read_text(encoding="utf-8")
     check("آزمون زنده: پیشوند پیش‌فرض qxtest + شش نویسهٔ hex",
           'ap.add_argument("--prefix", default="qxtest")' in live and 'self.prefix = f"{args.prefix}{uuid.uuid4().hex[:6]}"' in live)
     check("آزمون زنده: الگوی ایمیل و نامک", 'return f"{self.prefix}-{who}@example.com"' in live

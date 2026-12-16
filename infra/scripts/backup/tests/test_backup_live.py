@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[4]
 HAS_2FA_CHECK = "totp_secret" in ((ROOT / "infra/scripts/server-status.sh").read_text(encoding="utf-8")
                                   if (ROOT / "infra/scripts/server-status.sh").exists() else "")
 HAS_OFFSITE = "BACKUP_OFFSITE_CMD" in (ROOT / "infra/scripts/backup.sh").read_text(encoding="utf-8")
-CORE_HEAD = sorted(p.stem for p in (ROOT / "backend/alembic/versions").glob("[0-9][0-9][0-9]_*.py"))[-1]
+CORE_HEAD = sorted(p.stem for p in (ROOT / "apps/api/alembic/versions").glob("[0-9][0-9][0-9]_*.py"))[-1]
 sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
 from schema_from_models import ddl, tables  # noqa: E402
 
@@ -85,7 +85,7 @@ def make_dbs(core_rows=True, budget=True):
         psql(f"DROP DATABASE IF EXISTS {d} WITH (FORCE)")
     psql(f"CREATE DATABASE {CORE}")
     if core_rows:
-        schema = tables(sorted(glob.glob(str(ROOT / "backend/app/models/*.py"))))
+        schema = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
         psql(ddl(schema), CORE)
         org = "(SELECT id FROM organizations ORDER BY name LIMIT 1)"
         usr = "(SELECT id FROM users ORDER BY email LIMIT 1)"
@@ -108,10 +108,10 @@ def project(src: Path, passphrase=PASS) -> Path:
     d = Path(tempfile.mkdtemp(prefix="qx-bk-"))
     if (src / "infra/scripts/backup.sh").exists():   # چیدمان مونوریپو (فاز ۱): اسکریپت‌ها در infra/، پوشش‌ها در ریشه
         rels = ("backup.sh", "update.sh", "infra/scripts/backup.sh", "infra/scripts/update.sh", "VERSION", "infra/scripts/lib",
-                "infra/scripts/backup", "infra/scripts/server-status.sh", "backend/alembic/versions", "apps/budget/alembic/versions")
+                "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/budget/alembic/versions")
     else:                                            # نسخه‌های پیش از مونوریپو (مقایسه با ریشهٔ قدیمی)
         rels = ("backup.sh", "update.sh", "VERSION", "tools/lib", "tools/backup", "tools/server-status.sh",
-                "backend/alembic/versions", "apps/budget/alembic/versions")
+                "apps/api/alembic/versions", "apps/budget/alembic/versions")
     for rel in rels:
         s = src / rel
         if s.is_dir():
@@ -120,11 +120,11 @@ def project(src: Path, passphrase=PASS) -> Path:
             (d / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(s, d / rel)
     budget_env = "apps/budget/.env" if (src / "infra/scripts/backup.sh").exists() else "services/budget/.env"
-    (d / "backend").mkdir(exist_ok=True)
+    (d / "apps" / "api").mkdir(exist_ok=True)
     (d / budget_env).parent.mkdir(parents=True, exist_ok=True)
     (d / ".env").write_text(f"POSTGRES_USER={USER}\nPOSTGRES_DB={CORE}\nPOSTGRES_PASSWORD=root-secret\n"
                             + (f"BACKUP_PASSPHRASE={passphrase}\n" if passphrase else ""), encoding="utf-8")
-    (d / "backend/.env").write_text("SECRET_KEY=backend-secret\n", encoding="utf-8")
+    (d / "apps/api/.env").write_text("SECRET_KEY=backend-secret\n", encoding="utf-8")
     (d / budget_env).write_text(
         f"BUDGET_DATABASE_URL=postgresql+asyncpg://{USER}:x@db:5432/{BUDGET}\n", encoding="utf-8")
     app = d / "fakeapp/storage/org1"
@@ -188,7 +188,7 @@ def main() -> int:
     out = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", f"pass:{PASS}",
                           "-in", str(f)], capture_output=True)
     names = subprocess.run(["tar", "-tzf", "-"], input=out.stdout, capture_output=True).stdout.decode()
-    check(".env ریشه، backend و بودجه هر سه جدا در پشتیبان‌اند (پیش‌تر .env ریشه زیر backend/.env می‌ماند)",
+    check(".env ریشه، backend و بودجه هر سه جدا در پشتیبان‌اند (پیش‌تر .env ریشه زیر apps/api/.env می‌ماند)",
           all(f"/{n}" in names for n in ("root.env", "backend.env", "budget.env", "core.dump", "budget.dump", "storage.tar.gz")), names)
 
     r = run(d, "bash", "infra/scripts/backup/verify-backup.sh", BACKUP_PASSPHRASE="wrong")
@@ -264,7 +264,7 @@ def main() -> int:
     print("▶ ۶. update.sh — بررسی نسخه و مهاجرت پس از به‌روزرسانی")
     want = (ROOT / "VERSION").read_text().strip()
     heads = {}
-    for k, rel in (("core", "backend/alembic/versions"), ("budget", "apps/budget/alembic/versions")):
+    for k, rel in (("core", "apps/api/alembic/versions"), ("budget", "apps/budget/alembic/versions")):
         r = subprocess.run(["bash", "-c", f". infra/scripts/lib/qx-env.sh; qx_code_head {rel}"], cwd=ROOT, capture_output=True, text=True)
         heads[k] = r.stdout.strip()
     check(f"سرِ مهاجرت کد خوانده شد (هسته {CORE_HEAD[:3]}، بودجه 027)", heads["core"] == CORE_HEAD and heads["budget"].startswith("027_"),

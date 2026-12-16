@@ -97,7 +97,7 @@ if [ -f "$DIR/storage.tar.gz" ]; then
 else warn "پرونده‌های بارگذاری‌شده (storage) در پشتیبان نیست"; fi
 for e in root.env backend.env budget.env; do
   [ -f "$DIR/$e" ] && continue
-  # پشتیبان‌های پیش از v8.3.7 هر دو .env را با یک نام کپی می‌کردند و .env ریشه زیرِ backend/.env می‌ماند
+  # پشتیبان‌های پیش از v8.3.7 هر دو .env را با یک نام کپی می‌کردند و .env ریشه زیرِ apps/api/.env می‌ماند
   warn "$e در پشتیبان نیست$( [ -f "$DIR/.env" ] && echo ' (پشتیبان قدیمی: فقط یک .env دارد)')"
 done
 

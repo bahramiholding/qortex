@@ -134,7 +134,7 @@ function humanMessage(status: number, detail: unknown): string {
 }
 
 /* خطای فیلدها در دو قالب:
-   - قالب سرور ما (backend/app/main.py › validation_handler): { detail, errors: [{ field: 'a → b', message }] }
+   - قالب سرور ما (apps/api/app/main.py › validation_handler): { detail, errors: [{ field: 'a → b', message }] }
    - قالب پیش‌فرض FastAPI: { detail: [{ loc: ['body', 'x'], msg }] }
    v8.3.2: پیش‌تر فقط قالب دوم خوانده می‌شد و خطای فیلدها هرگز به صفحه نمی‌رسید. */
 function fieldErrorsOf(body: unknown): Record<string, string> {
@@ -211,7 +211,7 @@ export function setSessionLostHandler(fn: SessionLostHandler | null): void {
 }
 
 /** v8.3.9: مدیر پلتفرمِ بی ورود دومرحله‌ای — سرور ۴۰۳ با «X-Qortex-Mfa: setup-required» می‌دهد و پوسته
-    او را به «پروفایل ← امنیت» می‌برد (backend/app/services/admin_guard.py › mfa_blocked) */
+    او را به «پروفایل ← امنیت» می‌برد (apps/api/app/services/admin_guard.py › mfa_blocked) */
 /** v8.3.10: «org-setup-required» — مدیرِ سازمانی که ۲FA را برای مدیرانش الزامی کرده (app/services/org_security.py) */
 export type MfaReason = 'platform' | 'org';
 type MfaRequiredHandler = (reason: MfaReason) => void;
@@ -275,8 +275,8 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 async function rawRequest<T>(path: string, opts: RequestOptions, retry: boolean): Promise<T> {
   const { method = 'GET', body, query, anonymous, signal, formData, timeoutMs = 30_000 } = opts;
 
-  // X-Lang: سرور پیام خطا و خروجی‌های اکسل/PDF را به زبان کاربر می‌سازد (backend/app/core/i18n.py)
-  // X-Session-Mode: نشست مرورگر — refresh token فقط در کوکی HttpOnly (backend/app/routers/auth.py › _issue)
+  // X-Lang: سرور پیام خطا و خروجی‌های اکسل/PDF را به زبان کاربر می‌سازد (apps/api/app/core/i18n.py)
+  // X-Session-Mode: نشست مرورگر — refresh token فقط در کوکی HttpOnly (apps/api/app/routers/auth.py › _issue)
   const headers: Record<string, string> = { 'X-Lang': formatLang(), 'X-Session-Mode': 'cookie', ...(opts.headers ?? {}) };
   if (!formData) headers['Content-Type'] = 'application/json';
   let sentToken: string | null = null;

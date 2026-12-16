@@ -68,7 +68,7 @@ const fixture = cases.map((c) => ({
 }));
 
 // مسیر قبلی (backend-additions/…) از ساختار قدیمی مانده بود و فیکسچر واقعی را به‌روز نمی‌کرد
-const out = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../backend/tests/engine_fixture.json');
+const out = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../apps/api/tests/engine_fixture.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(fixture, null, 1));
 console.log(`fixture written: ${fixture.length} cases → ${out}`);

@@ -147,7 +147,7 @@ export function applyPurchase<T extends Record<string, any>>(license: T, selecti
 }
 
 /** قابلیت‌هایی که خودِ پلن همراه دارد — معادل `LicensePlan.features`
-    (JSONB) در `backend/app/models/licensing.py`.
+    (JSONB) در `apps/api/app/models/licensing.py`.
 
     پیش‌فرض عمداً *بسته* است: قابلیت قابل‌اعطا فقط اگر سوپرادمین در
     ویرایشگر پلن روشنش کند با پلن می‌آید. اگر پیش‌فرض را باز می‌گرفتیم،

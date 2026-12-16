@@ -35,15 +35,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ساخت تصویر api
-        run: docker build -t qortex-api:ci backend
+        run: docker build -t qortex-api:ci apps/api
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
-          docker run --rm --entrypoint sh \
-            -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/apps/budget:/apps/budget:ro" \
-            -v "$PWD/backend:/backend:ro" -v "$PWD/apps/panel:/apps/panel:ro" -v "$PWD/tools:/tools:ro" \
-            -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
+          # مونوریپو (فاز ۱): مخزن با همان چیدمان زیر «/» سوار می‌شود تا parents[3] آزمون‌ها ریشه («/») باشد
+          docker run --rm --entrypoint sh -w /apps/api \
+            -v "$PWD/apps:/apps:ro" -v "$PWD/apps/api/tests_predeploy:/apps/api/tests_predeploy" \
+            -v "$PWD/tools:/tools:ro" -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
             -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
-            'pip install -q -r /backend/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
+            'pip install -q -r /apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
 
   migrations:
     name: مهاجرت‌ها روی PostgreSQL واقعی + دودآزمایی api
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: ساخت تصویرهای api و budget
         run: |
-          docker build -t qortex-api:ci backend
+          docker build -t qortex-api:ci apps/api
           docker build -t qortex-budget:ci apps/budget
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
         run: |
@@ -202,16 +202,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
+          cache-dependency-path: apps/api/requirements-dev.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: نصب وابستگی‌ها
         run: |
-          pip install -r backend/requirements-dev.txt
+          pip install -r apps/api/requirements-dev.txt
           npm install -g esbuild@0.24
       - name: آزمون‌های وابسته به node
-        working-directory: backend
+        working-directory: apps/api
         run: |
           export QX_ESBUILD="$(command -v esbuild)"
           python -m pytest -q -p no:cacheprovider -rs \

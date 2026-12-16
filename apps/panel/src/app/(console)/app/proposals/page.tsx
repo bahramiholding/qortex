@@ -29,7 +29,7 @@ const STATUSES = ['همه', 'پیش‌نویس', 'در حال بررسی', 'تأ
 const TONE: Record<string, any> = { 'تأییدشده': 'success', 'در حال بررسی': 'warning', 'ردشده': 'danger', 'نیازمند اصلاح': 'accent' };
 
 /* وضعیت روی سرور انگلیسی است (`ProposalStatus` در
-   `backend/app/models/proposal.py`) ولی رابط فارسی است. ترجمه همین‌جا
+   `apps/api/app/models/proposal.py`) ولی رابط فارسی است. ترجمه همین‌جا
    انجام می‌شود تا «draft» خام در جدول فارسی ننشیند. */
 const PLATFORM_PAGE_SIZE = 20;
 
