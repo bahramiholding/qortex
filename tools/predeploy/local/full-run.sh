@@ -7,7 +7,7 @@
 #
 # خروجی: /tmp/qx-run/summary.txt، لاگ هر گام در /tmp/qx-run/logs/، تصویرها در /tmp/qx-run/shots/،
 # چک‌لیست در /tmp/qx-run/checklist.md و جدول نسخه‌ها در /tmp/qx-run/compare.md.
-# خط پایه و معنای هر گام: TEST-DEBUG-PLAYBOOK-FA.md بخش ۴.
+# خط پایه و معنای هر گام: docs/TEST-DEBUG-PLAYBOOK-FA.md بخش ۴.
 #
 # فقط محیط آزمون: هیچ گامی به سرور، درگاه یا پنل پیامک واقعی وصل نمی‌شود. آزمون‌های مرورگر با API ساختگی
 # (auth-e2e/fake_api.py) یا حالت نمایشی (mock) اجرا می‌شوند؛ RLS و منطق سرور را آزمون‌های زنده و pytest می‌سنجند.

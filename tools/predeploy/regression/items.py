@@ -327,7 +327,7 @@ ITEMS: list[dict] = [
          ask="روی سرور: `sudo bash tools/backup/restore.sh` (فقط پیش‌نمایش؛ چیزی عوض نمی‌شود)"),
     dict(id="Q04", title="پشتیبان فقط روی همان دیسکِ سرور؛ با از دست رفتن سرور، پشتیبان هم می‌رفت", origin="v8", fixed="v8.3.8", sev="متوسط",
          checks=[("py", "test_v838_audit.py::test_offsite_copy_hook_and_check"), ("tool", "opslive")],
-         ask="در .env سرور: `BACKUP_OFFSITE_CMD=…` (نمونه در CHANGES-v8.3.8-FA.md)؛ بعد `sudo bash tools/backup/check-backup.sh`"),
+         ask="در .env سرور: `BACKUP_OFFSITE_CMD=…` (نمونه در docs/changelog/CHANGES-v8.3.8-FA.md)؛ بعد `sudo bash tools/backup/check-backup.sh`"),
     dict(id="Q05", title="۱۸ ستون پرکاربرد (پیوست تیکت، نظر طرح، فهرست‌های سازمان) ایندکس نداشتند", origin="v8", fixed="v8.3.8", sev="متوسط",
          checks=[("py", "test_v838_audit.py::test_migration_034_indexes_match_models_and_chain"), ("tool", "upgrade")]),
     dict(id="Q06", title="/_next/image با الگوی «هر میزبان https» پراکسیِ باز تصویر بود (SSRF بیرونی، بار CPU)", origin="v8", fixed="v8.3.8", sev="متوسط",

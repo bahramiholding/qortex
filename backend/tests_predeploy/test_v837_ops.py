@@ -45,7 +45,7 @@ def test_one_version_everywhere():
     assert re.fullmatch(r"\d+\.\d+(\.\d+)?", v), v
     assert assigned_str("backend/app/version.py", "__version__") == v
     assert assigned_str("services/budget/budget_svc/__init__.py", "__version__") == v
-    changes = sorted(ROOT.glob("CHANGES-v*-FA.md"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])
+    changes = sorted(ROOT.glob("docs/changelog/CHANGES-v*-FA.md"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])
     assert changes and changes[-1].name == f"CHANGES-v{v}-FA.md", [p.name for p in changes[-3:]]
     assert f"{v}" in read("README.md")
 

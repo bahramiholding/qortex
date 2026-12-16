@@ -27,10 +27,10 @@
 ## نسخه
 
 نسخهٔ فعلی: **8.4.2**
-- تغییرات هر نسخه در `CHANGES-v*-FA.md` است.
-- چک‌لیست همهٔ باگ‌های رفع‌شده و وضعیتشان در هر نسخه در `CHECKLIST-v8.4.2-FA.md` است.
+- تغییرات هر نسخه در `docs/changelog/CHANGES-v*-FA.md` است.
+- چک‌لیست همهٔ باگ‌های رفع‌شده و وضعیتشان در هر نسخه در `docs/reports/CHECKLIST-v8.4.2-FA.md` است.
 - برای اجرای دوبارهٔ چک‌لیست: `python3 tools/predeploy/regression/run_checklist.py --md checklist.md`
-- آزمون و دیباگ کامل (برای نشست تازه): `TEST-DEBUG-PLAYBOOK-FA.md`؛ همهٔ آزمون‌های محلی با یک دستور: `bash tools/predeploy/local/full-run.sh`
+- آزمون و دیباگ کامل (برای نشست تازه): `docs/TEST-DEBUG-PLAYBOOK-FA.md`؛ همهٔ آزمون‌های محلی با یک دستور: `bash tools/predeploy/local/full-run.sh`
 
 ## نصب و به‌روزرسانی روی سرور
 
@@ -47,8 +47,8 @@ sudo bash tools/monitor/stack/up.sh         # اختیاری: نمودار و ه
 
 پشتیبان هر روز ساعت ۳:۳۰ گرفته می‌شود (`BACKUP_SCHEDULE` در `.env`) و ۱۴ نسخهٔ آخر می‌ماند (`BACKUP_KEEP`).
 وضعیت زمان‌بندی: `sudo bash tools/backup/schedule.sh --status`.
-نسخهٔ بیرون از سرور: `BACKUP_OFFSITE_CMD` در `.env` (نمونه‌ها در `CHANGES-v8.3.8-FA.md`).
-گزارش ممیزی امنیت و معماری (به‌روز تا v8.3.10): `AUDIT-v8.3.10-FA.md`؛ گزارش آزمون، دیباگ و تفکیک ماژول‌ها v8.4.0: `REPORT-v8.4.0-FA.md`؛ آزمون عملکردی جریان‌ها و قرارداد هسته و بودجه v8.4.1: `REPORT-v8.4.1-FA.md`. ممیزی دوم (پیامک، کپچا، ورود، عضویت، ماتریس مجوز، قواعد طرح، محاسبات، بودجه) v8.4.2: `REPORT-v8.4.2-FA.md`؛ تعریف شاخص‌های مالی: `docs/FINANCE-FORMULAS-FA.md`؛ قرارداد رویداد بودجه: `contracts/budget-event.v1.schema.json`.
+نسخهٔ بیرون از سرور: `BACKUP_OFFSITE_CMD` در `.env` (نمونه‌ها در `docs/changelog/CHANGES-v8.3.8-FA.md`).
+گزارش ممیزی امنیت و معماری (به‌روز تا v8.3.10): `docs/reports/AUDIT-v8.3.10-FA.md`؛ گزارش آزمون، دیباگ و تفکیک ماژول‌ها v8.4.0: `docs/reports/REPORT-v8.4.0-FA.md`؛ آزمون عملکردی جریان‌ها و قرارداد هسته و بودجه v8.4.1: `docs/reports/REPORT-v8.4.1-FA.md`. ممیزی دوم (پیامک، کپچا، ورود، عضویت، ماتریس مجوز، قواعد طرح، محاسبات، بودجه) v8.4.2: `docs/reports/REPORT-v8.4.2-FA.md`؛ تعریف شاخص‌های مالی: `docs/FINANCE-FORMULAS-FA.md`؛ قرارداد رویداد بودجه: `contracts/budget-event.v1.schema.json`.
 رمز Redis (`REDIS_PASSWORD`) را `update.sh` بار اول خودش می‌سازد. مدیر پلتفرم باید ورود دومرحله‌ای داشته باشد.
 هر سازمان از «کاربران و دسترسی‌ها ← امنیت سازمان» می‌تواند ۲FA را برای مدیرانش اجباری و هوش مصنوعی بیرونی را خاموش کند.
 

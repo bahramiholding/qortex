@@ -244,7 +244,7 @@ def test_audit_severity_is_lowercase():
 
 # ── Y09: دستورنامهٔ آزمون و ابزارهایی که نام می‌برد همراه پروژه‌اند ──────────────────────────────────────────
 def test_playbook_and_its_tools_ship_with_the_project():
-    pb = ROOT / "TEST-DEBUG-PLAYBOOK-FA.md"
+    pb = ROOT / "docs/TEST-DEBUG-PLAYBOOK-FA.md"
     assert pb.exists(), "دستورنامهٔ آزمون در ریشهٔ پروژه نیست"
     text = source(pb)
     paths = set(re.findall(r"`((?:tools|backend|frontend|services)/[\w./\-{},]+?\.(?:sh|py|mjs|mts|json|md))`", text))
