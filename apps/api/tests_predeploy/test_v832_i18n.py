@@ -144,8 +144,8 @@ def test_error_detail_and_field_errors_translated():
 
 
 # ── پوشش ترجمهٔ پیام‌های مسیر ورود و ثبت‌نام ────────────────────────────
-AUTH_FILES = ["routers/auth.py", "routers/auth_security.py", "routers/password_reset.py", "routers/user_management.py",
-              "routers/licensing.py", "services/phone_otp_rules.py", "core/phone.py", "core/password_policy.py",
+AUTH_FILES = ["modules/identity/api/auth.py", "modules/identity/api/auth_security.py", "modules/identity/api/password_reset.py", "routers/user_management.py",
+              "routers/licensing.py", "modules/identity/services/phone_otp_rules.py", "core/phone.py", "core/password_policy.py",
               "core/security.py", "core/rate_limit.py", "core/validation_messages.py", "main.py"]
 
 
@@ -203,6 +203,6 @@ def test_no_english_only_error_reaches_persian_user_in_auth():
 
 
 def test_captcha_messages_say_question_not_image():
-    src = source((APP / "routers/auth_security.py"))
+    src = source((APP / "modules/identity/api/auth_security.py"))
     msgs = re.findall(r'ValidationError\("([^"]+)"\)', src)
     assert msgs and all("تصویر" not in m for m in msgs), msgs

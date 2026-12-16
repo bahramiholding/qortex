@@ -101,13 +101,13 @@ def test_role_routes_sync_both_sides():
 
 # ── Y03: ۲FA روشن بی رمز و کد فعلی دوباره راه‌اندازی نمی‌شود ───────────────────────────────────────────────
 def test_2fa_cannot_be_reenrolled_with_session_alone():
-    enable = fn_src("routers/auth.py", "enable_2fa")
+    enable = fn_src("modules/identity/api/auth.py", "enable_2fa")
     assert "if user.totp_secret:" in enable and "_TOTP_ALREADY_ON" in enable
     assert enable.index("if user.totp_secret:") < enable.index("generate_totp_secret()")
-    verify = fn_src("routers/auth.py", "verify_2fa")
+    verify = fn_src("modules/identity/api/auth.py", "verify_2fa")
     assert "if user.totp_secret:" in verify
     assert verify.index("if user.totp_secret:") < verify.index("user.totp_secret = totp_vault.seal(pending)")
-    disable = fn_src("routers/auth.py", "disable_2fa")      # همان قاعدهٔ خاموش‌کردن (رمز + کد)
+    disable = fn_src("modules/identity/api/auth.py", "disable_2fa")      # همان قاعدهٔ خاموش‌کردن (رمز + کد)
     assert "verify_password(body.password" in disable and "verify_totp(" in disable
 
 
@@ -158,10 +158,10 @@ def test_totp_replay_key_is_digit_normalized():
 def test_totp_paths_normalize_digits():
     sec = read("apps/api/app/core/security.py")
     assert re.search(r"def verify_totp\(secret: str, code: str\) -> bool:\n\s+return pyotp\.TOTP\(secret\)\.verify\(normalize_code\(code\)", sec)
-    second = fn_src("routers/auth.py", "complete_second_factor")
+    second = fn_src("modules/identity/api/auth.py", "complete_second_factor")
     k = second.index("totp_code = normalize_code(totp_code)")
     assert k < second.index("totp_replay.claim(")
-    reset = read("apps/api/app/routers/password_reset.py")
+    reset = read("apps/api/app/modules/identity/api/password_reset.py")
     assert '@field_validator("code", mode="before")' in reset and 'pattern=r"^[0-9]{6}$"' in reset
     fe = read("apps/panel/src/components/account/AccountSecurityLive.tsx")
     assert fe.count("normalizeOtp(") >= 3

@@ -103,7 +103,7 @@ def test_model_and_migration_033():
 
 
 def test_sms_ready_requires_complete_config():
-    body = _fn("routers/password_reset.py", "_sms_ready")
+    body = _fn("modules/identity/api/password_reset.py", "_sms_ready")
     assert "live_config(" in body and "decrypt_sensitive_data" in body and "return False" in body
 
 

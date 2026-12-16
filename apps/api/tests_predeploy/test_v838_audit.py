@@ -216,7 +216,7 @@ def test_totp_code_is_single_use():
         e = await totp_replay.claim("u1", "123456", broken)
         return a, b, c, d, e
     assert asyncio.run(scenario()) == (True, False, True, True, True)
-    auth = read("apps/api/app/routers/auth.py")
+    auth = read("apps/api/app/modules/identity/api/auth.py")
     assert "not await totp_replay.claim(user.id, totp_code)" in auth
 
 

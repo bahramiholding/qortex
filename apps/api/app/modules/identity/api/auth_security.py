@@ -87,7 +87,7 @@ class CaptchaOut(BaseModel):
     image: str | None = None
 
 
-CAPTCHA_FONT = __import__("pathlib").Path(__file__).resolve().parents[1] / "assets/fonts/Vazirmatn-Bold.ttf"
+CAPTCHA_FONT = __import__("pathlib").Path(__file__).resolve().parents[3] / "assets/fonts/Vazirmatn-Bold.ttf"   # app/assets (this file: app/modules/identity/api/)
 
 
 def _render_captcha_png(text: str) -> str | None:

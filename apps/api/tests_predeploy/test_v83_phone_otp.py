@@ -1,6 +1,6 @@
 """v8.3 — کد پیامکی در ثبت‌نام و ورود با پیامک؛ ۲FA مستقل از زبان پیام.
 
-قواعد OTP در app/services/phone_otp_rules.py بی‌وابسته به FastAPI و پایگاه داده‌اند و اینجا مستقیم آزموده می‌شوند.
+قواعد OTP در app/modules/identity/services/phone_otp_rules.py بی‌وابسته به FastAPI و پایگاه داده‌اند و اینجا مستقیم آزموده می‌شوند.
 سیم‌کشی مسیرها (که بدون FastAPI و SQLAlchemy اجرا نمی‌شوند) با خواندن کد سنجیده می‌شود؛ جریان کامل روی سرور
 با live_security_test.py (بخش O) آزموده می‌شود."""
 from __future__ import annotations
@@ -118,12 +118,12 @@ def test_sms_login_route_shares_second_factor_and_lockout():
 
 
 def test_password_login_uses_the_same_helpers():
-    body = _fn("routers/auth.py", "login")
+    body = _fn("modules/identity/api/auth.py", "login")
     assert "complete_second_factor(" in body and "finish_login(" in body
 
 
 def test_two_fa_required_carries_machine_header():
-    body = _fn("routers/auth.py", "complete_second_factor")
+    body = _fn("modules/identity/api/auth.py", "complete_second_factor")
     assert "headers={TWO_FA_HEADER: \"1\"}" in body and R.TWO_FA_HEADER == "X-2FA-Required"
 
 
@@ -158,9 +158,9 @@ def test_sms_register_checks_ticket_before_revealing_duplicates():
 
 
 def test_register_otp_required_only_with_active_sms():
-    body = _fn("routers/password_reset.py", "register_phone_otp_required")
+    body = _fn("modules/identity/api/password_reset.py", "register_phone_otp_required")
     assert "_sms_ready(db)" in body and "register_phone_otp" in body
-    methods = _fn("routers/password_reset.py", "reset_methods")
+    methods = _fn("modules/identity/api/password_reset.py", "reset_methods")
     for k in ('"email"', '"sms"', '"sms_login"', '"register_otp"'):
         assert k in methods
 

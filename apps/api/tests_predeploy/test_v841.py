@@ -203,7 +203,7 @@ def _reset_env(redis, audits, user):
         "AuditService": _Audit, "AuditAction": _Any(), "AuditSeverity": _Any(), "select": lambda *a: _Any(), "func": _Any(),
         "User": _Any(), "hash_password": lambda p: "hashed:" + p, "revoke_all_for_user": _noop, "clear_login_lockout": _noop,
     }
-    fn = _exec_fn("routers/password_reset.py", "reset_with_email_code", env)
+    fn = _exec_fn("modules/identity/api/password_reset.py", "reset_with_email_code", env)
     redis_mod = types.ModuleType("app.core.redis")
 
     async def get_redis():
@@ -257,7 +257,7 @@ def test_email_reset_still_works_and_is_single_use():
 
 
 def test_new_reset_code_resets_attempt_counter():
-    src = _fn_src("routers/password_reset.py", "send_email_code")
+    src = _fn_src("modules/identity/api/password_reset.py", "send_email_code")
     assert "_attempts_key(email)" in src and src.index("r.set(_key(email)") < src.index("_attempts_key(email)")
 
 

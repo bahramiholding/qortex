@@ -490,7 +490,7 @@ def test_alert_rules_and_dashboard_use_real_metrics():
         assert "for" not in r or re.fullmatch(r"\d+[smh]", r["for"]), r
     # مسیر ورود در هشدار، الگوی واقعی مسیرهای FastAPI است
     login_rx = next(e for n, e in _all_exprs() if n == "QortexLoginFailuresSpike")
-    assert '@router.post("/login"' in read("apps/api/app/routers/auth.py") and 'prefix="/auth"' in read("apps/api/app/routers/auth.py")
+    assert '@router.post("/login"' in read("apps/api/app/modules/identity/api/auth.py") and 'prefix="/auth"' in read("apps/api/app/modules/identity/api/auth.py")
     lic = read("apps/api/app/routers/licensing.py")
     assert '"/auth/sms/login"' in lic and '"/auth/sms/verify-otp"' in lic and 'prefix="/licensing"' in lic
     assert "/api/v1/auth/login|/api/v1/licensing/auth/sms/(login|verify-otp)" in login_rx

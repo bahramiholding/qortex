@@ -7,7 +7,7 @@
   • لایهٔ زبانِ خودِ سرور اجرا می‌شود: LangMiddleware و واژه‌نامهٔ apps/api/app/i18n_en.json (app/core/i18n.py)
     روی همین سرور ASGI (Starlette + uvicorn) سوار است؛ ترجمهٔ پیام‌ها همان است که روی سرور اصلی رخ می‌دهد.
   • پیام‌های ۴۲۲ با همان ماژول سرور ساخته می‌شوند (app/core/validation_messages.py)، قاعدهٔ رمز همان
-    app/core/password_policy.py، شماره همان app/core/phone.py، و پیام‌های کد پیامکی همان app/services/phone_otp_rules.py.
+    app/core/password_policy.py، شماره همان app/core/phone.py، و پیام‌های کد پیامکی همان app/modules/identity/services/phone_otp_rules.py.
   • هر پیامی که اینجا به‌صورت متن نوشته شده، پیش از آزمون در کد سرور جست‌وجو می‌شود (نگهبان ناهمخوانی):
     اگر سرور پیامش را عوض کند، این آزمون می‌شکند و پیام کهنه را آزمون نمی‌کند.
 هر مرحله در فارسی و انگلیسی اجرا و عکس گرفته می‌شود؛ در انگلیسی هیچ حرف فارسی نباید روی صفحه بماند و در فارسی
@@ -60,7 +60,7 @@ I18N = _mod("qx_i18n", "core/i18n.py")
 VM = _mod("qx_vm", "core/validation_messages.py")
 PP = _mod("qx_pp", "core/password_policy.py")
 PH = _mod("qx_phone", "core/phone.py")
-OTP = _mod("qx_otp", "services/phone_otp_rules.py")
+OTP = _mod("qx_otp", "modules/identity/services/phone_otp_rules.py")
 
 # ── نگهبان ناهمخوانی: متن‌ها و قیدهایی که اینجا تکرار شده‌اند باید عیناً در کد سرور باشند ──
 def _src(p):   # v8.4.0: فایل تکی یا بستهٔ تفکیک‌شده
@@ -71,8 +71,8 @@ def _src(p):   # v8.4.0: فایل تکی یا بستهٔ تفکیک‌شده
 
 
 SRC = {
-    "auth": (BE / "routers/auth.py").read_text(encoding="utf-8"),
-    "sec": (BE / "routers/auth_security.py").read_text(encoding="utf-8"),
+    "auth": (BE / "modules/identity/api/auth.py").read_text(encoding="utf-8"),
+    "sec": (BE / "modules/identity/api/auth_security.py").read_text(encoding="utf-8"),
     "lic": _src(BE / "routers/licensing.py"),
     "um": _src(BE / "routers/user_management.py"),
     "ums": (BE / "schemas/user_management.py").read_text(encoding="utf-8"),

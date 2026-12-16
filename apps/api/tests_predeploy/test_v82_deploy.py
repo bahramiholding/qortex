@@ -252,7 +252,7 @@ class _Out:
 
 
 def _captcha_ns():
-    path = BACK / "app/routers/auth_security.py"
+    path = BACK / "app/modules/identity/api/auth_security.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     wanted = {"CAPTCHA_TTL", "CAPTCHA_OPS", "FA_DIGITS", "_fa", "_sign", "issue_captcha", "verify_captcha"}
     body = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in wanted) or

@@ -110,7 +110,7 @@ class _SlowRedis:
 
 
 def _rules():
-    return _load("services/phone_otp_rules.py", "qx_otp_rules_842")
+    return _load("modules/identity/services/phone_otp_rules.py", "qx_otp_rules_842")
 
 
 def _sms_fns(redis, settings=None):
@@ -266,7 +266,7 @@ def _enable_2fa(user, body, verify):
            "AuditService": _Audit, "AuditAction": types.SimpleNamespace(TWO_FA_FAILED="auth.2fa.failed"),
            "AuditSeverity": types.SimpleNamespace(MEDIUM="medium"), "TWO_FA_SETUP_PASSWORD": "pw",
            "generate_totp_secret": _gen}
-    fn = _exec_fn("routers/auth.py", "enable_2fa", env)
+    fn = _exec_fn("modules/identity/api/auth.py", "enable_2fa", env)
     cu = types.SimpleNamespace(user_id="u1")
     return asyncio.run(fn(None, body, cu, _DB())), audits, commits
 
@@ -295,10 +295,10 @@ def test_2fa_setup_failure_is_audited_and_rate_limited():
     user = types.SimpleNamespace(id="u1", org_id="o1", totp_secret=None, hashed_password="H", email="a@x.ir")
     with pytest.raises(HTTPException):
         _ = _enable_2fa(user, types.SimpleNamespace(password="bad"), lambda *a: False)
-    src = source(APP / "routers/auth.py")
+    src = source(APP / "modules/identity/api/auth.py")
     deco = src[src.index('@router.post("/2fa/enable"'):src.index("async def enable_2fa")]
     assert "rate_limit(requests=10, window=600)" in deco
-    body = _fn_src("routers/auth.py", "enable_2fa")
+    body = _fn_src("modules/identity/api/auth.py", "enable_2fa")
     assert "details={'op': 'setup'}" in body and "success=False" in body
     assert body.index("verify_password(body.password") < body.index("generate_totp_secret()")
 
@@ -339,9 +339,9 @@ def _reset_sender(send_result, send_delay=0.0):
            "AuditService": _Audit, "AuditAction": types.SimpleNamespace(PASSWORD_RESET_REQUESTED="pr"),
            "AuditSeverity": types.SimpleNamespace(MEDIUM="medium"), "HTTPException": HTTPException,
            "_pending_mail": pending}
-    later = _exec_fn("routers/password_reset.py", "_send_later", env)
+    later = _exec_fn("modules/identity/api/password_reset.py", "_send_later", env)
     env["_send_later"] = later
-    fn = _exec_fn("routers/password_reset.py", "send_email_code", env)
+    fn = _exec_fn("modules/identity/api/password_reset.py", "send_email_code", env)
     mods = {"app.core.redis": types.SimpleNamespace(get_redis=lambda: _aw(redis)), "app.services.email_service": mail}
     user = types.SimpleNamespace(id="u1", org_id="o1", email="A@x.ir")
     return fn, user, mods, sent, audits, pending
@@ -379,7 +379,7 @@ def test_admin_reset_send_still_reports_real_delivery():
 
 
 def test_only_public_reset_path_is_backgrounded():
-    req = _fn_src("routers/password_reset.py", "request_email_reset")
+    req = _fn_src("modules/identity/api/password_reset.py", "request_email_reset")
     assert "send_email_code(db, request, user, via='email', background=True)" in req
     admin = source(APP / "routers/user_management/users_admin.py")
     assert 'send_email_code(db, request, target, via="admin_email")' in admin and "background=True" not in admin
@@ -441,7 +441,7 @@ def test_old_hashes_still_work_and_are_upgraded():
 
 
 def test_login_upgrades_old_hash_only_after_full_success():
-    src = _fn_src("routers/auth.py", "login")
+    src = _fn_src("modules/identity/api/auth.py", "login")
     up = src.index("if password_needs_rehash(user.hashed_password):")
     assert src.index("complete_second_factor(") < up < src.index("finish_login(")
     assert "user.hashed_password = hash_password(body.password)" in src[up:]
@@ -453,7 +453,7 @@ def _captcha(image: bool):
     import hmac
     import random
     import secrets as sec
-    src_path = APP / "routers/auth_security.py"
+    src_path = APP / "modules/identity/api/auth_security.py"
     tree = ast.parse(source(src_path))
     wanted = {"CAPTCHA_TTL", "CAPTCHA_OPS", "CAPTCHA_IMAGE_OPS", "FA_DIGITS", "_fa", "_sign", "issue_captcha",
               "verify_captcha", "_render_captcha_png", "CAPTCHA_FONT"}
@@ -571,10 +571,10 @@ def test_039_rules_match_application_rules():
 # هر مسیرِ بی ورود باید همین‌جا با دلیلش آمده باشد. مسیر عمومیِ تازه (یا مسیری که get_current_user را جا انداخته)
 # این آزمون را می‌شکند تا پیش از انتشار بازبینی شود.
 PUBLIC_ROUTES = {
-    ("routers/auth.py", "POST", "/register"): "ثبت‌نام قدیمی؛ در تولید ۴۱۰ (فرانت از /user-mgmt/register)",
-    ("routers/auth.py", "POST", "/login"): "ورود با رمز — کپچا، سقف درخواست، قفل حساب",
-    ("routers/auth.py", "POST", "/refresh"): "تمدید نشست با refresh token (کوکی/بدنه)؛ تعلیق عضویت سنجیده می‌شود",
-    ("routers/auth_security.py", "GET", "/captcha"): "سؤال امنیتی — سقف درخواست",
+    ("modules/identity/api/auth.py", "POST", "/register"): "ثبت‌نام قدیمی؛ در تولید ۴۱۰ (فرانت از /user-mgmt/register)",
+    ("modules/identity/api/auth.py", "POST", "/login"): "ورود با رمز — کپچا، سقف درخواست، قفل حساب",
+    ("modules/identity/api/auth.py", "POST", "/refresh"): "تمدید نشست با refresh token (کوکی/بدنه)؛ تعلیق عضویت سنجیده می‌شود",
+    ("modules/identity/api/auth_security.py", "GET", "/captcha"): "سؤال امنیتی — سقف درخواست",
     ("routers/licensing/payments.py", "GET", "/payments/{txn_id}/redirect"): "رفتن به درگاه (ماژول پرداخت؛ فقط گزارش)",
     ("routers/licensing/payments.py", "GET", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
     ("routers/licensing/payments.py", "POST", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
@@ -584,9 +584,9 @@ PUBLIC_ROUTES = {
     ("routers/licensing/sms_auth.py", "POST", "/auth/sms/login"): "ورود پیامکی — سقف درخواست و قفل حساب",
     ("routers/licensing/sms_auth.py", "POST", "/auth/sms/register"): "ثبت‌نام پیامکی — تیکت یک‌بارمصرف کد تأییدشده",
     ("routers/licensing/sms_auth.py", "POST", "/auth/sms/reset-password"): "بازیابی پیامکی — تیکت یک‌بارمصرف",
-    ("routers/password_reset.py", "GET", "/reset-methods"): "روش‌های فعال بازیابی (ایمیل/پیامک)",
-    ("routers/password_reset.py", "POST", "/email/request"): "کد بازیابی ایمیلی — کپچا، سقف درخواست و ایمیل",
-    ("routers/password_reset.py", "POST", "/email/reset"): "تعویض رمز با کد — سقف درخواست و تلاش",
+    ("modules/identity/api/password_reset.py", "GET", "/reset-methods"): "روش‌های فعال بازیابی (ایمیل/پیامک)",
+    ("modules/identity/api/password_reset.py", "POST", "/email/request"): "کد بازیابی ایمیلی — کپچا، سقف درخواست و ایمیل",
+    ("modules/identity/api/password_reset.py", "POST", "/email/reset"): "تعویض رمز با کد — سقف درخواست و تلاش",
     ("modules/site/api/public.py", "GET", "/stats"): "آمار شمارشی صفحهٔ اول (فقط چهار عدد)",
     ("modules/site/api/public.py", "GET", "/plans"): "طرح‌ها برای صفحهٔ اول",
     ("modules/site/api/public.py", "GET", "/rates"): "نرخ‌های عمومی",
@@ -621,7 +621,7 @@ def test_suspended_member_blocked_on_every_way_in():
     """تعلیق عضویت در سازمان اصلی: ورود با رمز و پیامک، تمدید نشست، کلید API، هر درخواست کاربر واردشده
     (دانلود، گزارش، بودجه، پرداخت، لایسنس — همه از get_current_user می‌گذرند) و درخواست‌های سرویس بودجه."""
     checks = {("core/security.py", "get_current_user"), ("core/security.py", "_user_from_api_key"),
-              ("routers/auth.py", "finish_login"), ("routers/auth.py", "refresh_token"),
+              ("modules/identity/api/auth.py", "finish_login"), ("modules/identity/api/auth.py", "refresh_token"),
               ("modules/budget_bridge/api/internal_budget.py", "acting_user")}
     for rel, fn in checks:
         assert "ensure_primary_access(db" in _fn_src(rel, fn), f"{rel}::{fn}"
@@ -632,18 +632,18 @@ def test_suspended_member_blocked_on_every_way_in():
 
 
 def test_credential_endpoints_are_throttled():
-    rate = {"login": "routers/auth.py", "get_captcha": "routers/auth_security.py",
+    rate = {"login": "modules/identity/api/auth.py", "get_captcha": "modules/identity/api/auth_security.py",
             "request_sms_otp": "routers/licensing/sms_auth.py", "verify_sms_otp": "routers/licensing/sms_auth.py",
-            "login_with_sms": "routers/licensing/sms_auth.py", "request_email_reset": "routers/password_reset.py",
-            "reset_with_email_code": "routers/password_reset.py", "register": "routers/user_management/accounts.py"}
+            "login_with_sms": "routers/licensing/sms_auth.py", "request_email_reset": "modules/identity/api/password_reset.py",
+            "reset_with_email_code": "modules/identity/api/password_reset.py", "register": "routers/user_management/accounts.py"}
     for fn, rel in rate.items():
         node = _func(rel, fn)
         text = " ".join(ast.unparse(d) for d in node.decorator_list) + ast.unparse(node.args)
         assert any(k in text for k in ("rate_limit(", "LoginRateLimit", "RegisterRateLimit")), f"{rel}::{fn}"
     for fn in ("register_with_sms", "reset_password_with_sms"):
         assert "_consume_verified_ticket(db, body.phone" in _fn_src("routers/licensing/sms_auth.py", fn)
-    for fn, rel in (("login", "routers/auth.py"), ("request_sms_otp", "routers/licensing/sms_auth.py"),
-                    ("request_email_reset", "routers/password_reset.py"), ("register", "routers/user_management/accounts.py")):
+    for fn, rel in (("login", "modules/identity/api/auth.py"), ("request_sms_otp", "routers/licensing/sms_auth.py"),
+                    ("request_email_reset", "modules/identity/api/password_reset.py"), ("register", "routers/user_management/accounts.py")):
         assert "require_captcha(" in source(APP / rel), f"{rel}: کپچا"
 
 
@@ -1483,7 +1483,7 @@ def _refresh_env(user):
            "create_access_token": lambda *a, **k: "A", "create_refresh_token": create_refresh_token,
            "_cookie_mode": lambda r: False, "RT_COOKIE": "qx_rt",
            "_issue": lambda req, resp, a, r: issued.append(r) or types.SimpleNamespace(refresh_token=r)}
-    fn = _exec_fn("routers/auth.py", "refresh_token", env)
+    fn = _exec_fn("modules/identity/api/auth.py", "refresh_token", env)
     mods = {"app.services.membership_rules": types.SimpleNamespace(ensure_primary_access=ensure_primary_access)}
     return fn, _DB(), mods, suspended
 
@@ -1519,12 +1519,12 @@ def test_refresh_rotates_and_rejects_reuse_logout_and_suspension():
 
 
 def test_refresh_cookie_and_logout_hardening():
-    src = source(APP / "routers/auth.py")
-    issue = _fn_src("routers/auth.py", "_issue")
+    src = source(APP / "modules/identity/api/auth.py")
+    issue = _fn_src("modules/identity/api/auth.py", "_issue")
     assert "httponly=True" in issue and "samesite='strict'" in issue and "path=RT_PATH" in issue
     assert 'RT_PATH = "/api/v1/auth"' in src
-    assert "(request.headers.get('x-session-mode') or '').lower() == 'cookie'" in _fn_src("routers/auth.py", "_cookie_mode")
-    out = _fn_src("routers/auth.py", "logout")
+    assert "(request.headers.get('x-session-mode') or '').lower() == 'cookie'" in _fn_src("modules/identity/api/auth.py", "_cookie_mode")
+    out = _fn_src("modules/identity/api/auth.py", "logout")
     assert "user.refresh_token_hash = None" in out and "revoke_jti(" in out and "delete_cookie(RT_COOKIE" in out
     main = source(APP / "main.py")
     assert "allow_origins=settings.allowed_origins" in main and 'allow_origins=["*"]' not in main

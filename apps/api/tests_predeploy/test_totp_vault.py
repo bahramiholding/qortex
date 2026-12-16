@@ -52,7 +52,7 @@ def test_key_rotation_keeps_2fa_working(keys):
 
 
 def test_auth_router_never_uses_raw_column():
-    src = (APP / "routers/auth.py").read_text(encoding="utf-8")
+    src = (APP / "modules/identity/api/auth.py").read_text(encoding="utf-8")
     assert "verify_totp(user.totp_secret" not in src
     assert "totp_secret_pending = secret" not in src
     assert "user.totp_secret = user.totp_secret_pending" not in src

@@ -70,21 +70,21 @@ def _fn(path, name):
 
 
 def test_totp_unreadable_message_is_short_and_generic():
-    src = source((BACK / "app/routers/auth.py"))
+    src = source((BACK / "app/modules/identity/api/auth.py"))
     msg = re.search(r'_TOTP_UNREADABLE = "([^"]+)"', src).group(1)
     assert len(msg) < 120 and "کد بازیابی" in msg and not LEAK.search(msg)
 
 
 def test_password_reset_clears_login_lockout_everywhere():
-    assert "clear_login_lockout(user.email)" in _fn("app/routers/password_reset.py", "reset_with_email_code")
+    assert "clear_login_lockout(user.email)" in _fn("app/modules/identity/api/password_reset.py", "reset_with_email_code")
     assert "clear_login_lockout(user.email)" in _fn("app/routers/licensing.py", "reset_password_with_sms")
 
 
 def test_email_request_and_admin_send_share_one_sender():
-    req = _fn("app/routers/password_reset.py", "request_email_reset")
+    req = _fn("app/modules/identity/api/password_reset.py", "request_email_reset")
     assert "send_email_code(db, request, user" in req and "require_captcha" in req
     assert "GENERIC" in req, "ایمیل ناشناخته همان پیام عمومی را بگیرد (افشای حساب نه)"
-    snd = _fn("app/routers/password_reset.py", "send_email_code")
+    snd = _fn("app/modules/identity/api/password_reset.py", "send_email_code")
     assert "r.set(_key(email)" in snd and "email_service.send" in snd
 
 

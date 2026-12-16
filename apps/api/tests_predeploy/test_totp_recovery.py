@@ -70,8 +70,8 @@ def _fn(path, name):
 def test_login_accepts_recovery_code_and_resets_unreadable_secret():
     # v8.3: مرحلهٔ دوم در complete_second_factor است (مشترک ورود با ایمیل و ورود با پیامک)
     assert "complete_second_factor(request, db, user, identifier, body.totp_code, body.recovery_code)" in \
-        _fn("app/routers/auth.py", "login")
-    body = _fn("app/routers/auth.py", "complete_second_factor")
+        _fn("app/modules/identity/api/auth.py", "login")
+    body = _fn("app/modules/identity/api/auth.py", "complete_second_factor")
     assert "totp_recovery.consume(user.totp_recovery_codes, recovery_code)" in body
     assert "bad_recovery_code" in body and "record_failure" in body, "کد غلط مثل کد ۲FA غلط شمرده و قفل شود"
     assert "user.totp_secret = None" in body and "'secret_unreadable': unreadable" in body
@@ -79,9 +79,9 @@ def test_login_accepts_recovery_code_and_resets_unreadable_secret():
 
 
 def test_codes_issued_on_enable_cleared_on_disable_and_regenerable():
-    assert "'recovery_codes': codes" in _fn("app/routers/auth.py", "verify_2fa")
-    assert "user.totp_recovery_codes = None" in _fn("app/routers/auth.py", "disable_2fa")
-    regen = _fn("app/routers/auth.py", "regenerate_recovery_codes")
+    assert "'recovery_codes': codes" in _fn("app/modules/identity/api/auth.py", "verify_2fa")
+    assert "user.totp_recovery_codes = None" in _fn("app/modules/identity/api/auth.py", "disable_2fa")
+    regen = _fn("app/modules/identity/api/auth.py", "regenerate_recovery_codes")
     assert "verify_password" in regen and "verify_totp" in regen
     reset = _fn("app/routers/user_management.py", "reset_user_2fa")
     assert "super_admin" in reset and "revoke_all_for_user" in reset and "CRITICAL" in reset

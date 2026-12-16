@@ -477,9 +477,9 @@ def test_refresh_hash_and_short_lived_macs_use_own_keys_with_legacy_check():
     assert '"h2$" + hmac.new(derive(settings.secret_key, "refresh-token")' in sec
     v = ast.unparse(_fn(sec, "verify_token_hash"))
     assert "startswith('h2$')" in v and "startswith('h1$')" in v
-    cap = read("apps/api/app/routers/auth_security.py")
+    cap = read("apps/api/app/modules/identity/api/auth_security.py")
     assert 'derive(secret, "captcha")' in cap and "_sign(payload, legacy=True)" in cap
-    pr = read("apps/api/app/routers/password_reset.py")
+    pr = read("apps/api/app/modules/identity/api/password_reset.py")
     assert 'derive(settings.secret_key, "reset-code")' in pr and "_mac(email, body.code, legacy=True)" in pr
     gd = read("apps/api/app/modules/backup/services/gdrive_oauth.py")
     assert 'derive(secret, "gdrive-state")' in gd and "_sig(payload, legacy=True)" in gd

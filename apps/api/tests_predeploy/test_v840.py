@@ -128,9 +128,9 @@ def test_primary_suspension_enforced_on_every_entry_point():
     assert cu.index("ensure_primary_access(") < cu.index("apply_rls(")
     assert "ensure_primary_access(db, user_row)" in _fn_src("core/security.py", "_user_from_api_key")
     # ورود با رمز و با پیامک هر دو از finish_login می‌گذرند؛ پیش از صدور توکن
-    fl = _fn_src("routers/auth.py", "finish_login")
+    fl = _fn_src("modules/identity/api/auth.py", "finish_login")
     assert fl.index("ensure_primary_access(db, user)") < fl.index("create_access_token(")
-    rt = _fn_src("routers/auth.py", "refresh_token")
+    rt = _fn_src("modules/identity/api/auth.py", "refresh_token")
     assert rt.index("ensure_primary_access(db, user)") < rt.index("create_access_token(")
     au = _fn_src("modules/budget_bridge/api/internal_budget.py", "acting_user")
     assert au.index("ensure_primary_access(db, row)") < au.index("apply_rls(")

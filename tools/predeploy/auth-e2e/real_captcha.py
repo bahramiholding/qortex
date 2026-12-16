@@ -1,6 +1,6 @@
 """کپچای واقعیِ سرور برای سرورهای ساختگیِ آزمون مرورگر — v8.3.4.
 
-تابع‌های issue_captcha و verify_captcha (و ثابت‌هایشان) عیناً از apps/api/app/routers/auth_security.py خوانده و
+تابع‌های issue_captcha و verify_captcha (و ثابت‌هایشان) عیناً از apps/api/app/modules/identity/api/auth_security.py خوانده و
 اجرا می‌شوند. FastAPI لازم نیست؛ همان روش apps/api/tests_predeploy/test_v82_deploy.py.
 پس سؤالی که در عکس‌ها دیده می‌شود همان سؤالی است که سرور واقعی می‌سازد (ارقام فارسی، + − ×). پاسخ هم با همان
 امضای HMAC سرور سنجیده می‌شود.
@@ -23,7 +23,7 @@ import types
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[3] / "apps/api/app/routers/auth_security.py"
+SRC = Path(__file__).resolve().parents[3] / "apps/api/app/modules/identity/api/auth_security.py"
 # v8.3.9: _sign کلید جدای کپچا را از app.core.subkeys (کتابخانهٔ استاندارد) می‌گیرد
 import sys as _sys  # noqa: E402
 _sys.path.insert(0, str(SRC.parents[2]))
