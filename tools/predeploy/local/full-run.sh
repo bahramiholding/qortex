@@ -73,7 +73,7 @@ step pytest 2400 bash -c "cd apps/api && '$PY' -m pytest -q tests_predeploy -p n
 # v8.4.1: پوشش آزمونِ منطق مالی و امنیتی (tools/predeploy/coverage_lite.py؛ بی pytest-cov). فقط گزارش، نه دروازه.
 COV_TARGETS="app/services/finance_engine.py,app/services/financial_engine.py,app/core/security.py,app/core/rls_ctx.py,\
 app/core/rate_limit.py,app/core/content_guard.py,app/core/upload_limits.py,app/core/totp_recovery.py,app/core/totp_vault.py,\
-app/core/codes.py,app/core/password_policy.py,app/services/membership_rules.py,app/services/ticket_rules.py,\
+app/core/codes.py,app/core/password_policy.py,app/services/membership_rules.py,app/modules/tickets/services/ticket_rules.py,\
 app/services/org_structure_rules.py,app/modules/org_hierarchy/services/org_hierarchy_rules.py,app/services/phone_otp_rules.py,app/services/admin_guard.py,\
 budget_svc/engine/cost.py,budget_svc/engine/revenue.py,budget_svc/engine/rules.py,\
 budget_svc/engine/money.py,budget_svc/engine/review_flow.py"

@@ -153,7 +153,7 @@ def test_ticket_emails_escape_user_text(fn, extra):
         async def send(self, to_email, subject, html_body):
             sent.append(html_body)
 
-    f = _exec_fn("services/ticket_service.py", fn, {"_email": _Email(), "_html": html, "logger": None})
+    f = _exec_fn("modules/tickets/services/ticket_service.py", fn, {"_email": _Email(), "_html": html, "logger": None})
     evil = '<a href="https://evil.example">اینجا</a>'
     ticket = types.SimpleNamespace(ticket_number="T-1", subject=evil, priority="<script>x</script>")
     recip = [types.SimpleNamespace(email="a@b.ir")]
@@ -222,7 +222,7 @@ def test_ticket_category_must_be_global_or_target_org():
 
     class _Cat:
         org_id = is_active = id = types.SimpleNamespace(__eq__=lambda s, o: True)
-    f = _exec_fn("routers/tickets.py", "_category_or_422",
+    f = _exec_fn("modules/tickets/api/tickets.py", "_category_or_422",
                  {"select": lambda *a: _Q(), "TicketCategory": _Cat, "QortexException": _Exc, "uuid": __import__("uuid"),
                   "AsyncSession": object})
     row = lambda org, active=True: types.SimpleNamespace(org_id=org, is_active=active)   # noqa: E731
@@ -238,19 +238,19 @@ def test_ticket_category_must_be_global_or_target_org():
 
 
 def test_ticket_category_check_wired_and_abuse_message_scoped():
-    ct = _fn_src("routers/tickets.py", "create_ticket")
+    ct = _fn_src("modules/tickets/api/tickets.py", "create_ticket")
     assert "_category_or_422(db, body.category_id, body.target_org_id)" in ct
     assert ct.index("_category_or_422(") < ct.index("Ticket(")
-    ut = _fn_src("routers/tickets.py", "update_ticket")
+    ut = _fn_src("modules/tickets/api/tickets.py", "update_ticket")
     assert ut.index("_category_or_422(db, body.category_id, ticket.target_org_id)") < ut.index("ticket.category_id = body.category_id")
-    ra = _fn_src("routers/tickets.py", "report_abuse")
+    ra = _fn_src("modules/tickets/api/tickets.py", "report_abuse")
     assert "TicketMessage.id == body.message_id, TicketMessage.ticket_id == body.ticket_id" in ra
     assert ra.index("body.message_id is not None") < ra.index("TicketAbuseReport(")
 
 
 # ═══ Z06 — پیوست تیکت با نیمرخ «پیوست تیکت» ══════════════════════════════════════════════════════════════
 def test_ticket_attachment_uses_ticket_profile():
-    v = _fn_src("services/ticket_service.py", "validate_ticket_attachment")
+    v = _fn_src("modules/tickets/services/ticket_service.py", "validate_ticket_attachment")
     assert "kind='ticket'" in v and "۲۰MB" not in v
     ul = _load("core/upload_limits.py", "qx_ul")
     err = ul.validate(b"%PDF-" + b"x" * (2 * ul.MB), "application/pdf", "a.pdf", "ticket")

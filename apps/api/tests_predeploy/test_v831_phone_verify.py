@@ -110,5 +110,5 @@ def test_sms_ready_requires_complete_config():
 def test_members_carry_account_role_and_status():
     sch = source((APP / "schemas" / "ticket.py"))
     assert "user_role: str | None = None" in sch and "user_is_active: bool | None = None" in sch
-    body = _fn("routers/tickets.py", "_with_member_identity")
+    body = _fn("modules/tickets/api/tickets.py", "_with_member_identity")
     assert "User.role, User.is_active" in body and "user_role=user_role, user_is_active=user_is_active" in body

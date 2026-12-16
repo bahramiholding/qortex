@@ -81,7 +81,7 @@ def test_036_chain_scope_and_one_statement_per_execute():
 def test_ticket_policy_mirrors_can_view_ticket():
     """هر راهی که services/ticket_service.py › can_view_ticket تیکت را نشان می‌دهد، در سیاست هم باشد (RLS تنگ‌تر از برنامه نشود)."""
     m, _ = _load_036()
-    src = read("apps/api/app/services/ticket_service.py")
+    src = read("apps/api/app/modules/tickets/services/ticket_service.py")
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.AsyncFunctionDef) and n.name == "can_view_ticket")
     body = ast.unparse(fn)
     rules = {
@@ -96,7 +96,7 @@ def test_ticket_policy_mirrors_can_view_ticket():
         assert app_rule in body, f"قاعدهٔ برنامه عوض شده؛ سیاست 036 را هم ببینید: {app_rule}"
         assert sql in m.TICKET_EXPR, sql
     # list_tickets هم: سازنده، مسئول، سازمان‌های کارمندی، پلتفرم برای کارشناس — همه زیرمجموعهٔ سیاست
-    lst = read("apps/api/app/routers/tickets.py")
+    lst = read("apps/api/app/modules/tickets/api/tickets.py")
     for cond in ("Ticket.created_by == user.user_id", "Ticket.assigned_to == user.user_id",
                  "Ticket.target_org_id.in_(staff_org_ids)", 'Ticket.target_scope == "platform"'):
         assert cond in lst
@@ -111,7 +111,7 @@ def test_platform_toggles_and_site_content_writes_stay_super_admin_only_in_code(
         part = site.split(fn)[1][:900] if fn in site else ""
         if part:
             assert 'user.role != "super_admin"' in part, fn
-    tk = read("apps/api/app/routers/tickets.py")
+    tk = read("apps/api/app/modules/tickets/api/tickets.py")
     for fn in ("async def tag_support_agent", "async def untag_support_agent"):
         assert 'require_role("super_admin")' in tk.split(fn)[1][:600], fn
     um = read("apps/api/app/services/user_management_service.py")

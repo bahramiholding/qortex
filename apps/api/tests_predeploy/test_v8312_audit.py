@@ -50,7 +50,7 @@ def test_member_add_rule(is_super, is_primary, prior, ok):
 
 
 def test_add_member_route_enforces_consent_before_seat_and_insert():
-    body = fn_src("routers/tickets.py", "add_member")
+    body = fn_src("modules/tickets/api/tickets.py", "add_member")
     i_rule = body.index("mr.member_add_allowed(")
     assert "ForbiddenError(mr.MEMBER_ADD_FORBIDDEN)" in body[i_rule:i_rule + 200]
     assert 'user.role != "super_admin"' in body[:i_rule]
@@ -90,7 +90,7 @@ def test_role_routes_sync_both_sides():
     change = fn_src("routers/users.py", "change_user_role")
     i = change.index("mr.org_role_after_account_role(")
     assert "OrganizationMembership.org_id == target.org_id" in change[:i] and "m.org_role = new_org_role" in change[i:]
-    upd = fn_src("routers/tickets.py", "update_member")
+    upd = fn_src("modules/tickets/api/tickets.py", "update_member")
     j = upd.index("mr.account_role_after_org_role(")
     assert "target.org_id == org_id" in upd[:j] and "target.role = new_account_role" in upd[j:]
     assert "mr.SELF_ROLE_FORBIDDEN" in upd and "user_id == user.user_id" in upd

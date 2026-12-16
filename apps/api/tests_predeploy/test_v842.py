@@ -561,8 +561,8 @@ def test_039_rules_match_application_rules():
     assert "qx_org_unclaimed(org_id)" in m.INSERT_OK and m.INSERT_OK.startswith("qx_org_member(org_id) OR")
     assert "IF qx_rls_open() THEN" in m.FN_GUARD and "NEW.org_role IS DISTINCT FROM OLD.org_role" in m.FN_GUARD
     assert "NEW.status = 'active' AND OLD.status IS DISTINCT FROM 'active'" in m.FN_GUARD
-    tickets = _fn_src("routers/tickets/memberships.py", "update_member") if "update_member" in source(
-        APP / "routers/tickets/memberships.py") else source(APP / "routers/tickets/memberships.py")
+    tickets = _fn_src("modules/tickets/api/tickets/memberships.py", "update_member") if "update_member" in source(
+        APP / "modules/tickets/api/tickets/memberships.py") else source(APP / "modules/tickets/api/tickets/memberships.py")
     assert "SELF_ROLE_FORBIDDEN" in tickets
     assert "elevated(db)" in _fn_src("services/user_management_service.py", "join_referral_link")
 
@@ -942,12 +942,12 @@ def test_upload_requires_pdf_header_so_html_cannot_lead():
 
 # ═══ J10 — دانلود: هر بار سنجش دوباره؛ نشانی امضاشدهٔ S3 کوتاه‌عمر (C01 / G03) ═════════════════════════════
 def test_downloads_reauthorize_every_time():
-    for rel, fn in (("modules/documents/api/documents.py", "download_document"), ("routers/tickets/messages.py", "download_attachment"),
-                    ("routers/tickets/messages.py", "get_attachment_url")):
+    for rel, fn in (("modules/documents/api/documents.py", "download_document"), ("modules/tickets/api/tickets/messages.py", "download_attachment"),
+                    ("modules/tickets/api/tickets/messages.py", "get_attachment_url")):
         node = _func(rel, fn)
         assert "get_current_user" in ast.unparse(node.args), f"{rel}::{fn}"
     for fn in ("download_attachment", "get_attachment_url"):
-        body = _fn_src("routers/tickets/messages.py", fn)
+        body = _fn_src("modules/tickets/api/tickets/messages.py", fn)
         assert "can_view_ticket(db, ticket" in body and "is_internal_note" in body and "_staff_like_context(db, user, ticket)" in body
     assert "_get_doc(doc_id, db, user.org_id)" in _fn_src("modules/documents/api/documents.py", "download_document")
     url = _fn_src("modules/documents/api/documents.py", "get_download_url")
@@ -958,7 +958,7 @@ def test_signed_storage_links_are_short_lived():
     node = _func("modules/documents/api/documents.py", "get_download_url")
     txt = ast.unparse(node.args)
     assert "Query(600, ge=60, le=3600)" in txt, txt
-    assert "expires_in=600" in _fn_src("routers/tickets/messages.py", "get_attachment_url")
+    assert "expires_in=600" in _fn_src("modules/tickets/api/tickets/messages.py", "get_attachment_url")
 
 
 # ═══ J11 — عمق سلسله‌مراتب: قانون صریح ۱۰ سطح؛ حلقهٔ بلند هم دیده می‌شود (I02) ═════════════════════════════

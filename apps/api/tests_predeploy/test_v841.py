@@ -88,7 +88,7 @@ class _Any:
 
 # ═══ H01 — گیرندهٔ دلخواهِ تیکت «سازمان» پاسخگو می‌شد ═══════════════════════════════════════════════════
 def test_ticket_recipient_rule():
-    tr = _load("services/ticket_rules.py", "qx_tr")
+    tr = _load("modules/tickets/services/ticket_rules.py", "qx_tr")
     assert tr.org_ticket_recipient_ok("org_admin") and tr.org_ticket_recipient_ok("staff")
     for role in ("member", None, "", "viewer", "super_admin"):
         assert tr.org_ticket_recipient_ok(role) is False, role
@@ -104,7 +104,7 @@ def _authorize(memberships: dict, **kw):
     async def get_or_create_org_settings(db, org_id):
         return types.SimpleNamespace(allow_member_to_member=True, require_category=False, auto_assign_to_org_admin=True)
 
-    fn = _exec_fn("services/ticket_service.py", "authorize_ticket_creation",
+    fn = _exec_fn("modules/tickets/services/ticket_service.py", "authorize_ticket_creation",
                   {"get_active_membership": get_active_membership, "get_or_create_org_settings": get_or_create_org_settings,
                    "ForbiddenError": ForbiddenError, "uuid": uuid})
     return asyncio.run(fn(None, actor_system_role="viewer", **kw))
@@ -465,7 +465,7 @@ def test_login_redirect_only_to_same_site():
 # ═══ H08 — پیام‌های تازه ترجمه دارند ═══════════════════════════════════════════════════════════════════
 def test_new_messages_have_english():
     cat = json.loads((APP / "i18n_en.json").read_text(encoding="utf-8"))
-    tr = _load("services/ticket_rules.py", "qx_tr2")
+    tr = _load("modules/tickets/services/ticket_rules.py", "qx_tr2")
     ohr = _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr3")
     mr = _load("services/membership_rules.py", "qx_mr43")
     for m in (tr.PLATFORM_TARGET_USER_FORBIDDEN, tr.ORG_RECIPIENT_FORBIDDEN, ohr.CYCLE_FORBIDDEN,

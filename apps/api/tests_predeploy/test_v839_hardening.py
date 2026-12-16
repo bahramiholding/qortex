@@ -500,7 +500,7 @@ def _execute_inside_loops(fn) -> list[int]:
 
 
 def test_listing_endpoints_do_not_query_per_row():
-    for rel, fn in (("apps/api/app/routers/tickets.py", "get_ticket"), ("apps/api/app/routers/user_management.py", "list_users"),
+    for rel, fn in (("apps/api/app/modules/tickets/api/tickets.py", "get_ticket"), ("apps/api/app/routers/user_management.py", "list_users"),
                     ("apps/api/app/routers/licensing.py", "my_purchase_requests"),
                     ("apps/api/app/routers/licensing.py", "all_purchase_requests")):
         src = read(rel)
@@ -509,7 +509,7 @@ def test_listing_endpoints_do_not_query_per_row():
         node = _fn(src, fn)
         assert not _execute_inside_loops(node), (rel, fn, _execute_inside_loops(node))
         assert "_get_org_or_404(" not in ast.unparse(node) or fn != "all_purchase_requests"
-    t = ast.unparse(_fn(read("apps/api/app/routers/tickets.py"), "get_ticket"))
+    t = ast.unparse(_fn(read("apps/api/app/modules/tickets/api/tickets.py"), "get_ticket"))
     assert "TicketAttachment.message_id.in_(" in t and "order_by(TicketAttachment.created_at, TicketAttachment.id)" in t
 
 

@@ -94,7 +94,7 @@ def test_cross_org_lookups_use_elevated():
         ("routers/users.py", "invite_user"): ("func.lower(User.email) == email", "User.email == body.email"),
         ("routers/user_management.py", "_apply_profile_update"): "User.phone_number == body.mobile_number",
         ("services/security_alerts.py", "_superadmins"): 'User.role == "super_admin"',
-        ("routers/tickets.py", "_can_be_assignee"): "User.id == candidate_id",
+        ("modules/tickets/api/tickets.py", "_can_be_assignee"): "User.id == candidate_id",
         ("modules/entitlements/services/entitlement_guard.py", "count_seats"): "select(func.count())",
     }
     for (rel, fn), needle in cases.items():
