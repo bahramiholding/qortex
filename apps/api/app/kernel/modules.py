@@ -90,6 +90,8 @@ MOUNTS: tuple[tuple[str, str], ...] = (
 
 # روترهایی که به ماژول خودشان رفته‌اند (فاز ۴): «بسته» ← مسیر import تازه. بقیه هنوز در app.routers.<بسته>‌اند.
 LOCATIONS: dict[str, str] = {
+    "access_review": "app.modules.privacy.api.access_review",
+    "privacy": "app.modules.privacy.api.privacy",
     "documents": "app.modules.documents.api.documents",
     "workflow": "app.modules.workflow.api.workflow",
     "validation": "app.modules.validation.api.validation",
