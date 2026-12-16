@@ -7,7 +7,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -17,7 +16,6 @@ from app.core.exceptions import ConflictError, ForbiddenError, LockedError, NotF
 from app.core.security import CurrentUser, get_current_user
 from app.services import entitlement_guard
 from app.models.proposal import Proposal, ProposalComment, ProposalStatus, ProposalVersion
-from app.models.user import Organization
 from app.modules.proposals.repositories import proposal_repository as repo
 from app.services import excel_template_service
 from app.services.financial_engine import (
@@ -772,21 +770,17 @@ async def proposals_bundle(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> Any:
-    from app.models.observer import ProposalObserver
-    from app.models.user import User
 
     empty: dict[str, Any] = {"proposals": [], "trash": [], "comments": {}, "versions": {}, "observers": {},
                              "org": None, "members": []}
     if not user.org_id:
         return empty
-    org = await db.get(Organization, user.org_id)
+    org = await repo.get_organization(db, user.org_id)
     members = [
         {"id": str(u.id), "full_name": u.full_name, "email": u.email, "role": u.role, "is_active": u.is_active}
-        for u in (await db.execute(select(User).where(User.org_id == user.org_id).order_by(User.full_name))).scalars()
+        for u in await repo.org_members(db, user.org_id)
     ]
-    rows = (await db.execute(
-        select(Proposal).where(Proposal.org_id == user.org_id).order_by(Proposal.updated_at.desc(), Proposal.id)
-    )).scalars().all()
+    rows = await repo.org_proposals_all(db, user.org_id)
     active = [p for p in rows if not p.is_deleted]
     trashed = [p for p in rows if p.is_deleted] if user.role in ("org_admin", "super_admin") else []
     ids = [p.id for p in active]
@@ -806,28 +800,18 @@ async def proposals_bundle(
             "extended_sections": p.extended_sections or {},
         }
 
-    authors = (select(ProposalComment.user_id).where(ProposalComment.proposal_id.in_(ids))
-               .union(select(ProposalVersion.changed_by).where(ProposalVersion.proposal_id.in_(ids))))
-    names = dict((await db.execute(select(User.id, User.full_name).where(User.id.in_(authors)))).all()) if ids else {}
+    names = await repo.author_names(db, ids) if ids else {}
     comments: dict[str, list] = {}
     versions: dict[str, list] = {}
     observers: dict[str, list] = {}
     if ids:
-        for c in (await db.execute(
-            select(ProposalComment).where(ProposalComment.proposal_id.in_(ids)).order_by(ProposalComment.created_at)
-        )).scalars():
+        for c in await repo.comments_of(db, ids):
             comments.setdefault(str(c.proposal_id), []).append({
                 "id": str(c.id), "user_id": str(c.user_id), "author_name": names.get(c.user_id),
                 "content": c.content, "section": c.section, "created_at": c.created_at.isoformat(),
             })
         kpi_now = {p.id: {"npv": p.kpi_npv, "irr": p.kpi_irr} for p in active}
-        rn = func.row_number().over(partition_by=ProposalVersion.proposal_id,
-                                    order_by=ProposalVersion.version_number.desc()).label("rn")
-        sub = select(ProposalVersion.id, rn).where(ProposalVersion.proposal_id.in_(ids)).subquery()
-        for v, r in (await db.execute(
-            select(ProposalVersion, sub.c.rn).join(sub, sub.c.id == ProposalVersion.id)
-            .where(sub.c.rn <= 30).order_by(ProposalVersion.proposal_id, ProposalVersion.version_number.desc())
-        )).all():
+        for v, r in await repo.recent_versions(db, ids, per_proposal=30):
             versions.setdefault(str(v.proposal_id), []).append({
                 "version_number": v.version_number, "change_note": v.change_note,
                 "changed_by": str(v.changed_by), "changed_by_name": names.get(v.changed_by),
@@ -835,9 +819,7 @@ async def proposals_bundle(
                 **(_version_kpis(v.snapshot, compute=False) or (kpi_now.get(v.proposal_id, {}) if r == 1 else {})),
             })
         if user.role in ("org_admin", "super_admin"):
-            for o in (await db.execute(
-                select(ProposalObserver).where(ProposalObserver.proposal_id.in_(ids), ProposalObserver.revoked_at.is_(None))
-            )).scalars():
+            for o in await repo.active_observers_of(db, ids):
                 observers.setdefault(str(o.proposal_id), []).append({
                     "id": str(o.id), "contact_email": o.contact_email, "contact_phone": o.contact_phone,
                     "invite_code": o.invite_code, "status": o.status, "user_id": str(o.user_id) if o.user_id else None,
