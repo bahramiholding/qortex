@@ -77,6 +77,9 @@ def test_apps_do_not_import_each_other(src, forbidden):
     for py in sorted((ROOT / src).rglob("*.py")):
         if "tests" in py.relative_to(ROOT).parts:
             continue
+        if py.relative_to(ROOT).as_posix() == "apps/api/app/kernel/budget_mount.py":
+            continue   # ریشهٔ ترکیب (فاز ۳): تنها جایی که هسته برنامهٔ بودجه را سوار می‌کند
+
         hit = _imports(py) & forbidden
         if hit:
             bad.append(f"{py.relative_to(ROOT).as_posix()}: {sorted(hit)}")

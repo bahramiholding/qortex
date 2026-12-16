@@ -34,7 +34,12 @@ async def lifespan(app: FastAPI):
         await db.commit()
     logger.info("Permission catalog seeded")
 
-    yield
+    from contextlib import AsyncExitStack
+    async with AsyncExitStack() as stack:
+        budget_app = getattr(app.state, "budget_app", None)
+        if budget_app is not None:   # پلن بازسازی، فاز ۳: ماژول بودجه درون‌فرایندی (زمان‌بند گزارش‌هایش)
+            await stack.enter_async_context(budget_app.router.lifespan_context(budget_app))
+        yield
     logger.info("Shutting down...")
     await close_db()
     await close_redis()
@@ -54,6 +59,8 @@ def create_app() -> FastAPI:
     _register_middleware(app)
     _register_routers(app)
     _register_exception_handlers(app)
+    from app.kernel.budget_mount import attach_budget   # پلن بازسازی، فاز ۳ (QX_BUDGET_INPROCESS=1)؛ آخر، تا بیرونی‌ترین لایه باشد
+    attach_budget(app)
     return app
 
 

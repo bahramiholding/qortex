@@ -567,7 +567,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     comp = source((tmp_path / "infra/compose/docker-compose.prod.yml"))
     assert re.search(r"image: postgres:16-alpine@sha256:[0-9a-f]{64}$", comp, re.M)
-    assert re.search(r"^FROM python:3\.12-slim@sha256:[0-9a-f]{64} AS builder$", (tmp_path / "apps/api/Dockerfile").read_text(), re.M)
+    assert re.search(r"^FROM python:3\.13-slim@sha256:[0-9a-f]{64} AS builder$", (tmp_path / "apps/api/Dockerfile").read_text(), re.M)   # پایتون 3.13 (تصمیم ۲۶ آذر)
     assert re.search(r"uses: appleboy/ssh-action@[0-9a-f]{40} # v1\.2\.0$", (tmp_path / ".github/workflows/deploy.yml").read_text(), re.M)
     import yaml
     yaml.safe_load(comp)
