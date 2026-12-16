@@ -1,18 +1,20 @@
 
+"""Controller for personal data and erasure (/api/v1/privacy). Authorization and audit logging stay here;
+rules in services/privacy_service.py, erasure-request queries in repositories/privacy_repository.py."""
 from __future__ import annotations
 
 import uuid
 
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditService, AuditSeverity
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.models.privacy import DataErasureRequest
-from app.models.user import User
+from app.modules.iam.models.user import User
+from app.modules.privacy.models.privacy import DataErasureRequest
+from app.modules.privacy.repositories import privacy_repository as repo
 from app.schemas.privacy import ErasureRequestCreate, ErasureRequestOut, ErasureReview
 from app.services import privacy_service as svc
 from app.services import user_management_service as user_svc
@@ -23,7 +25,7 @@ router = APIRouter(prefix="/privacy", tags=["حریم خصوصی و دادهٔ �
 async def _require_subject_access(
     db: AsyncSession, actor: CurrentUser, subject_id: uuid.UUID
 ) -> User:
-    subject = await db.get(User, subject_id)
+    subject = await repo.get_user(db, subject_id)
     if not subject:
         raise NotFoundError("کاربر")
 
@@ -104,23 +106,17 @@ async def list_erasure_requests(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[DataErasureRequest]:
-    query = select(DataErasureRequest).order_by(DataErasureRequest.created_at.desc())
-
     if user.role == "super_admin":
-        pass
+        scope: dict = {}
     elif user.org_id and await user_svc.is_org_admin(db, user.user_id, user.org_id):
-        query = query.where(DataErasureRequest.org_id == user.org_id)
+        scope = {"org_id": user.org_id}
     else:
-        query = query.where(DataErasureRequest.user_id == user.user_id)
-
-    if status_filter:
-        query = query.where(DataErasureRequest.status == status_filter)
-
-    return list((await db.execute(query)).scalars().all())
+        scope = {"user_id": user.user_id}
+    return await repo.list_erasure_requests(db, status=status_filter, **scope)
 
 
 async def _get_request_or_404(db: AsyncSession, request_id: uuid.UUID) -> DataErasureRequest:
-    row = await db.get(DataErasureRequest, request_id)
+    row = await repo.get_erasure_request(db, request_id)
     if not row:
         raise NotFoundError("درخواست حذف")
     return row
