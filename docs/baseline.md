@@ -266,7 +266,7 @@ docker run --rm --shm-size=1g -v <پوشه‌ای که zip و run-baseline.sh د
 |---|---|---|
 | checksum | `sha256sum qortex-plus-v8.4.2.zip` | `24cc3c2f…3b56a8` |
 | برابری با zip | مقایسهٔ فایل‌به‌فایل `cmp` و `diff --strip-trailing-cr`، به‌علاوهٔ mode | ۷۳۸ مشترک؛ ۰ اختلاف محتوایی؛ ۱۹ mode برگشت (`0077da1`)؛ ۴ فایل اضافه در مخزن قدیمی |
-| همهٔ آزمون‌ها | `run-baseline.sh` ← `full-run.sh` (بند ۳) | ۳۲ گام PASS؛ ۵۶۲/۱؛ ۱۹۴؛ ۱۹۰؛ ۶۶٫۲٪ — 2026-12-16 |
+| همهٔ آزمون‌ها | `run-baseline.sh` ← `full-run.sh` (بند ۳) | ۲۹ گام PASS؛ ۵۶۲/۱؛ ۱۹۴؛ ۱۹۰؛ ۶۶٫۲٪ — 2026-12-16 |
 | مسیرها | `snapshot.py static` و `snapshot.py openapi` | ۳۶۸ + ۱، ایستا و در حال اجرا |
 | مالی | `make_reference.py --check` | ۰ اختلاف؛ برابری سرور و مرورگر ۰٫۰ |
 | گزارش، PDF و اکسل | `make_golden.py --check` | ۰ اختلاف؛ ۱۷ خروجی؛ تکرارپذیر |
