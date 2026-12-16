@@ -8,7 +8,7 @@ import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 from app.core.branding import brand_workbook
 
-ASSET_PATH = __file__.rsplit("/", 2)[0] + "/assets/Qortex-Template.xlsx"
+ASSET_PATH = __file__.rsplit("/", 4)[0] + "/assets/Qortex-Template.xlsx"   # app/assets (this file: app/modules/reports/services/)
 
 FORM_FIELDS: list[tuple[str, str, str, str]] = [
     ("01_general", "title", "title", "direct"),
