@@ -39,7 +39,7 @@ jobs:
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
           docker run --rm --entrypoint sh \
-            -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
+            -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/apps/budget:/apps/budget:ro" \
             -v "$PWD/backend:/backend:ro" -v "$PWD/apps/panel:/apps/panel:ro" -v "$PWD/tools:/tools:ro" \
             -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
             -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
@@ -73,7 +73,7 @@ jobs:
       - name: ساخت تصویرهای api و budget
         run: |
           docker build -t qortex-api:ci backend
-          docker build -t qortex-budget:ci services/budget
+          docker build -t qortex-budget:ci apps/budget
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"

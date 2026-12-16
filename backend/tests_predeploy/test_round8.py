@@ -94,7 +94,7 @@ class _QuotaExceeded(Exception):
 
 
 def _budget_guard(years_in_db: int):
-    svc = ROOT / "services" / "budget" / "budget_svc" / "services" / "budget_service.py"
+    svc = ROOT / "apps" / "budget" / "budget_svc" / "services" / "budget_service.py"
     cap = _fn(svc, "budget_count_cap", {"AsyncSession": object, "Principal": object})
 
     class _Expr:

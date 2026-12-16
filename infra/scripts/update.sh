@@ -8,7 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."   # ریشهٔ مخزن (از v8.4.2+: اسکریپت در infra/scripts است)
 # shellcheck source=infra/scripts/lib/qx-env.sh
 . infra/scripts/lib/qx-env.sh
-[ -f .env ] && [ -f backend/.env ] && [ -f services/budget/.env ] || { echo "✗ فایل‌های .env نیستند — اول install.sh"; exit 1; }
+qx_migrate_env_layout || exit 1   # پلن بازسازی، فاز ۱: .env هر اپ به پوشهٔ تازه‌اش (یک بار)
+[ -f .env ] && [ -f backend/.env ] && [ -f apps/budget/.env ] || { echo "✗ فایل‌های .env نیستند — اول install.sh"; exit 1; }
 
 WAIT="${QX_UPDATE_WAIT:-240}"     # بیشترین صبر برای آماده شدن (ثانیه)
 STEP="${QX_UPDATE_STEP:-5}"

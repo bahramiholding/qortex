@@ -1,6 +1,6 @@
 """قرارداد API میان هسته و سرویس بودجه — v8.4.1.
 
-دو سرویس جدا (backend/app/routers/internal_budget.py و services/budget/budget_svc) با JSON حرف می‌زنند و هیچ طرحِ
+دو سرویس جدا (backend/app/routers/internal_budget.py و apps/budget/budget_svc) با JSON حرف می‌زنند و هیچ طرحِ
 مشترکی (schema) میانشان نبود؛ آزمون‌های بودجه هستهٔ جعلی‌ای دارند که هر بدنه‌ای را می‌پذیرد. نتیجه: هشدارهای پایش
 بودجه (M01…M06) با نام رویداد «budget.alert.m02» فرستاده می‌شد ولی الگوی هسته رقم را نمی‌پذیرفت (۴۲۲) و هیچ هشداری
 به کاربر نمی‌رسید. این آزمون قرارداد را از متنِ دو طرف می‌خواند و هر ناهمخوانی را رد می‌کند:
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE = ROOT / "backend/app/routers/internal_budget.py"
-BUD = ROOT / "services/budget/budget_svc"
+BUD = ROOT / "apps/budget/budget_svc"
 
 
 def _tree(p: Path):

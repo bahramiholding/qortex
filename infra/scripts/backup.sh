@@ -4,7 +4,7 @@
 #   bash backup.sh            پشتیبان می‌گیرد (update.sh و زمان‌بندی روزانه همین را اجرا می‌کنند)
 #
 # گزارش سرور ۱۳ آذر ۱۴۰۵: «یک نسخه، ۱۷۲ ساعت قدمت، ۴ کیلوبایت». v8.3.7 چه چیزهایی را عوض کرد:
-#   • نام پایگاه بودجه از services/budget/.env خوانده می‌شود. پیش‌تر «qortex_budget» ثابت بود و اگر نبود، بی‌صدا رد می‌شد.
+#   • نام پایگاه بودجه از apps/budget/.env خوانده می‌شود. پیش‌تر «qortex_budget» ثابت بود و اگر نبود، بی‌صدا رد می‌شد.
 #   • محتوای هر dump شمرده می‌شود (جدول و ردیف) و پیام ⚠ می‌دهد. پشتیبانِ پایگاهِ خالی دیگر «✓» نمی‌گیرد.
 #   • کنار هر پشتیبان یک فایل .meta (بی‌رمز) نوشته می‌شود. run-all.sh و server-status.sh سن و محتوا را از آن می‌خوانند.
 #   • زمان‌بندی روزانه با infra/scripts/backup/schedule.sh نصب می‌شود (install.sh و update.sh خودکار).
@@ -43,7 +43,7 @@ if [ "${CORE_TABLES:-0}" -lt 5 ]; then
   WARN+=("پایگاه اصلی تقریباً خالی است (${CORE_TABLES:-0} جدول) — شاید مهاجرت‌ها هنوز اجرا نشده‌اند")
 fi
 
-# ۲) پایگاه بودجه — نامش از services/budget/.env؛ نبودنش پنهان نمی‌ماند
+# ۲) پایگاه بودجه — نامش از apps/budget/.env؛ نبودنش پنهان نمی‌ماند
 BUDGET_TABLES=""; BUDGET_MIG=""
 if [ "$(sql postgres "SELECT 1 FROM pg_database WHERE datname = '$BD'")" = "1" ]; then
   qx_compose exec -T db pg_dump -U "$PU" -Fc "$BD" > "$OUT/budget.dump"
@@ -51,7 +51,7 @@ if [ "$(sql postgres "SELECT 1 FROM pg_database WHERE datname = '$BD'")" = "1" ]
   BUDGET_MIG="$(sql "$BD" "SELECT version_num FROM $QX_BUDGET_VERSION_TABLE" || true)"
   [ -n "$BUDGET_MIG" ] || WARN+=("پایگاه بودجه «$BD» نسخهٔ مهاجرت ندارد ($QX_BUDGET_VERSION_TABLE)")
 else
-  WARN+=("پایگاه بودجه «$BD» پیدا نشد — بودجه پشتیبان گرفته نشد (BUDGET_DATABASE_URL در services/budget/.env)")
+  WARN+=("پایگاه بودجه «$BD» پیدا نشد — بودجه پشتیبان گرفته نشد (BUDGET_DATABASE_URL در apps/budget/.env)")
 fi
 
 # ۳) پرونده‌های بارگذاری‌شده
@@ -63,7 +63,8 @@ fi
 # ۴) تنظیمات
 cp .env "$OUT/root.env" 2>/dev/null || WARN+=(".env ریشه نیست")
 cp backend/.env "$OUT/backend.env" 2>/dev/null || WARN+=("backend/.env نیست")
-cp services/budget/.env "$OUT/budget.env" 2>/dev/null || WARN+=("services/budget/.env نیست")
+BENV="$(qx_env_path apps/budget/.env)"
+cp "$BENV" "$OUT/budget.env" 2>/dev/null || WARN+=("$BENV نیست")
 
 BP="$(qx_get .env BACKUP_PASSPHRASE)"
 [ -n "$BP" ] || WARN+=("BACKUP_PASSPHRASE در .env نیست — پشتیبان (همراه رمزهای .env) رمزنگاری نشد")

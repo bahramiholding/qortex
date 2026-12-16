@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SNAP = Path(__file__).with_name("snapshots")
 BACKEND = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
+BUDGET = ROOT / "apps" / "budget"
 
 
 def _dump(name: str, data) -> Path:

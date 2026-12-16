@@ -1,5 +1,5 @@
 /* ⚠️ فایل تولیدشده — دستی ویرایش نکنید.
-   منبع: services/budget/tools/make_frontend_fixture.py (اجرای واقعی سرویس بودجه)
+   منبع: apps/budget/tools/make_frontend_fixture.py (اجرای واقعی سرویس بودجه)
    کاربرد: حالت mock فرانت و پیش‌نمایش. */
 /* eslint-disable */
 export const BUDGET_FIXTURE: any = {

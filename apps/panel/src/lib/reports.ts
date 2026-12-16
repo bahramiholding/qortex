@@ -193,7 +193,7 @@ export const REPORT_SUBJECTS: ReportSubject[] = [
   },
 ];
 
-/* ── موضوع‌های بودجه (v1.4.0) — قرینهٔ services/budget/budget_svc/services/report_service.py ──
+/* ── موضوع‌های بودجه (v1.4.0) — قرینهٔ apps/budget/budget_svc/services/report_service.py ──
    این‌ها در پایگاه دادهٔ سرویس بودجه‌اند؛ report-service موضوع budget_* را به آن سرویس می‌فرستد. */
 export const BUDGET_SUBJECT_PREFIX = 'budget_';
 export const isBudgetSubject = (key: string) => key.startsWith(BUDGET_SUBJECT_PREFIX);

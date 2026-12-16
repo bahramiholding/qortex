@@ -581,7 +581,7 @@ export const I18N_EN_BUDGET: Record<string, string> = {
   "مقدار": "Value",
   "ورود به کورتکس پلاس": "Sign in to Qortex Plus",
   "طرح تجاری و بودجهٔ سالانه در یک کنسول": "Business plans and annual budget in one console",
-  /* عنوان‌های پیش‌فرض کدینگ و تقویم پروفایل‌ها (services/budget/budget_svc/profiles.py) — عنوانی که کاربر عوض کند فارسی می‌ماند */
+  /* عنوان‌های پیش‌فرض کدینگ و تقویم پروفایل‌ها (apps/budget/budget_svc/profiles.py) — عنوانی که کاربر عوض کند فارسی می‌ماند */
   "آب": "Water",
   "آسفالت و معابر": "Asphalt & streets",
   "اجاره و درآمد دارایی": "Rent & asset income",

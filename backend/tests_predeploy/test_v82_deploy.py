@@ -29,7 +29,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 BACK = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
+BUDGET = ROOT / "apps" / "budget"
 FRONT = ROOT / "apps/panel"
 
 # ─────────────────────────────────────────── ۱: یک فرمان در هر رشتهٔ SQL

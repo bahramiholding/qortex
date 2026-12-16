@@ -1,4 +1,4 @@
-/* موتور ترجمهٔ فارسی → انگلیسی — همتای backend/app/core/i18n.py و services/budget/budget_svc/i18n.py.
+/* موتور ترجمهٔ فارسی → انگلیسی — همتای backend/app/core/i18n.py و apps/budget/budget_svc/i18n.py.
    هر سه باید یک خروجی بدهند (آزمون تطابق: tests/i18n.test.mjs و backend/tests/test_i18n.py با یک
    فیکسچر مشترک i18n/parity-cases.json).
 

@@ -79,11 +79,11 @@ def make_tree(tmp: Path, core_token: str = "core-tok-1234", budget_token: str = 
     shutil.copytree(ROOT / "infra/monitoring", root / "infra/monitoring",
                     ignore=shutil.ignore_patterns(".env"))
     (root / "backend").mkdir()
-    (root / "services/budget").mkdir(parents=True)
+    (root / "apps/budget").mkdir(parents=True)
     (root / ".env").write_text("POSTGRES_USER=qortex\nPOSTGRES_PASSWORD=x\nPOSTGRES_DB=qortex\n"
                                "REDIS_PASSWORD=0123456789abcdef0123\n", encoding="utf-8")
     (root / "backend/.env").write_text(f"SECRET_KEY=s\nMETRICS_TOKEN={core_token}\n", encoding="utf-8")
-    (root / "services/budget/.env").write_text(f"METRICS_TOKEN={budget_token}\n", encoding="utf-8")
+    (root / "apps/budget/.env").write_text(f"METRICS_TOKEN={budget_token}\n", encoding="utf-8")
     for name, body in (("docker", FAKE_DOCKER), ("prodcompose", FAKE_PROD)):
         p = tmp / name
         p.write_text(body, encoding="utf-8")

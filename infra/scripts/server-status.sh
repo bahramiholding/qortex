@@ -63,7 +63,7 @@ qx_check_versions "$(qx_ready api || true)" "$(qx_ready budget || true)" || {
 sec "۴. پایگاه داده و Redis"
 if [ "$(psql_db "$PD" "select 1")" = 1 ]; then
   okl "PostgreSQL پاسخ می‌دهد"
-  for trip in "$PD:$QX_CORE_VERSION_TABLE:backend/alembic/versions" "$BD:$QX_BUDGET_VERSION_TABLE:services/budget/alembic/versions"; do
+  for trip in "$PD:$QX_CORE_VERSION_TABLE:backend/alembic/versions" "$BD:$QX_BUDGET_VERSION_TABLE:apps/budget/alembic/versions"; do
     IFS=: read -r db tbl vdir <<<"$trip"
     if [ "$(psql_db "$db" "select 1")" != 1 ]; then badl "پایگاه «$db» پیدا نشد"; continue; fi
     sz="$(psql_db "$db" "select pg_database_size(current_database())/1024/1024")"

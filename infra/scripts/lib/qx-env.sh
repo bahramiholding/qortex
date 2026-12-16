@@ -2,7 +2,7 @@
 # توابع مشترک اسکریپت‌های سرور (v8.3.7). از ریشهٔ پروژه source شود.
 #
 # نام پایگاه‌داده‌ها از خود فایل‌های .env خوانده می‌شود، نه نوشته‌شده در اسکریپت. پیش‌تر backup.sh و install.sh همیشه
-# «qortex_budget» را به کار می‌بردند؛ اگر نام دیگری در services/budget/.env بود، پشتیبان بودجه بی‌صدا جا می‌افتاد.
+# «qortex_budget» را به کار می‌بردند؛ اگر نام دیگری در apps/budget/.env بود، پشتیبان بودجه بی‌صدا جا می‌افتاد.
 
 # مقدار یک کلید از فایل env (بی‌کوتیشن)
 qx_get() {  # qx_get FILE KEY
@@ -10,6 +10,36 @@ qx_get() {  # qx_get FILE KEY
   v="$(grep -E "^$2=" "$1" 2>/dev/null | tail -1 | cut -d= -f2-)" || true
   v="${v%\"}"; v="${v#\"}"; v="${v%\'}"; v="${v#\'}"
   printf '%s' "$v"
+}
+
+# پلن بازسازی، فاز ۱ (۲۶ آذر ۱۴۰۵): فایل‌های .env سرور به پوشهٔ تازهٔ هر اپ می‌روند. «قدیم:تازه»، با فاصله جدا.
+# این فایل‌ها در git نیستند؛ پس پس از «git pull» تا اجرای update.sh هنوز در مسیر قدیم‌اند.
+QX_ENV_MOVES="services/budget/.env:apps/budget/.env"
+
+# مسیر خواندنی یک فایل env: مسیر تازه، یا اگر هنوز جابه‌جا نشده، مسیر قدیم (مثلاً پشتیبان شبانهٔ cron پیش از update.sh)
+qx_env_path() {  # qx_env_path NEW
+  local pair
+  for pair in $QX_ENV_MOVES; do
+    if [ "${pair#*:}" = "$1" ] && [ ! -f "$1" ] && [ -f "${pair%%:*}" ]; then printf '%s' "${pair%%:*}"; return 0; fi
+  done
+  printf '%s' "$1"
+}
+
+# جابه‌جایی یک‌بارهٔ فایل‌های env به مسیر تازه — تصمیم کارفرما (۲۶ آذر). جابه‌جایی است نه کپی (راز دو جا نمی‌ماند)،
+# اجازهٔ ۶۰۰ می‌ماند، اجرای دوباره بی‌اثر است. اگر هر دو مسیر هست و یکی نیستند، هیچ‌چیز جابه‌جا نمی‌شود و خطا می‌دهد.
+qx_migrate_env_layout() {
+  local pair old new
+  for pair in $QX_ENV_MOVES; do
+    old="${pair%%:*}"; new="${pair#*:}"
+    [ -f "$old" ] || continue
+    if [ -f "$new" ]; then
+      cmp -s "$old" "$new" && continue
+      echo "✗ هر دو فایل «$old» و «$new» هستند و یکی نیستند — یکی را دستی کنار بگذارید؛ چیزی جابه‌جا نشد" >&2
+      return 1
+    fi
+    mkdir -p "$(dirname "$new")"
+    mv "$old" "$new" && chmod 600 "$new" && echo "✓ $old به $new منتقل شد"
+  done
 }
 
 # نام پایگاه‌داده از یک نشانی SQLAlchemy/PostgreSQL (…/name?…)
@@ -22,7 +52,7 @@ qx_core_user() { local v; v="$(qx_get .env POSTGRES_USER)"; printf '%s' "${v:-qo
 qx_core_db()   { local v; v="$(qx_get .env POSTGRES_DB)"; printf '%s' "${v:-qortex}"; }
 qx_budget_db() {
   local v
-  v="$(qx_db_from_url "$(qx_get services/budget/.env BUDGET_DATABASE_URL)")"
+  v="$(qx_db_from_url "$(qx_get "$(qx_env_path apps/budget/.env)" BUDGET_DATABASE_URL)")"
   printf '%s' "${v:-qortex_budget}"
 }
 
@@ -96,7 +126,7 @@ qx_check_versions() {
   local want core_head bud_head av am bv bm bad=0 _s
   want="$(tr -d ' \r\n' < VERSION 2>/dev/null || true)"
   core_head="$(qx_code_head backend/alembic/versions)"
-  bud_head="$(qx_code_head services/budget/alembic/versions)"
+  bud_head="$(qx_code_head apps/budget/alembic/versions)"
   read -r _s av am <<<"${1:-- - -}"
   read -r _s bv bm <<<"${2:-- - -}"
   _qx_row() {

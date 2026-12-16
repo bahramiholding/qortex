@@ -421,7 +421,7 @@ def test_duplicate_check_comes_after_ticket_and_burns_it():
 def test_subkeys_hkdf_matches_rfc5869_and_budget_copy():
     from app.core import subkeys
 
-    assert read("backend/app/core/subkeys.py") == read("services/budget/budget_svc/subkeys.py")
+    assert read("backend/app/core/subkeys.py") == read("apps/budget/budget_svc/subkeys.py")
     try:
         from cryptography.hazmat.primitives import hashes
         from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -468,7 +468,7 @@ def test_jwt_signed_with_own_key_and_old_tokens_still_accepted():
     dec = ast.unparse(_fn(sec, "decode_token"))
     assert "for key in jwt_verification_keys()" in dec and "ExpiredSignatureError" in dec
     assert "jwt_verification_keys()" in read("backend/app/middleware/throttle.py")
-    bud = read("services/budget/budget_svc/config.py")
+    bud = read("apps/budget/budget_svc/config.py")
     assert 'return [*(key_str(k, "jwt") for k in raw), *raw]' in bud
 
 
@@ -547,7 +547,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     import subprocess
 
     for rel in ("tools/supply-chain/pin.sh", "infra/compose/docker-compose.prod.yml", "backend/Dockerfile", "apps/panel/Dockerfile",
-                "services/budget/Dockerfile", ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
+                "apps/budget/Dockerfile", ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
     fd = tmp_path / "fake_docker"

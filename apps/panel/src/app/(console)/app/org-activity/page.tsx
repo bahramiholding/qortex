@@ -29,7 +29,7 @@ const ACTION_FA: Record<string, string> = {
   'license.purchase.created': 'درخواست خرید', 'payment.verified': 'پرداخت موفق',
   'ticket.created': 'ثبت تیکت', 'ticket.updated': 'ویرایش تیکت', 'ticket.status_changed': 'تغییر وضعیت تیکت',
   'ticket.message.added': 'پیام تیکت', 'ticket.attachment.uploaded': 'پیوست تیکت', 'ticket.assigned': 'ارجاع تیکت',
-  /* کورتکس پلاس v1.4.0 — رخدادهای سرویس بودجه (services/budget › _emit) */
+  /* کورتکس پلاس v1.4.0 — رخدادهای سرویس بودجه (apps/budget › _emit) */
   'budget.submitted': 'تقدیم لایحهٔ بودجه', 'budget.returned': 'برگشت لایحهٔ بودجه', 'budget.approved': 'تصویب بودجه',
   'budget.flow_advanced': 'تأیید مرحلهٔ خط نظارت بودجه', 'budget.flow_approved': 'تکمیل خط نظارت بودجه',
   'budget.change_requested': 'درخواست تغییر میان‌سال بودجه', 'budget.closed': 'بستن و تفریغ بودجه',

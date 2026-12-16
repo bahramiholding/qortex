@@ -19,11 +19,12 @@ PY
   fi
 }
 
-[ -f backend/.env ] || { cp backend/.env.example backend/.env; echo "✓ backend/.env ساخته شد"; }
-[ -f services/budget/.env ] || { cp services/budget/.env.example services/budget/.env; echo "✓ services/budget/.env ساخته شد"; }
-[ -f .env ] || { cp .env.example .env; echo "✓ .env ریشه ساخته شد"; }
 # shellcheck source=lib/qx-env.sh
 . infra/scripts/lib/qx-env.sh
+qx_migrate_env_layout          # پلن بازسازی، فاز ۱: پیش از ساختن فایل تازه، فایل مسیر قدیم جابه‌جا شود
+[ -f backend/.env ] || { cp backend/.env.example backend/.env; echo "✓ backend/.env ساخته شد"; }
+[ -f apps/budget/.env ] || { cp apps/budget/.env.example apps/budget/.env; echo "✓ apps/budget/.env ساخته شد"; }
+[ -f .env ] || { cp .env.example .env; echo "✓ .env ریشه ساخته شد"; }
 qx_ensure_redis_password      # v8.3.9
 
 sk="$(get backend/.env SECRET_KEY)"
@@ -32,15 +33,15 @@ if [ -z "$sk" ] || echo "$sk" | grep -qi "change" || [[ "$sk" == dev-* ]] || [ "
 fi
 
 bk="$(get backend/.env BUDGET_SERVICE_KEY)"
-[ -n "$bk" ] && [[ "$bk" != dev-* ]] || bk="$(get services/budget/.env BUDGET_SERVICE_KEY)"
+[ -n "$bk" ] && [[ "$bk" != dev-* ]] || bk="$(get apps/budget/.env BUDGET_SERVICE_KEY)"
 if [ -z "$bk" ] || [[ "$bk" == dev-* ]]; then bk="$(rand 48)"; echo "✓ BUDGET_SERVICE_KEY تازه"; fi
 put backend/.env BUDGET_SERVICE_KEY "$bk"
-put services/budget/.env BUDGET_SERVICE_KEY "$bk"
+put apps/budget/.env BUDGET_SERVICE_KEY "$bk"
 
 db="$(get backend/.env DATABASE_URL)"
-bdb="$(get services/budget/.env BUDGET_DATABASE_URL)"
+bdb="$(get apps/budget/.env BUDGET_DATABASE_URL)"
 if [ -n "$db" ] && { [ -z "$bdb" ] || [[ "$bdb" == *CHANGE_ME* ]]; }; then
-  put services/budget/.env BUDGET_DATABASE_URL "${db%/*}/qortex_budget"
+  put apps/budget/.env BUDGET_DATABASE_URL "${db%/*}/qortex_budget"
   echo "✓ BUDGET_DATABASE_URL از DATABASE_URL هسته"
 fi
 
@@ -68,12 +69,12 @@ if [ -n "$DOMAIN" ]; then
   cur="$(get backend/.env DATABASE_URL)"
   if [[ "$cur" == *localhost* ]] || [[ "$cur" == *bizplan* ]] || [[ "$cur" == *CHANGE_ME* ]] || [ -z "$cur" ]; then
     put backend/.env DATABASE_URL "postgresql+asyncpg://$pu:$pg@db:5432/$pd"
-    put services/budget/.env BUDGET_DATABASE_URL "postgresql+asyncpg://$pu:$pg@db:5432/qortex_budget"
+    put apps/budget/.env BUDGET_DATABASE_URL "postgresql+asyncpg://$pu:$pg@db:5432/qortex_budget"
     echo "✓ نشانی پایگاه داده (سرویس db داخل Docker)"
   fi
 fi
 
-[ "$(get backend/.env BUDGET_SERVICE_KEY)" = "$(get services/budget/.env BUDGET_SERVICE_KEY)" ] \
+[ "$(get backend/.env BUDGET_SERVICE_KEY)" = "$(get apps/budget/.env BUDGET_SERVICE_KEY)" ] \
   && echo "✓ کلید سرویس بودجه در دو فایل یکسان است" \
   || { echo "✗ کلید سرویس بودجه یکسان نیست"; exit 1; }
 echo

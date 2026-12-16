@@ -94,7 +94,7 @@ async def main(out: Path) -> None:
         exec_snapshot["compare"] = (await F.req("GET", "/reports/compare", params={"budget_id": bid})).json()
 
         data = {
-            "generated_from": "services/budget — اجرای واقعی مثال بخش ۱۴٫۱ سند",
+            "generated_from": "apps/budget — اجرای واقعی مثال بخش ۱۴٫۱ سند",
             "me": {k: (await A[k].req("GET", "/me")).json() for k in ("admin", "finance", "expert", "council", "unit", "viewer")},
             "profile": (await F.req("GET", "/profile")).json()["profile"],
             "chart": (await F.req("GET", "/chart")).json()["items"],
@@ -109,7 +109,7 @@ async def main(out: Path) -> None:
         }
     out.write_text(
         "/* ⚠️ فایل تولیدشده — دستی ویرایش نکنید.\n"
-        "   منبع: services/budget/tools/make_frontend_fixture.py (اجرای واقعی سرویس بودجه)\n"
+        "   منبع: apps/budget/tools/make_frontend_fixture.py (اجرای واقعی سرویس بودجه)\n"
         "   کاربرد: حالت mock فرانت و پیش‌نمایش. */\n"
         "/* eslint-disable */\n"
         f"export const BUDGET_FIXTURE: any = {json.dumps(data, ensure_ascii=False, indent=1)};\n",

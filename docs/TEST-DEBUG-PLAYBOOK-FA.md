@@ -75,7 +75,7 @@ zip پروژه را بفرستید (و اگر دارید zipهای نسخه‌ه
 |---|---|---|
 | بک‌اند هسته | `backend/app` (routers ۳۳ ماژول که سه‌تایشان بسته‌اند: `licensing/`، `user_management/`، `tickets/`؛ services ۴۷، models ۲۳، core ۴۲ فایل) | Python 3.12، FastAPI، SQLAlchemy async، Celery |
 | مهاجرت هسته | `backend/alembic/versions` (001 تا 038) | Alembic؛ اجرا با نقش مالک (`MIGRATION_DATABASE_URL`) |
-| سرویس بودجه | `services/budget` (مهاجرت 022 تا 027، پایگاه جدا `qortex_budget`) | FastAPI |
+| سرویس بودجه | `apps/budget` (مهاجرت 022 تا 027، پایگاه جدا `qortex_budget`) | FastAPI |
 | فرانت | `apps/panel/src` | Next.js 15، React 19، Tailwind |
 | استقرار | `infra/compose/docker-compose.prod.yml` (۸ کانتینر)، `Caddyfile`، `install.sh`، `update.sh`، `backup.sh`، `restore.sh` | Docker، Caddy |
 | ابزار سرور | `infra/scripts/server-status.sh`، `infra/scripts/backup/*`، `tools/monitor/*`، `tools/predeploy/run-all.sh` | bash |
@@ -145,7 +145,7 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 
 | گام | لاگ | انتظار |
 |---|---|---|
-| ruff (قاعده‌های F؛ backend/app، alembic، tests_predeploy، services/budget، tools) | `ruff.log` | All checks passed |
+| ruff (قاعده‌های F؛ backend/app، alembic، tests_predeploy، apps/budget، tools) | `ruff.log` | All checks passed |
 | پویشگر رازها | `secrets.log` | ۰ مورد مشکوک |
 | آزمون‌های بک‌اند | `pytest.log` | ۵۶۲ موفق، ۰ رد، ۱ اجرانشده (G06) |
 | پوشش آزمون منطق مالی و امنیتی (v8.4.1؛ فقط گزارش) | `coverage.log` | جمع ۶۶٫۲٪؛ `financial_engine.py` ۹۵٪، `finance_engine.py` ۹۹٪ |
@@ -346,7 +346,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 4. **آزمون روی نسخهٔ قبل رد و روی نسخهٔ تازه قبول** شود (`run_checklist.py --root <نسخهٔ قبل>`).
 5. **ردیف تازه در `tools/predeploy/regression/items.py`** با گروه تازه (حرف بعدی، مثلاً Y) و بررسی‌هایش.
 6. **همهٔ `full-run.sh` دوباره**؛ هیچ عددی از خط پایهٔ بخش ۴ کم نشود. اگر کم شد، یا پسرفت است یا آزمون باید با دلیل به‌روز شود.
-7. **نسخهٔ تازه:** `VERSION`، `backend/app/version.py`، `services/budget/budget_svc/__init__.py`، `README.md`؛
+7. **نسخهٔ تازه:** `VERSION`، `backend/app/version.py`، `apps/budget/budget_svc/__init__.py`، `README.md`؛
    `CHANGES-v<نسخه>-FA.md` (خلاصه، رفع‌ها، روی سرور، برگشت، آزمون‌ها، فایل‌ها)؛ `CHECKLIST-v<نسخه>-FA.md` جای قبلی.
 8. **مهاجرت تازه:** هر `op.execute` یک فرمان؛ هیچ `SET <پارامتر سفارشی>` در تعریف تابع؛ `downgrade` کامل؛ اجرا با مالک
    غیر superuser آزموده شود؛ سرِ زنجیره در آزمون‌ها سخت‌کد نشود.

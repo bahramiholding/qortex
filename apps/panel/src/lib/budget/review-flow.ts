@@ -1,7 +1,7 @@
-/* خط نظارت بودجه — منطق خالص، همتای services/budget/budget_svc/engine/review_flow.py.
+/* خط نظارت بودجه — منطق خالص، همتای apps/budget/budget_svc/engine/review_flow.py.
 
    هر قاعده‌ای که آنجا عوض شود اینجا هم باید عوض شود؛ آزمون‌های دو طرف روی همان موردهاست
-   (services/budget/tests/test_pipelines.py و apps/panel/tests/budget-flow.test.mjs).
+   (apps/budget/tests/test_pipelines.py و apps/panel/tests/budget-flow.test.mjs).
    در حالت api سرور مرجع است و این فایل فقط برای نمایش «نوبت شماست» و حالت بدون سرور (mock) به‌کار می‌رود. */
 import type { BudgetPipeline, BudgetRole, FlowState, PipelineStage, ReviewFlow } from './types';
 

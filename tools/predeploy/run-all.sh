@@ -34,7 +34,7 @@ bad=0
 [ "$(get backend/.env APP_ENV)" = production ] || { echo "  APP_ENV باید production باشد"; bad=1; }
 [ "$(get backend/.env DEBUG)" = false ] || { echo "  DEBUG باید false باشد"; bad=1; }
 [ "$(get backend/.env CAPTCHA_REQUIRED)" != false ] || { echo "  CAPTCHA_REQUIRED خاموش است"; bad=1; }
-for f in .env backend/.env services/budget/.env; do
+for f in .env backend/.env apps/budget/.env; do
   p="$(stat -c %a "$f" 2>/dev/null)"; [ "$p" = 600 ] || { echo "  دسترسی $f = $p (باید 600)"; bad=1; }
 done
 sk="$(get backend/.env SECRET_KEY)"; [ "${#sk}" -ge 64 ] || { echo "  SECRET_KEY کوتاه‌تر از ۶۴ نویسه است"; bad=1; }
@@ -50,13 +50,13 @@ $C exec -T api python -m app.tools.check_keys > "$OUT/keys.log" 2>&1 || { tail -
 
 step "۲ جست‌وجوی رمز و فایل حساس (پوشه + تاریخچهٔ گیت)"
 # .env های سرور عمداً اینجا هستند (در .gitignore)؛ فقط اگر در گیت ثبت شده باشند خطاست
-QX_SCAN_IGNORE=".env,backend/.env,services/budget/.env,backups" python3 tools/predeploy/secret_scan.py . > "$OUT/secrets.log" 2>&1 && res secrets PASS || { tail -15 "$OUT/secrets.log"; res secrets FAIL; }
+QX_SCAN_IGNORE=".env,backend/.env,apps/budget/.env,backups" python3 tools/predeploy/secret_scan.py . > "$OUT/secrets.log" 2>&1 && res secrets PASS || { tail -15 "$OUT/secrets.log"; res secrets FAIL; }
 
 step "۳ آزمون واحد، جریان اکسل طرح تجاری و بودجه، نگهبان محتوا (داخل کانتینر api)"
 # آزمون‌ها مسیرها را نسبت به ریشهٔ مخزن می‌سازند (parents[2] = «/» در کانتینر)؛ پیش‌تر backend و frontend
 # سوار نبودند و آزمون‌های ایستای دور چهارم روی سرور با FileNotFoundError رد می‌شدند.
 $C run --rm --no-deps -T --entrypoint sh \
-  -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
+  -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/apps/budget:/apps/budget:ro" \
   -v "$PWD/backend:/backend:ro" -v "$PWD/apps/panel:/apps/panel:ro" -v "$PWD/tools:/tools:ro" \
   -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
   -e QX_TEST_OUT=/app/tests_predeploy/out -e QX_REPO_ROOT=/repo -e PIP_INDEX_URL="$PIPIDX" api -c \

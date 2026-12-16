@@ -10,7 +10,7 @@ updates:
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
   - package-ecosystem: pip
-    directory: /services/budget
+    directory: /apps/budget
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
   - package-ecosystem: npm
@@ -18,7 +18,7 @@ updates:
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
   - package-ecosystem: docker
-    directories: [/backend, /services/budget, /apps/panel]
+    directories: [/backend, /apps/budget, /apps/panel]
     schedule: {interval: weekly}
   - package-ecosystem: docker-compose
     directory: /

@@ -19,7 +19,7 @@ C="docker compose --project-directory . -f infra/compose/docker-compose.prod.yml
 get() { { grep -E "^$1=" .env 2>/dev/null || true; } | head -1 | cut -d= -f2- ; }
 PU="$(get POSTGRES_USER)"; PU="${PU:-qortex}"
 PD="${QX_CORE_DB:-$(get POSTGRES_DB)}"; PD="${PD:-qortex}"
-# v8.3.7: نام پایگاه بودجه از services/budget/.env (پیش‌تر ثابت qortex_budget بود)
+# v8.3.7: نام پایگاه بودجه از apps/budget/.env (پیش‌تر ثابت qortex_budget بود)
 # shellcheck source=../lib/qx-env.sh
 . "$ROOT/infra/scripts/lib/qx-env.sh"
 [ -n "${QX_PSQL:-}" ] || qx_ensure_redis_password >&2   # v8.3.9: بی آن infra/compose/docker-compose.prod.yml خوانده نمی‌شود

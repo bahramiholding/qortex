@@ -8,7 +8,7 @@
 | --- | --- |
 | `apps/panel/` | سایت معرفی و کنسول (Next.js 15) |
 | `backend/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
-| `services/budget/` | ریزسرویس بودجهٔ سالانه |
+| `apps/budget/` | ریزسرویس بودجهٔ سالانه |
 | `tools/predeploy/` | آزمون‌های پیش از استقرار، اسکرین‌شات و `run-all.sh` |
 | `.github/workflows/` | آزمون خودکار (CI) و استقرار خودکار (CD) |
 
