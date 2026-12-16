@@ -2,7 +2,7 @@
 
 همان تابع‌هایی را صدا می‌زند که endpointها صدا می‌زنند، با ورودی ثابت، و «محتوا» را ثبت می‌کند، نه بایت خام را
 (بایت‌ها زمان ساخت و شناسهٔ تصادفی دارند):
-  - اکسل: برای هر برگه ابعاد، سلول‌های غیرخالی (مقدار و قالب عدد)، سلول‌های ادغام‌شده، جهت راست‌به‌چپ
+  - اکسل: برای هر برگه ابعاد، سلول‌های غیرخالی (مقدار و قالب عدد؛ تاریخ/ساعت پوشانده)، سلول‌های ادغام‌شده، جهت راست‌به‌چپ
   - PDF: تعداد صفحه و متن هر صفحه (تاریخ/ساعت پوشانده)؛ بایت‌ها تکرارپذیر نیستند
   - HTML گزارش PDF طرح: هش و طول
 
@@ -51,8 +51,10 @@ def xlsx_content(data: bytes) -> dict:
                 v = c.value
                 if isinstance(v, float):
                     v = repr(v)
-                elif not isinstance(v, (int, str, bool)):
-                    v = str(v)
+                elif isinstance(v, str):
+                    v = _DATE.sub("<DATE>", v)      # «تاریخ تهیه: …» در خلاصهٔ اجرایی گزارش طرح، روز به روز عوض می‌شود
+                elif not isinstance(v, (int, bool)):
+                    v = _DATE.sub("<DATE>", str(v))
                 cells[c.coordinate] = [v, c.number_format] if c.number_format != "General" else v
         out[ws.title] = {"dims": ws.dimensions, "rtl": bool(ws.sheet_view.rightToLeft),
                          "merged": sorted(str(r) for r in ws.merged_cells.ranges), "cells": cells}
