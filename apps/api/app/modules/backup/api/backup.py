@@ -12,7 +12,6 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditService, AuditSeverity
@@ -21,7 +20,8 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError, ValidationError
 from app.core.security import CurrentUser, get_current_user
 from app.services.entitlement_guard import feature_gate
-from app.models.backup import BackupJob, OrgBackupConfig
+from app.models.backup import OrgBackupConfig
+from app.modules.backup.repositories import backup_repository as repo
 from app.schemas.backup import BackupJobOut, OrgBackupConfigIn, OrgBackupConfigOut
 from app.services import backup_service as svc
 from app.services import gdrive_oauth
@@ -84,7 +84,7 @@ async def download_backup(
     job_id: uuid.UUID,
     user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
-    job = await db.get(BackupJob, job_id)
+    job = await repo.get_job(db, job_id)
     if job is None:
         raise NotFoundError("بک‌آپ یافت نشد")
     if job.scope == "platform":
@@ -120,7 +120,7 @@ def _cfg_out(org_id: uuid.UUID, cfg: OrgBackupConfig | None) -> OrgBackupConfigO
 
 
 async def _org_cfg(db: AsyncSession, org_id: uuid.UUID) -> OrgBackupConfig | None:
-    return (await db.execute(select(OrgBackupConfig).where(OrgBackupConfig.org_id == org_id))).scalar_one_or_none()
+    return await repo.get_org_config(db, org_id)
 
 
 @router.put("/org/{org_id}/config", response_model=OrgBackupConfigOut)
@@ -137,7 +137,7 @@ async def set_org_backup_config(
     cfg = await _org_cfg(db, org_id)
     if cfg is None:
         cfg = OrgBackupConfig(org_id=org_id)
-        db.add(cfg)
+        repo.add(db, cfg)
     # گوگل‌درایو فقط با اتصال OAuth سمت سرور (دکمهٔ «اتصال گوگل‌درایو») — توکن از مرورگر پذیرفته نمی‌شود
     if body.destination in ("google_drive", "both") and not cfg.google_drive_refresh_token_encrypted:
         raise ValidationError("ابتدا با دکمهٔ «اتصال گوگل‌درایو» حساب گوگل را وصل کنید")
@@ -261,16 +261,15 @@ async def gdrive_callback(
 
     from types import SimpleNamespace
 
-    from app.models.user import Organization, User
     org_id = uuid.UUID(st["org_id"])
-    actor = await db.get(User, uuid.UUID(st["user_id"]))
+    actor = await repo.get_user(db, uuid.UUID(st["user_id"]))
     if actor is None or not actor.is_active:
         return _back("error", "حساب درخواست‌دهنده فعال نیست.")
     try:
         await require_org_admin_or_super(db, SimpleNamespace(role=actor.role, user_id=actor.id), org_id)
     except ForbiddenError:
         return _back("error", "دیگر مدیر این سازمان نیستید.")
-    org = await db.get(Organization, org_id)
+    org = await repo.get_organization(db, org_id)
     cfg = await _org_cfg(db, org_id)
 
     try:
@@ -286,7 +285,7 @@ async def gdrive_callback(
 
     if cfg is None:
         cfg = OrgBackupConfig(org_id=org_id)
-        db.add(cfg)
+        repo.add(db, cfg)
     cfg.google_drive_refresh_token_encrypted = encrypt_sensitive_data(tok["refresh_token"])
     cfg.google_drive_folder_id = folder
     cfg.google_drive_account_email = email

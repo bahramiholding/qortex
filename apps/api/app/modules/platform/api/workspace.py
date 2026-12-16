@@ -5,7 +5,6 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditAction, AuditService, AuditSeverity
@@ -13,6 +12,7 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError
 from app.core.security import CurrentUser, get_current_user
 from app.models.workspace import WorkspaceDoc
+from app.modules.platform.repositories import workspace_repository as repo
 
 router = APIRouter(prefix="/workspace", tags=["پیکربندی کاری"])
 
@@ -44,9 +44,7 @@ def _scope(key: str, user: CurrentUser, org_id: uuid.UUID | None) -> tuple[str, 
 
 async def load_doc(db: AsyncSession, key: str, org_id: uuid.UUID | None) -> WorkspaceDoc | None:
     scope = POLICIES[key][0]
-    q = select(WorkspaceDoc).where(WorkspaceDoc.scope == scope, WorkspaceDoc.key == key)
-    q = q.where(WorkspaceDoc.org_id.is_(None)) if org_id is None else q.where(WorkspaceDoc.org_id == org_id)
-    return (await db.execute(q)).scalar_one_or_none()
+    return await repo.get_doc(db, scope, key, org_id)
 
 
 def _out(doc: WorkspaceDoc | None) -> dict[str, Any]:
@@ -75,15 +73,14 @@ async def put_doc(
     import json
     if len(json.dumps(body.data, ensure_ascii=False).encode()) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="پیکربندی بیش از حد بزرگ است")
-    from sqlalchemy import func as _f
-    await db.execute(select(_f.pg_advisory_xact_lock(_f.hashtext(f"workspace:{scope}:{oid}:{key}"))))
+    await repo.advisory_xact_lock(db, f"workspace:{scope}:{oid}:{key}")
     doc = await load_doc(db, key, oid)
     if doc is None:
         from sqlalchemy.exc import IntegrityError
         doc = WorkspaceDoc(scope=scope, org_id=oid, key=key, data=body.data, version=1, updated_by=user.user_id)
         try:
             async with db.begin_nested():
-                db.add(doc)
+                repo.add(db, doc)
                 await db.flush()
         except IntegrityError:
             raise HTTPException(status_code=409, detail="این پیکربندی هم‌زمان در جای دیگری تغییر کرده؛ صفحه را تازه کنید") from None

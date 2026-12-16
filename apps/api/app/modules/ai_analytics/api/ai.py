@@ -6,7 +6,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditAction, AuditService, AuditSeverity
@@ -31,14 +30,8 @@ async def _get_proposal_with_calc(
     db: AsyncSession,
     org_id: UUID,
 ) -> Proposal:
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id == proposal_id,
-            Proposal.org_id == org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    proposal = result.scalar_one_or_none()
+    from app.modules.ai_analytics.repositories import ai_repository as repo
+    proposal = await repo.proposal_in_org(db, proposal_id, org_id)
     if not proposal:
         raise NotFoundError("پروپوزال")
     if not proposal.calculation_result:
