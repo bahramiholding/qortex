@@ -263,7 +263,7 @@ def test_new_reset_code_resets_attempt_counter():
 
 # ═══ H03 — کسی که حساب داشت با لینک دعوت عضو نمی‌شد ═════════════════════════════════════════════════════
 def test_invite_join_decision():
-    mr = _load("services/membership_rules.py", "qx_mr41")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr41")
     d = mr.invite_join_decision
     assert d(None) == "new" and d("left") == "rejoin" and d("active") == "already"
     for st in ("suspended", "removed", "weird", ""):
@@ -331,12 +331,12 @@ def _run_join(prior_status=None, user_org=None, default_role="member", seats_ok=
     rls = types.ModuleType("app.core.rls"); rls.elevated = elevated
     eg = types.ModuleType("app.services.entitlement_guard"); eg.require_user_seat = require_user_seat
     um = types.ModuleType("app.models.user"); um.User = _Any()
-    mr = _load("services/membership_rules.py", "qx_mr42")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr42")
     svc_pkg = sys.modules.get("app.services") or types.ModuleType("app.services")
     env = {"select": lambda *a: _Any(), "OrganizationMembership": _Membership, "UserOrgTag": _Any(),
            "_usable_referral_link": usable, "ConflictError": ConflictError, "ForbiddenError": ForbiddenError,
            "NotFoundError": NotFoundError, "ValidationError": ValidationError, "uuid": uuid}
-    fn = _exec_fn("services/user_management_service.py", "join_referral_link", env)
+    fn = _exec_fn("modules/iam/services/user_management_service.py", "join_referral_link", env)
     with _modules(**{"app.core.rls": rls, "app.services.entitlement_guard": eg, "app.models.user": um,
                      "app.services.membership_rules": mr, "app.services": svc_pkg}):
         setattr(svc_pkg, "entitlement_guard", eg)
@@ -377,14 +377,14 @@ def test_invite_link_never_undoes_suspension_or_removal():
 
 
 def test_join_endpoint_is_wired_for_signed_in_users():
-    src = source(APP / "routers/user_management.py")
+    src = source(APP / "modules/iam/api/user_management.py")
     tree = ast.parse(src)
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "join_with_referral_link")
     dec = ast.unparse(fn.decorator_list[0])
     assert "'/referral-links/redeem'" in dec and "rate_limit(" in dec
     body = ast.unparse(fn)
     assert "Depends(get_current_user)" in body and "svc.join_referral_link(" in body and "AuditService(" in body
-    j = _fn_src("services/user_management_service.py", "join_referral_link")
+    j = _fn_src("modules/iam/services/user_management_service.py", "join_referral_link")
     assert "async with elevated(db)" in j and "invite_join_decision(" in j and "require_user_seat(" in j
     # فرانت: کارت پیوستن در داشبوردِ بی‌سازمان و در صفحهٔ لینک برای کسی که واردشده است؛ و قرارداد API
     assert "<JoinInviteCard />" in (FE / "app/(console)/app/dashboard/page.tsx").read_text(encoding="utf-8")
@@ -397,10 +397,10 @@ def test_join_endpoint_is_wired_for_signed_in_users():
 
 # ═══ H04 — سقف استفادهٔ لینک دعوت بی قفل ردیف ══════════════════════════════════════════════════════════
 def test_referral_link_row_is_locked_on_every_use():
-    u = _fn_src("services/user_management_service.py", "_usable_referral_link")
+    u = _fn_src("modules/iam/services/user_management_service.py", "_usable_referral_link")
     assert ".with_for_update()" in u and "used_count >= link.max_uses" in u
-    assert "_usable_referral_link(db, code)" in _fn_src("services/user_management_service.py", "redeem_referral_link")
-    assert "_usable_referral_link(db, code)" in _fn_src("services/user_management_service.py", "join_referral_link")
+    assert "_usable_referral_link(db, code)" in _fn_src("modules/iam/services/user_management_service.py", "redeem_referral_link")
+    assert "_usable_referral_link(db, code)" in _fn_src("modules/iam/services/user_management_service.py", "join_referral_link")
 
 
 # ═══ H05 — حلقه در سلسله‌مراتب سازمان‌ها ═════════════════════════════════════════════════════════════════
@@ -448,7 +448,7 @@ def test_hierarchy_cycle_check_runs_on_request_and_accept():
 
 # ═══ H06 — میانگین NPV سازمان طرح‌های حذف‌شده را هم می‌شمرد ═══════════════════════════════════════════════
 def test_org_stats_average_npv_ignores_deleted_plans():
-    src = _fn_src("routers/users.py", "org_stats")
+    src = _fn_src("modules/iam/api/users.py", "org_stats")
     avg = src[src.index("func.avg(Proposal.kpi_npv)"):]
     assert "Proposal.is_deleted == False" in avg[:avg.index(")).scalar_one()")]
     assert "if avg_npv is not None" in src
@@ -467,7 +467,7 @@ def test_new_messages_have_english():
     cat = json.loads((APP / "i18n_en.json").read_text(encoding="utf-8"))
     tr = _load("modules/tickets/services/ticket_rules.py", "qx_tr2")
     ohr = _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr3")
-    mr = _load("services/membership_rules.py", "qx_mr43")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr43")
     for m in (tr.PLATFORM_TARGET_USER_FORBIDDEN, tr.ORG_RECIPIENT_FORBIDDEN, ohr.CYCLE_FORBIDDEN,
               mr.INVITE_JOIN_BLOCKED, mr.INVITE_ALREADY_MEMBER):
         assert m in cat and cat[m] and not any("؀" <= ch <= "ۿ" for ch in cat[m]), m

@@ -141,7 +141,7 @@ def test_register_gate(required, ticket, gate):
 
 
 def test_register_route_enforces_gate_before_creating_user():
-    body = _fn("routers/user_management.py", "register")
+    body = _fn("modules/iam/api/user_management.py", "register")
     assert "register_gate(await pr.register_phone_otp_required(db)" in body
     assert body.index('gate == "need_ticket"') < body.index("User(email=")
     assert body.index("_consume_verified_ticket(") < body.index("User(email=")

@@ -25,7 +25,7 @@ FA = re.compile(r"[؀-ۿ]")
 
 BACKEND = [
     "app/modules/identity/api/auth.py", "app/modules/identity/api/auth_security.py", "app/modules/identity/api/password_reset.py",
-    "app/routers/user_management.py", "app/routers/licensing.py", "app/modules/identity/services/phone_otp_rules.py",
+    "app/modules/iam/api/user_management.py", "app/routers/licensing.py", "app/modules/identity/services/phone_otp_rules.py",
     "app/core/phone.py", "app/core/password_policy.py", "app/core/security.py", "app/core/rate_limit.py",
     "app/core/exceptions.py", "app/core/totp_recovery.py", "app/schemas/user_management.py",
     "app/core/validation_messages.py", "app/main.py",

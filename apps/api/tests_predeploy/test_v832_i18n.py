@@ -144,7 +144,7 @@ def test_error_detail_and_field_errors_translated():
 
 
 # ── پوشش ترجمهٔ پیام‌های مسیر ورود و ثبت‌نام ────────────────────────────
-AUTH_FILES = ["modules/identity/api/auth.py", "modules/identity/api/auth_security.py", "modules/identity/api/password_reset.py", "routers/user_management.py",
+AUTH_FILES = ["modules/identity/api/auth.py", "modules/identity/api/auth_security.py", "modules/identity/api/password_reset.py", "modules/iam/api/user_management.py",
               "routers/licensing.py", "modules/identity/services/phone_otp_rules.py", "core/phone.py", "core/password_policy.py",
               "core/security.py", "core/rate_limit.py", "core/validation_messages.py", "main.py"]
 

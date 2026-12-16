@@ -114,7 +114,7 @@ def test_platform_toggles_and_site_content_writes_stay_super_admin_only_in_code(
     tk = read("apps/api/app/modules/tickets/api/tickets.py")
     for fn in ("async def tag_support_agent", "async def untag_support_agent"):
         assert 'require_role("super_admin")' in tk.split(fn)[1][:600], fn
-    um = read("apps/api/app/services/user_management_service.py")
+    um = read("apps/api/app/modules/iam/services/user_management_service.py")
     assert "db.add(Permission(" in um and "seed_permissions" in read("apps/api/app/main.py")   # فقط هنگام راه‌اندازی (سیستمی)
 
 
@@ -286,7 +286,7 @@ def test_org_admin_mfa_gate_sits_between_sa_gate_and_rls():
 
 
 def test_org_mfa_defaults_off_and_messages_are_translated():
-    tree = ast.parse(read("apps/api/app/services/org_security.py"))   # sqlalchemy در این محیط نیست؛ ثابت‌ها از متن
+    tree = ast.parse(read("apps/api/app/modules/iam/services/org_security.py"))   # sqlalchemy در این محیط نیست؛ ثابت‌ها از متن
     consts = {t.id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
               for t in n.targets if isinstance(t, ast.Name) and t.id.isupper()}
     osec = types.SimpleNamespace(**consts)
@@ -303,13 +303,13 @@ def test_org_mfa_defaults_off_and_messages_are_translated():
 
 
 def test_put_refuses_enabling_without_own_2fa_and_audits():
-    src = ast.get_source_segment(read("apps/api/app/routers/user_management.py"),
-                                 _func("apps/api/app/routers/user_management.py", "put_org_security_settings"))
+    src = ast.get_source_segment(read("apps/api/app/modules/iam/api/user_management.py"),
+                                 _func("apps/api/app/modules/iam/api/user_management.py", "put_org_security_settings"))
     assert src.index("require_org_admin_or_super(") < src.index("ENABLE_NEEDS_OWN_2FA") < src.index("db.add(row)")
     assert 'body.require_admin_2fa and not before["require_admin_2fa"] and user.role != "super_admin"' in src
     assert '"org.security_settings.updated"' in src and "AuditSeverity.HIGH if loosened" in src
-    get_src = ast.get_source_segment(read("apps/api/app/routers/user_management.py"),
-                                     _func("apps/api/app/routers/user_management.py", "get_org_security_settings"))
+    get_src = ast.get_source_segment(read("apps/api/app/modules/iam/api/user_management.py"),
+                                     _func("apps/api/app/modules/iam/api/user_management.py", "get_org_security_settings"))
     assert "require_org_admin_or_super(" in get_src
 
 

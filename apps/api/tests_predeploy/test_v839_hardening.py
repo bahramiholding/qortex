@@ -408,7 +408,7 @@ def _order(fn_src: str, *needles: str) -> list[int]:
 
 
 def test_duplicate_check_comes_after_ticket_and_burns_it():
-    reg = ast.unparse(_fn(read("apps/api/app/routers/user_management.py"), "register"))
+    reg = ast.unparse(_fn(read("apps/api/app/modules/iam/api/user_management.py"), "register"))
     a, b, c = _order(reg, "_consume_verified_ticket(", "این ایمیل قبلاً ثبت شده است", "raise ConflictError(dup)")
     assert a < b < c and "if gate == 'ticket':\n            await db.commit()" in reg
     sms = ast.unparse(_fn(read("apps/api/app/routers/licensing.py"), "register_with_sms"))
@@ -500,7 +500,7 @@ def _execute_inside_loops(fn) -> list[int]:
 
 
 def test_listing_endpoints_do_not_query_per_row():
-    for rel, fn in (("apps/api/app/modules/tickets/api/tickets.py", "get_ticket"), ("apps/api/app/routers/user_management.py", "list_users"),
+    for rel, fn in (("apps/api/app/modules/tickets/api/tickets.py", "get_ticket"), ("apps/api/app/modules/iam/api/user_management.py", "list_users"),
                     ("apps/api/app/routers/licensing.py", "my_purchase_requests"),
                     ("apps/api/app/routers/licensing.py", "all_purchase_requests")):
         src = read(rel)

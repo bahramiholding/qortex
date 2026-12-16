@@ -83,7 +83,7 @@ def test_codes_issued_on_enable_cleared_on_disable_and_regenerable():
     assert "user.totp_recovery_codes = None" in _fn("app/modules/identity/api/auth.py", "disable_2fa")
     regen = _fn("app/modules/identity/api/auth.py", "regenerate_recovery_codes")
     assert "verify_password" in regen and "verify_totp" in regen
-    reset = _fn("app/routers/user_management.py", "reset_user_2fa")
+    reset = _fn("app/modules/iam/api/user_management.py", "reset_user_2fa")
     assert "super_admin" in reset and "revoke_all_for_user" in reset and "CRITICAL" in reset
 
 

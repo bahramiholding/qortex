@@ -87,7 +87,7 @@ def test_account_role_follows_org_role(cur_account_role, new_org_role, expect):
 
 
 def test_role_routes_sync_both_sides():
-    change = fn_src("routers/users.py", "change_user_role")
+    change = fn_src("modules/iam/api/users.py", "change_user_role")
     i = change.index("mr.org_role_after_account_role(")
     assert "OrganizationMembership.org_id == target.org_id" in change[:i] and "m.org_role = new_org_role" in change[i:]
     upd = fn_src("modules/tickets/api/tickets.py", "update_member")
@@ -170,7 +170,7 @@ def test_totp_paths_normalize_digits():
 
 # ── Y05: ایمیل دعوت بی‌حساسیت به حروف بزرگ و کوچک ─────────────────────────────────────────────────────────
 def test_invite_email_is_case_insensitive_and_lowercased():
-    body = fn_src("routers/users.py", "invite_user")
+    body = fn_src("modules/iam/api/users.py", "invite_user")
     assert 'email = str(body.email).strip().lower()' in body
     i = body.index("func.lower(User.email) == email")
     assert "async with elevated(db):" in body[:i]

@@ -58,8 +58,8 @@ def _fn(path: Path, name: str) -> str:
     raise AssertionError(name)
 
 
-@pytest.mark.parametrize("path,fn", [("app/routers/user_management.py", "register"),
-                                     ("app/routers/user_management.py", "accept_terms"),
+@pytest.mark.parametrize("path,fn", [("app/modules/iam/api/user_management.py", "register"),
+                                     ("app/modules/iam/api/user_management.py", "accept_terms"),
                                      ("app/routers/licensing.py", "register_with_sms")])
 def test_server_side_routes_use_cms_version(path, fn):
     body = _fn(BACK / path, fn)

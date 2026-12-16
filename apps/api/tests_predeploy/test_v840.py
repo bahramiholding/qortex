@@ -57,7 +57,7 @@ def _exec_fn(rel: str, name: str, env: dict):
 
 # ═══ Z01 — تعلیق در سازمان اصلی دسترسی را می‌بندد ═══════════════════════════════════════════════════════
 def test_primary_suspension_rule():
-    mr = _load("services/membership_rules.py", "qx_mr")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr")
     blocked = mr.primary_access_blocked
     assert blocked("viewer", "org-a", "suspended") is True
     assert blocked("org_admin", "org-a", "suspended") is True
@@ -70,7 +70,7 @@ def test_primary_suspension_rule():
 
 def test_ensure_primary_access_runs_and_raises_with_given_status():
     """خودِ ensure_primary_access با یک پایگاه‌دادهٔ جانشین اجرا می‌شود (sqlalchemy و مدل‌ها جانشین دارند)."""
-    mr = _load("services/membership_rules.py", "qx_mr2")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr2")
 
     class _Q:
         def where(self, *a):
@@ -138,7 +138,7 @@ def test_primary_suspension_enforced_on_every_entry_point():
 
 
 def test_cannot_suspend_self():
-    d = _fn_src("routers/user_management.py", "deactivate_user")
+    d = _fn_src("modules/iam/api/user_management.py", "deactivate_user")
     assert "if user_id == user.user_id:" in d and "SELF_SUSPEND_FORBIDDEN" in d
     assert d.index("user_id == user.user_id") < d.index("target.is_active = False")
 
@@ -170,7 +170,7 @@ def test_observer_invite_email_escapes_plan_title():
 
 # ═══ Z03 — دپارتمان: همان سازمان و بی حلقه ═══════════════════════════════════════════════════════════════
 def test_department_rules():
-    osr = _load("services/org_structure_rules.py", "qx_osr")
+    osr = _load("modules/iam/services/org_structure_rules.py", "qx_osr")
     org = {"A": None, "B": "A", "C": "B", "D": None}       # A ← B ← C ، D
     p = osr.department_problem
     assert p(org, None) is None
@@ -191,9 +191,9 @@ def test_department_checks_are_wired():
                        ("update_department", "_org_department_or_422(db, org_id, body.parent_id, moving_id=department_id)"),
                        ("set_user_department", "_org_department_or_422(db, org_id, department_id)"),
                        ("create_referral_link", "_org_department_or_422(db, body.org_id, body.default_department_id)")):
-        s = _fn_src("routers/user_management.py", fn)
+        s = _fn_src("modules/iam/api/user_management.py", fn)
         assert needle in s, fn
-    up = _fn_src("routers/user_management.py", "update_department")
+    up = _fn_src("modules/iam/api/user_management.py", "update_department")
     assert up.index("_org_department_or_422(") < up.index("dept.parent_id = body.parent_id")
 
 
@@ -271,15 +271,15 @@ def test_small_open_items_closed():
 
 # ═══ Z08 — پیام همگانیِ مدیر سازمان فقط به اعضای همان سازمان ════════════════════════════════════════════
 def test_org_broadcast_only_reaches_members():
-    b = _fn_src("routers/user_management.py", "broadcast_alert")
+    b = _fn_src("modules/iam/api/user_management.py", "broadcast_alert")
     assert "u in member_set" in b and "recipient_ids = body.user_ids\n" not in b
 
 
 # ═══ Z09 — پیام‌های تازه ترجمهٔ انگلیسی دارند ═══════════════════════════════════════════════════════════
 def test_new_messages_have_english():
     cat = json.loads((APP / "i18n_en.json").read_text(encoding="utf-8"))
-    mr = _load("services/membership_rules.py", "qx_mr3")
-    osr = _load("services/org_structure_rules.py", "qx_osr2")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr3")
+    osr = _load("modules/iam/services/org_structure_rules.py", "qx_osr2")
     msgs = [mr.PRIMARY_SUSPENDED_MSG, mr.SELF_SUSPEND_FORBIDDEN, *osr.MSG.values(),
             "دسته‌بندی انتخاب‌شده برای این تیکت معتبر نیست", "فقط مدیر سازمان می‌تواند افزونه بخرد."]
     for m in msgs:

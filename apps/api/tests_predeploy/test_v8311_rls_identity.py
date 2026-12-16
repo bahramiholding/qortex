@@ -91,8 +91,8 @@ def test_cross_org_lookups_use_elevated():
     """جست‌وجوهایی که عمداً میان‌سازمانی‌اند، با زمینهٔ «در حال شناختن» (elevated) اجرا می‌شوند."""
     cases = {
         # v8.3.12: بی‌حساسیت به حروف (func.lower) — هر دو شکل همان جست‌وجوی میان‌سازمانیِ elevated است
-        ("routers/users.py", "invite_user"): ("func.lower(User.email) == email", "User.email == body.email"),
-        ("routers/user_management.py", "_apply_profile_update"): "User.phone_number == body.mobile_number",
+        ("modules/iam/api/users.py", "invite_user"): ("func.lower(User.email) == email", "User.email == body.email"),
+        ("modules/iam/api/user_management.py", "_apply_profile_update"): "User.phone_number == body.mobile_number",
         ("modules/identity/services/security_alerts.py", "_superadmins"): 'User.role == "super_admin"',
         ("modules/tickets/api/tickets.py", "_can_be_assignee"): "User.id == candidate_id",
         ("modules/entitlements/services/entitlement_guard.py", "count_seats"): "select(func.count())",

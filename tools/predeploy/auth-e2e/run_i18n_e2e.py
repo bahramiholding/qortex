@@ -74,7 +74,7 @@ SRC = {
     "auth": (BE / "modules/identity/api/auth.py").read_text(encoding="utf-8"),
     "sec": (BE / "modules/identity/api/auth_security.py").read_text(encoding="utf-8"),
     "lic": _src(BE / "routers/licensing.py"),
-    "um": _src(BE / "routers/user_management.py"),
+    "um": _src(BE / "modules/iam/api/user_management.py"),
     "ums": (BE / "schemas/user_management.py").read_text(encoding="utf-8"),
     "rl": (BE / "core/rate_limit.py").read_text(encoding="utf-8"),
 }

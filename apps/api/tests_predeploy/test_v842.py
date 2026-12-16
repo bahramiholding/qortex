@@ -381,7 +381,7 @@ def test_admin_reset_send_still_reports_real_delivery():
 def test_only_public_reset_path_is_backgrounded():
     req = _fn_src("modules/identity/api/password_reset.py", "request_email_reset")
     assert "send_email_code(db, request, user, via='email', background=True)" in req
-    admin = source(APP / "routers/user_management/users_admin.py")
+    admin = source(APP / "modules/iam/api/user_management/users_admin.py")
     assert 'send_email_code(db, request, target, via="admin_email")' in admin and "background=True" not in admin
 
 
@@ -564,7 +564,7 @@ def test_039_rules_match_application_rules():
     tickets = _fn_src("modules/tickets/api/tickets/memberships.py", "update_member") if "update_member" in source(
         APP / "modules/tickets/api/tickets/memberships.py") else source(APP / "modules/tickets/api/tickets/memberships.py")
     assert "SELF_ROLE_FORBIDDEN" in tickets
-    assert "elevated(db)" in _fn_src("services/user_management_service.py", "join_referral_link")
+    assert "elevated(db)" in _fn_src("modules/iam/services/user_management_service.py", "join_referral_link")
 
 
 # ═══ J07 — ماتریس مجوز همهٔ مسیرها (B03) ═════════════════════════════════════════════════════════════════
@@ -593,7 +593,7 @@ PUBLIC_ROUTES = {
     ("modules/site/api/public.py", "GET", "/site-content"): "محتوای صفحهٔ اول",
     ("modules/site/api/site_content.py", "GET", "/content"): "محتوای سایت",
     ("modules/site/api/site_content.py", "GET", "/terms/current"): "متن قوانین (پیش از ثبت‌نام لازم است)",
-    ("routers/user_management/accounts.py", "POST", "/register"): "ثبت‌نام — کپچا، سقف درخواست، پذیرش قوانین",
+    ("modules/iam/api/user_management/accounts.py", "POST", "/register"): "ثبت‌نام — کپچا، سقف درخواست، پذیرش قوانین",
 }
 SERVICE_ROUTES = {("modules/budget_bridge/api/internal_budget.py", "POST", "/events")}
 
@@ -635,7 +635,7 @@ def test_credential_endpoints_are_throttled():
     rate = {"login": "modules/identity/api/auth.py", "get_captcha": "modules/identity/api/auth_security.py",
             "request_sms_otp": "routers/licensing/sms_auth.py", "verify_sms_otp": "routers/licensing/sms_auth.py",
             "login_with_sms": "routers/licensing/sms_auth.py", "request_email_reset": "modules/identity/api/password_reset.py",
-            "reset_with_email_code": "modules/identity/api/password_reset.py", "register": "routers/user_management/accounts.py"}
+            "reset_with_email_code": "modules/identity/api/password_reset.py", "register": "modules/iam/api/user_management/accounts.py"}
     for fn, rel in rate.items():
         node = _func(rel, fn)
         text = " ".join(ast.unparse(d) for d in node.decorator_list) + ast.unparse(node.args)
@@ -643,7 +643,7 @@ def test_credential_endpoints_are_throttled():
     for fn in ("register_with_sms", "reset_password_with_sms"):
         assert "_consume_verified_ticket(db, body.phone" in _fn_src("routers/licensing/sms_auth.py", fn)
     for fn, rel in (("login", "modules/identity/api/auth.py"), ("request_sms_otp", "routers/licensing/sms_auth.py"),
-                    ("request_email_reset", "modules/identity/api/password_reset.py"), ("register", "routers/user_management/accounts.py")):
+                    ("request_email_reset", "modules/identity/api/password_reset.py"), ("register", "modules/iam/api/user_management/accounts.py")):
         assert "require_captcha(" in source(APP / rel), f"{rel}: کپچا"
 
 
@@ -1020,7 +1020,7 @@ def _role_change(body_org, target_scope_raises, membership):
     env = {"VALID_ROLES": {"viewer", "analyst", "project_manager"}, "HTTPException": HTTPException, "status": status,
            "_target_in_scope": _target_in_scope, "NotFoundError": NotFoundError, "ROLE_ONLY_IN_PRIMARY": "R",
            "select": lambda *a: _Q(), "AuditService": lambda *a, **k: (_ for _ in ()).throw(_StopRole())}
-    fn = _exec_fn("routers/users.py", "change_user_role", env)
+    fn = _exec_fn("modules/iam/api/users.py", "change_user_role", env)
     user = types.SimpleNamespace(role="org_admin", org_id="P", user_id="me")
     body = types.SimpleNamespace(role="analyst", org_id=body_org)
     mods = {"app.services.user_management_service": types.SimpleNamespace(get_active_membership=get_active_membership)}
@@ -1050,7 +1050,7 @@ def test_role_change_uses_selected_org_and_explains_secondary_members():
 
 
 def test_selected_org_requires_active_admin_membership_on_server():
-    scope = _fn_src("routers/users.py", "_target_in_scope")
+    scope = _fn_src("modules/iam/api/users.py", "_target_in_scope")
     i = scope.index("elif org_id is not None and org_id != user.org_id:")
     assert "if not await is_org_admin(db, user.user_id, org_id):" in scope[i:] and "raise ForbiddenError(" in scope[i:]
     assert "q = select(User).where(User.id == target_user_id, User.org_id == org_id)" in scope[i:]
