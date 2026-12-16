@@ -5,7 +5,7 @@ uvicorn[standard]==0.30.6
 python-multipart==0.0.32
 sqlalchemy[asyncio]==2.0.35
 asyncpg>=0.30.0
-alembic==1.13.3
+alembic==1.20.1
 redis[hiredis]==5.1.0
 PyJWT==2.15.1
 pydantic==2.12.5
