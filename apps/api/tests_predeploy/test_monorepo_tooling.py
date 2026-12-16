@@ -57,13 +57,19 @@ def test_workspace_members_and_lock():
 
 
 def _imports(py: Path) -> set[str]:
+    """نام بستهٔ بالایی هر import؛ app.kernel (هستهٔ زیرساخت مشترک، فاز ۳) شمرده نمی‌شود — همهٔ ماژول‌ها مجازند از آن بخوانند."""
     tree = ast.parse(py.read_text(encoding="utf-8"))
     mods = set()
+    names = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            mods |= {a.name.split(".")[0] for a in node.names}
+            names += [a.name for a in node.names]
         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            mods.add(node.module.split(".")[0])
+            names.append(node.module)
+    for n in names:
+        if n == "app.kernel" or n.startswith("app.kernel."):
+            continue
+        mods.add(n.split(".")[0])
     return mods
 
 

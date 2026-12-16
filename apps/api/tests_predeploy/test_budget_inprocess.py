@@ -59,3 +59,17 @@ def test_off_by_default(monkeypatch):
     assert m.attach_budget(FakeApp()) is False
     monkeypatch.setenv("QX_BUDGET_INPROCESS", "1")
     assert m.inprocess_enabled() is True
+
+
+def test_core_and_budget_share_one_pdf_thread_and_one_key_derivation():
+    """در یک فرایند، WeasyPrint/Pango فقط در یک رشتهٔ اختصاصی اجرا می‌شود (app/kernel/blocking.py)؛ نسخهٔ جدای بودجه
+    یک رشتهٔ PDF دوم می‌ساخت. کلیدهای مشتق هم یک پیاده‌سازی دارند."""
+    import app.core.blocking as cb
+    import app.core.subkeys as cs
+    import app.kernel.blocking as kb
+    import app.kernel.subkeys as ks
+    import budget_svc.blocking as bb
+    import budget_svc.subkeys as bs
+    assert cb.run_pdf is bb.run_pdf is kb.run_pdf and cb.run_blocking is bb.run_blocking is kb.run_blocking
+    assert kb._PDF_POOL._max_workers == 1
+    assert cs.key_str is bs.key_str is ks.key_str and bs.derive("m", "jwt") == ks.derive("m", "jwt")
