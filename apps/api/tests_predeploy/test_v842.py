@@ -942,20 +942,20 @@ def test_upload_requires_pdf_header_so_html_cannot_lead():
 
 # ═══ J10 — دانلود: هر بار سنجش دوباره؛ نشانی امضاشدهٔ S3 کوتاه‌عمر (C01 / G03) ═════════════════════════════
 def test_downloads_reauthorize_every_time():
-    for rel, fn in (("routers/documents.py", "download_document"), ("routers/tickets/messages.py", "download_attachment"),
+    for rel, fn in (("modules/documents/api/documents.py", "download_document"), ("routers/tickets/messages.py", "download_attachment"),
                     ("routers/tickets/messages.py", "get_attachment_url")):
         node = _func(rel, fn)
         assert "get_current_user" in ast.unparse(node.args), f"{rel}::{fn}"
     for fn in ("download_attachment", "get_attachment_url"):
         body = _fn_src("routers/tickets/messages.py", fn)
         assert "can_view_ticket(db, ticket" in body and "is_internal_note" in body and "_staff_like_context(db, user, ticket)" in body
-    assert "_get_doc(doc_id, db, user.org_id)" in _fn_src("routers/documents.py", "download_document")
-    url = _fn_src("routers/documents.py", "get_download_url")
+    assert "_get_doc(doc_id, db, user.org_id)" in _fn_src("modules/documents/api/documents.py", "download_document")
+    url = _fn_src("modules/documents/api/documents.py", "get_download_url")
     assert "f'/api/v1/documents/{doc_id}/download'" in url     # ذخیره‌ساز محلی: نشانیِ احرازشده، نه امضا
 
 
 def test_signed_storage_links_are_short_lived():
-    node = _func("routers/documents.py", "get_download_url")
+    node = _func("modules/documents/api/documents.py", "get_download_url")
     txt = ast.unparse(node.args)
     assert "Query(600, ge=60, le=3600)" in txt, txt
     assert "expires_in=600" in _fn_src("routers/tickets/messages.py", "get_attachment_url")
