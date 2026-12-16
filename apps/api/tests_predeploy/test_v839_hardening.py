@@ -481,7 +481,7 @@ def test_refresh_hash_and_short_lived_macs_use_own_keys_with_legacy_check():
     assert 'derive(secret, "captcha")' in cap and "_sign(payload, legacy=True)" in cap
     pr = read("apps/api/app/routers/password_reset.py")
     assert 'derive(settings.secret_key, "reset-code")' in pr and "_mac(email, body.code, legacy=True)" in pr
-    gd = read("apps/api/app/services/gdrive_oauth.py")
+    gd = read("apps/api/app/modules/backup/services/gdrive_oauth.py")
     assert 'derive(secret, "gdrive-state")' in gd and "_sig(payload, legacy=True)" in gd
     # رمزنگاری داده‌های ذخیره‌شده عمداً دست نخورده (برگشت به نسخهٔ پیشین بی از دست رفتن داده)
     assert "hashlib.sha256(secret.encode(\"utf-8\")).digest()" in read("apps/api/app/core/crypto.py")
