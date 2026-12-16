@@ -34,12 +34,15 @@ def neutralize_formulas(ws: Any) -> int:
     return n
 
 
-def brand_workbook(wb: Any, skip: Any = None) -> Any:
-    from app.core.i18n import localize_workbook
+def brand_workbook(wb: Any, skip: Any = None, *, localize: Any = None) -> Any:
+    # Restructure phase 3C: localize is the side's own i18n localize_workbook (each side has its own dictionary);
+    # the budget module passes its own (budget_svc/branding.py). Default: core's.
+    if localize is None:
+        from app.core.i18n import localize_workbook as localize
     for ws in wb.worksheets:
         neutralize_formulas(ws)
         brand_sheet(ws)
-    localize_workbook(wb, skip)
+    localize(wb, skip)
     return wb
 
 

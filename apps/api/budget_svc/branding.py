@@ -1,43 +1,26 @@
+"""Budget module branding (restructure phase 3C).
+
+The single implementation is app/kernel/branding.py (same brand texts, PDF footers, sheet footer and formula
+neutralizing as the budget's former copy). Only the workbook localization differs per side: the budget localizes
+with its own dictionary (budget_svc/i18n.py), exactly as before.
+"""
 from __future__ import annotations
 
 from typing import Any
 
-BRAND_FA = "کورتکس پلاس"
-BRAND_EN = "Qortex Plus"
-BRAND_LINE = f"{BRAND_FA} — {BRAND_EN} · سامانهٔ طرح تجاری و بودجهٔ سالانه"
-
-PDF_FOOTER_CSS = f"""
-@page {{ @bottom-left {{ content: "{BRAND_LINE}"; font-family: Vazirmatn; font-size: 7.5pt; color: #8a94a6; }} }}
-"""
-BRAND_LINE_EN = f"{BRAND_EN} · Business plans and annual budgets"
-PDF_FOOTER_CSS_EN = f"""
-@page {{ @bottom-right {{ content: "{BRAND_LINE_EN}"; font-family: Vazirmatn; font-size: 7.5pt; color: #8a94a6; }} }}
-"""
-
-
-def brand_sheet(ws: Any) -> None:
-    for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter):
-        hf.left.text = BRAND_LINE
-        hf.left.size = 8
-        hf.right.text = "&P / &N"
-        hf.right.size = 8
-
-
-def neutralize_formulas(ws: Any) -> int:
-    n = 0
-    for row in ws.iter_rows():
-        for c in row:
-            if c.data_type == "f" or (isinstance(c.value, str) and c.value[:1] == "="):
-                c.value = str(c.value)
-                c.data_type = "s"
-                n += 1
-    return n
+from app.kernel import branding as _shared
+from app.kernel.branding import (  # noqa: F401  (same names as the budget's former copy)
+    BRAND_EN,
+    BRAND_FA,
+    BRAND_LINE,
+    BRAND_LINE_EN,
+    PDF_FOOTER_CSS,
+    PDF_FOOTER_CSS_EN,
+    brand_sheet,
+    neutralize_formulas,
+)
 
 
 def brand_workbook(wb: Any, skip: Any = None) -> Any:
     from .i18n import localize_workbook
-    for ws in wb.worksheets:
-        neutralize_formulas(ws)
-        brand_sheet(ws)
-    localize_workbook(wb, skip)
-    return wb
+    return _shared.brand_workbook(wb, skip, localize=localize_workbook)
