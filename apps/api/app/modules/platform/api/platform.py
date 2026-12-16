@@ -5,7 +5,6 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditService, AuditSeverity
@@ -13,7 +12,7 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError
 from app.core.security import CurrentUser, get_current_user
 from app.models.platform_toggles import ALWAYS_ON_STEPS, PlatformToggles
-from app.models.user import Organization
+from app.modules.platform.repositories import platform_repository as repo
 
 router = APIRouter(prefix="/platform", tags=["کنترل سراسری"])
 
@@ -24,10 +23,10 @@ class TogglesIn(BaseModel):
 
 
 async def _row(db: AsyncSession) -> PlatformToggles:
-    row = (await db.execute(select(PlatformToggles).limit(1))).scalar_one_or_none()
+    row = await repo.get_toggles(db)
     if row is None:
         row = PlatformToggles(id=1, features={}, wizard_steps={})
-        db.add(row)
+        repo.add(db, row)
         await db.commit()
         await db.refresh(row)
     return row
@@ -39,7 +38,7 @@ async def read_toggles(
     user: CurrentUser = Depends(get_current_user),
 ) -> dict[str, Any]:
     row = await _row(db)
-    orgs = int((await db.execute(select(func.count()).select_from(Organization))).scalar() or 0)
+    orgs = await repo.count_organizations(db)
     return {"features": row.features, "wizardSteps": row.wizard_steps, "affectedOrgs": orgs}
 
 
