@@ -301,6 +301,9 @@ class _Unchanged(Exception):
     """پاسخ موفق: بدنه (یا بدنهٔ با پیام ترجمه‌شده) همان‌طور که هست فرستاده شود."""
 
 
+# Restructure phase 3C: core translates the message of small successful JSON responses too (v8.3.2); the budget
+# module never did, so budget_svc/i18n.py sets this to False after running this source.
+TRANSLATE_OK_MESSAGES = True
 _OK_MAX = 8192   # پاسخ موفقِ بزرگ‌تر (فهرست طرح‌ها و…) بافر نمی‌شود؛ پیام سیستمی همیشه کوچک است
 
 
@@ -329,7 +332,8 @@ class LangMiddleware:
                     is_json = "json" in hs.get("content-type", "")
                     # v8.3.2: پیامِ پاسخ موفقِ کوچک هم («کد تأیید پیامک شد»، «رمز عبور تغییر کرد») — پیش‌تر فقط خطاها
                     length = hs.get("content-length", "")
-                    small_ok = 200 <= code < 300 and is_json and length.isdigit() and int(length) <= _OK_MAX
+                    small_ok = (TRANSLATE_OK_MESSAGES and 200 <= code < 300 and is_json and length.isdigit()
+                                and int(length) <= _OK_MAX)
                     if (code >= 400 and is_json) or small_ok:
                         state["start"] = msg
                         state["json"] = True

@@ -9,6 +9,7 @@ tuple of candidate paths: that at least one exists).
 from __future__ import annotations
 
 import ast
+import os
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ def _file_relative_paths() -> list[tuple[str, str, tuple[Path, ...]]]:
             name = ",".join(ast.unparse(t) for t in node.targets)
             # Linux-style path, as in the image: some expressions split on "/"
             value = eval(compile(ast.Expression(node.value), str(f), "eval"),  # noqa: S307 - our own source
-                         {"__file__": f.as_posix(), "Path": Path, "__builtins__": __builtins__})
+                         {"__file__": f.as_posix(), "Path": Path, "_Path": Path, "os": os, "__builtins__": __builtins__})
             paths = tuple(Path(str(v)) for v in value) if isinstance(value, (tuple, list)) else (Path(str(value)),)
             out.append((f.relative_to(APP).as_posix(), name, paths))
     return out
