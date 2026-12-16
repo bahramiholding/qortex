@@ -963,7 +963,7 @@ def test_signed_storage_links_are_short_lived():
 
 # ═══ J11 — عمق سلسله‌مراتب: قانون صریح ۱۰ سطح؛ حلقهٔ بلند هم دیده می‌شود (I02) ═════════════════════════════
 def _ohr():
-    return _load("services/org_hierarchy_rules.py", "qx_ohr842")
+    return _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr842")
 
 
 def test_hierarchy_depth_10_allowed_11_rejected():
@@ -992,14 +992,14 @@ def test_long_cycle_beyond_10_levels_is_detected():
 
 
 def test_depth_rule_runs_on_request_and_accept_and_matches_rls():
-    req = _fn_src("services/org_hierarchy_service.py", "request_link")
+    req = _fn_src("modules/org_hierarchy/services/org_hierarchy_service.py", "request_link")
     assert req.index("_forbid_cycle(db, parent_id, child_id)") < req.index("_forbid_deep_or_long_cycle(db, parent_id, child_id)")
-    resp = _fn_src("services/org_hierarchy_service.py", "respond_link")
+    resp = _fn_src("modules/org_hierarchy/services/org_hierarchy_service.py", "respond_link")
     assert "_forbid_deep_or_long_cycle(db, link.parent_org_id, link.child_org_id)" in resp
     r = _ohr()
     from app.core.rls_ctx import ALLOWED_ORGS_SQL
     assert f"t.depth < {r.MAX_DEPTH}" in ALLOWED_ORGS_SQL
-    assert f"max_depth: int = {r.MAX_DEPTH}" in source(APP / "services/org_hierarchy_service.py")
+    assert f"max_depth: int = {r.MAX_DEPTH}" in source(APP / "modules/org_hierarchy/services/org_hierarchy_service.py")
 
 
 # ═══ J12 — مدیریت کاربران در چند سازمان (B02) ══════════════════════════════════════════════════════════════

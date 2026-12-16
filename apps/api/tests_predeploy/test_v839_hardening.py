@@ -141,7 +141,7 @@ def test_allowed_orgs_sql_matches_hierarchy_service_rules():
 
     assert "m.status = 'active'" in ALLOWED_ORGS_SQL and "l.status = 'accepted'" in ALLOWED_ORGS_SQL
     assert "t.depth < 10" in ALLOWED_ORGS_SQL          # همان max_depth=10 در get_descendant_org_ids
-    hs = read("apps/api/app/services/org_hierarchy_service.py")
+    hs = read("apps/api/app/modules/org_hierarchy/services/org_hierarchy_service.py")
     assert "max_depth: int = 10" in hs and 'OrgHierarchyLink.status == "accepted"' in hs
 
 

@@ -405,7 +405,7 @@ def test_referral_link_row_is_locked_on_every_use():
 
 # ═══ H05 — حلقه در سلسله‌مراتب سازمان‌ها ═════════════════════════════════════════════════════════════════
 def test_hierarchy_cycle_rule():
-    r = _load("services/org_hierarchy_rules.py", "qx_ohr")
+    r = _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr")
     a, b, c, d = "A", "B", "C", "D"
     assert r.link_creates_cycle(a, a, []) is True                    # خودش
     assert r.link_creates_cycle(b, a, [a]) is True                   # الف مادرِ ب است؛ ب ← الف حلقه
@@ -416,7 +416,7 @@ def test_hierarchy_cycle_rule():
 
 def test_hierarchy_cycle_check_runs_on_request_and_accept():
     from app.core.exceptions import ValidationError
-    r = _load("services/org_hierarchy_rules.py", "qx_ohr2")
+    r = _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr2")
     graph = {"B": ["A"], "C": ["B"]}                                  # الف ← ب ← ج
 
     async def get_ancestor_org_ids(db, org):
@@ -427,7 +427,7 @@ def test_hierarchy_cycle_check_runs_on_request_and_accept():
             frontier = nxt
         return out
     pkg = sys.modules.get("app.services") or types.ModuleType("app.services")
-    fn = _exec_fn("services/org_hierarchy_service.py", "_forbid_cycle",
+    fn = _exec_fn("modules/org_hierarchy/services/org_hierarchy_service.py", "_forbid_cycle",
                   {"get_ancestor_org_ids": get_ancestor_org_ids, "ValidationError": ValidationError, "uuid": uuid})
     with _modules(**{"app.services.org_hierarchy_rules": r, "app.services": pkg}):
         setattr(pkg, "org_hierarchy_rules", r)
@@ -439,9 +439,9 @@ def test_hierarchy_cycle_check_runs_on_request_and_accept():
         finally:
             if getattr(pkg, "org_hierarchy_rules", None) is r:
                 delattr(pkg, "org_hierarchy_rules")
-    req = _fn_src("services/org_hierarchy_service.py", "request_link")
+    req = _fn_src("modules/org_hierarchy/services/org_hierarchy_service.py", "request_link")
     assert "_forbid_cycle(db, parent_id, child_id)" in req
-    resp = _fn_src("services/org_hierarchy_service.py", "respond_link")
+    resp = _fn_src("modules/org_hierarchy/services/org_hierarchy_service.py", "respond_link")
     assert "_forbid_cycle(db, link.parent_org_id, link.child_org_id)" in resp
     assert resp.index("_forbid_cycle(") < resp.index("link.status = ")
 
@@ -466,7 +466,7 @@ def test_login_redirect_only_to_same_site():
 def test_new_messages_have_english():
     cat = json.loads((APP / "i18n_en.json").read_text(encoding="utf-8"))
     tr = _load("services/ticket_rules.py", "qx_tr2")
-    ohr = _load("services/org_hierarchy_rules.py", "qx_ohr3")
+    ohr = _load("modules/org_hierarchy/services/org_hierarchy_rules.py", "qx_ohr3")
     mr = _load("services/membership_rules.py", "qx_mr43")
     for m in (tr.PLATFORM_TARGET_USER_FORBIDDEN, tr.ORG_RECIPIENT_FORBIDDEN, ohr.CYCLE_FORBIDDEN,
               mr.INVITE_JOIN_BLOCKED, mr.INVITE_ALREADY_MEMBER):
