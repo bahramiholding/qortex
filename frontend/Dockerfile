@@ -1,7 +1,7 @@
 
 # v8.3.9 (ممیزی QX-INFO-01): مرحلهٔ «deps» که هیچ مرحله‌ای از آن کپی نمی‌کرد برداشته شد (با سازندهٔ قدیمی Docker
 # بی‌دلیل یک بار دیگر همهٔ بسته‌ها را دانلود می‌کرد). خروجی ساخت عوض نمی‌شود.
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 ARG NPM_REGISTRY=
 RUN if [ -n "$NPM_REGISTRY" ]; then npm config set registry "$NPM_REGISTRY"; fi
@@ -24,7 +24,7 @@ RUN [ "$NEXT_PUBLIC_DATA_MODE" = "api" ] || { echo "NEXT_PUBLIC_DATA_MODE=$NEXT_
 
 RUN npm run build
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 # HOSTNAME=0.0.0.0 (v8.2): Docker متغیر HOSTNAME را خودکار برابر شناسهٔ کانتینر می‌گذارد و server.jsِ
 # Next.js (standalone) روی همان نشانی گوش می‌داد (مثلاً 172.18.0.5) — نه روی 127.0.0.1 — پس healthcheck
