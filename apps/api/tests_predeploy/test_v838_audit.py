@@ -136,15 +136,14 @@ def test_gateway_writes_require_2fa_and_reads_do_not():
 # ───────────────────────── QX-PERF-03
 def test_migration_034_indexes_match_models_and_chain():
     sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
-    import glob
 
-    from schema_from_models import tables
+    from schema_from_models import model_files, tables
     src = read("apps/api/alembic/versions/034_plus_fk_indexes.py")
     assert re.search(r'^down_revision = "033_plus_phone_verified"$', src, re.M)
     t = ast.parse(src)
     idx = next(ast.literal_eval(n.value) for n in t.body if isinstance(n, ast.Assign)
                and getattr(n.targets[0], "id", "") == "INDEXES")
-    schema = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+    schema = tables(model_files(ROOT))   # فاز ۴: مدل‌های ماژول‌ها هم
     cols = {(tb, c["name"]) for tb, cs in schema.items() for c in cs}
     names = [n for n, _, _ in idx]
     assert len(names) == len(set(names)) and all(len(n) <= 63 for n in names)

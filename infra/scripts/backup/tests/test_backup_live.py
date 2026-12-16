@@ -18,7 +18,6 @@ docker compose با tests/fake_compose.sh جایگزین می‌شود: همان
 """
 from __future__ import annotations
 
-import glob
 import http.server
 import json
 import os
@@ -40,7 +39,7 @@ HAS_2FA_CHECK = "totp_secret" in ((ROOT / "infra/scripts/server-status.sh").read
 HAS_OFFSITE = "BACKUP_OFFSITE_CMD" in (ROOT / "infra/scripts/backup.sh").read_text(encoding="utf-8")
 CORE_HEAD = sorted(p.stem for p in (ROOT / "apps/api/alembic/versions").glob("[0-9][0-9][0-9]_*.py"))[-1]
 sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
-from schema_from_models import ddl, tables  # noqa: E402
+from schema_from_models import ddl, model_files, tables  # noqa: E402
 
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5432"), os.environ.get("PGUSER", "postgres")
 CORE, BUDGET = "qx_bk_core", "budget_qortex"
@@ -85,7 +84,7 @@ def make_dbs(core_rows=True, budget=True):
         psql(f"DROP DATABASE IF EXISTS {d} WITH (FORCE)")
     psql(f"CREATE DATABASE {CORE}")
     if core_rows:
-        schema = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+        schema = tables(model_files(ROOT))
         psql(ddl(schema), CORE)
         org = "(SELECT id FROM organizations ORDER BY name LIMIT 1)"
         usr = "(SELECT id FROM users ORDER BY email LIMIT 1)"

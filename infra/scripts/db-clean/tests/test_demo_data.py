@@ -13,7 +13,6 @@
 """
 from __future__ import annotations
 
-import glob
 import json
 import os
 import subprocess
@@ -23,12 +22,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(Path(__file__).parent))
-from schema_from_models import ddl, tables  # noqa: E402
+from schema_from_models import ddl, model_files, tables  # noqa: E402
 
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5433"), os.environ.get("PGUSER", "postgres")
 CORE, BUDGET = "qx_demo_core", "qx_demo_budget"
 PSQL = ["psql", "-h", HOST, "-p", PORT, "-U", USER, "-X", "-q", "-v", "ON_ERROR_STOP=1"]
-CORE_T = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+CORE_T = tables(model_files(ROOT))
 CORE_T["audit_logs"] = [dict(name="id", type="uuid", fk=None, ondelete=None, pk=True, nullable=False),
                         dict(name="user_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),
                         dict(name="org_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),

@@ -69,8 +69,7 @@ def main() -> int:
     check("داده‌های پایه: ۷ کاربر، ۳ سازمان، ۵ طرح", base == ("7", "3", "5"), base)
 
     print("▶ تغییر دادهٔ زنده پس از پشتیبان (همان چیزی که بازیابی باید برگرداند)")
-    import glob
-    schema = T.tables(sorted(glob.glob(str(T.ROOT / "apps/api/app/models/*.py"))))
+    schema = T.tables(T.model_files(T.ROOT))
     psql("SET session_replication_role = replica; DELETE FROM proposals; DELETE FROM users WHERE email LIKE 'u1%';"
          + T.fill(schema, "organizations", 1, slug="'new'", name="'سازمان تازه'"), T.CORE)
     psql("DELETE FROM budgets WHERE id > 1", T.BUDGET)

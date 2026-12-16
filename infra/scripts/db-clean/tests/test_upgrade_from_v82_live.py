@@ -15,7 +15,6 @@ api مهاجرت‌های 032 تا 034 را روی همین داده اجرا م
 """
 from __future__ import annotations
 
-import glob
 import importlib.util
 import os
 import re
@@ -27,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(HERE))
-from schema_from_models import ddl, tables  # noqa: E402
+from schema_from_models import ddl, model_files, tables  # noqa: E402
 
 DB = "qx_upgrade_v82"
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5432"), os.environ.get("PGUSER", "postgres")
@@ -139,10 +138,10 @@ def db_columns() -> set:
 
 
 def main() -> int:
-    cur = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+    cur = tables(model_files(ROOT))
     old_root = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if old_root:
-        v82 = tables(sorted(glob.glob(str(old_root / "apps/api/app/models/*.py"))))
+        v82 = tables(model_files(old_root))   # چیدمان نسخهٔ قدیم (backend/app)
         print(f"▶ طرح‌وارهٔ v8.2 از مدل‌های {old_root}")
     else:
         # جدول‌هایی که مهاجرت‌های پس از 031 می‌سازند (مثل org_security_settings در 037) در v8.2 نبودند

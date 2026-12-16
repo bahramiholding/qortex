@@ -96,3 +96,16 @@ def ddl(tbls):
 
 if __name__ == "__main__":
     print(ddl(tables(sys.argv[1:])))
+
+
+def model_files(root) -> list[str]:
+    """فایل‌های مدل هسته، در هر دو چیدمان: مونوریپو (apps/api/app؛ با مدل‌های ماژول‌ها در app/modules/*/models، فاز ۴)
+    و نسخه‌های پیش از آن (backend/app). نام مستعارهای مسیر قدیم کلاسی ندارند و چیزی نمی‌افزایند."""
+    import glob
+    from pathlib import Path as _P
+    root = _P(root)
+    for base in ("apps/api/app", "backend/app"):
+        app = root / base
+        if (app / "models").is_dir():
+            return sorted(glob.glob(str(app / "models" / "*.py"))) + sorted(glob.glob(str(app / "modules" / "*" / "models" / "*.py")))
+    return []
