@@ -78,7 +78,7 @@ def make_tree(tmp: Path, core_token: str = "core-tok-1234", budget_token: str = 
     shutil.copy(ROOT / "infra/scripts/lib/qx-env.sh", root / "infra/scripts/lib/qx-env.sh")
     shutil.copytree(ROOT / "infra/monitoring", root / "infra/monitoring",
                     ignore=shutil.ignore_patterns(".env"))
-    (root / "apps" / "api").mkdir()
+    (root / "apps" / "api").mkdir(parents=True)
     (root / "apps/budget").mkdir(parents=True)
     (root / ".env").write_text("POSTGRES_USER=qortex\nPOSTGRES_PASSWORD=x\nPOSTGRES_DB=qortex\n"
                                "REDIS_PASSWORD=0123456789abcdef0123\n", encoding="utf-8")

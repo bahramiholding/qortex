@@ -2,15 +2,36 @@
 
 سامانهٔ SaaS تدوین طرح تجاری و بودجهٔ سالانه، با سایت معرفی، پنل سازمان‌ها و پنل سوپرادمین.
 
-## ساختار
+## ساختار (مونوریپو — پلن بازسازی، `docs/restructure-plan.md`)
 
 | پوشه | چیست |
 | --- | --- |
-| `apps/panel/` | سایت معرفی و کنسول (Next.js 15) |
-| `apps/api/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
-| `apps/budget/` | ریزسرویس بودجهٔ سالانه |
-| `tools/predeploy/` | آزمون‌های پیش از استقرار، اسکرین‌شات و `run-all.sh` |
+| `apps/api/` | API هسته (FastAPI، PostgreSQL، Redis، Celery)، مهاجرت‌های Alembic و آزمون‌های `tests_predeploy` |
+| `apps/budget/` | سرویس بودجهٔ سالانه با پایگاه جدای `qortex_budget` (در فاز ۳ ماژول درون‌فرایندی API می‌شود) |
+| `apps/panel/` | سایت معرفی و کنسول (Next.js 15؛ در فاز ۵ به `landing` و `panel` جدا می‌شود) |
+| `packages/qortex-core/` | کد مشترک پایتون (اسکلت؛ فاز ۲) |
+| `packages/api-client/` | انواع TypeScript تولیدشده از OpenAPI (اسکلت) |
+| `infra/compose/` | `docker-compose.prod.yml` (همیشه با `--project-directory .` از ریشه) |
+| `infra/caddy/` | `Caddyfile` |
+| `infra/scripts/` | `install.sh`، `update.sh`، `backup.sh`، پشتیبان و بازیابی، `setup-env.sh`، `server-status.sh`، پاک‌سازی دادهٔ نمونه |
+| `infra/monitoring/` | پایش اختیاری (Prometheus، Grafana، Alertmanager) و هشدار سلامت |
+| `tools/` | آزمون‌های پیش از استقرار (`predeploy`)، تست بار (`loadtest`)، زنجیرهٔ تأمین |
+| `tests/` | اسنپ‌شات قرارداد API و خروجی‌های مرجع (مالی، گزارش، PDF، اکسل) |
+| `docs/` | خط پایه، پلن‌ها، ADR، تغییرات نسخه‌ها (`changelog/`) و گزارش‌ها (`reports/`) |
 | `.github/workflows/` | آزمون خودکار (CI) و استقرار خودکار (CD) |
+
+`install.sh`، `update.sh` و `backup.sh` در ریشه فقط پوشش یک‌خطی‌اند و همان اسکریپت `infra/scripts/` را اجرا می‌کنند
+(cron پشتیبان شبانه و استقرار خودکار بی‌تغییر کار می‌کنند).
+
+### راه‌اندازی و آزمون از ریشه
+
+```
+make setup        # uv (پایتون 3.13) + npm
+make up           # کل سامانه با Docker؛ پیش از آن یک بار: bash infra/scripts/setup-env.sh <دامنه>
+make test         # همهٔ آزمون‌ها در کانتینر مرجع (خط پایه: docs/baseline.md)
+make contract     # قرارداد API در برابر اسنپ‌شات خط پایه
+make golden       # خروجی‌های مرجع مالی و گزارش
+```
 
 ### ماژول‌های بک‌اند (از v8.4.0)
 
