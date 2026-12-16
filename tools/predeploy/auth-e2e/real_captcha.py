@@ -26,7 +26,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[3] / "apps/api/app/modules/identity/api/auth_security.py"
 # v8.3.9: _sign کلید جدای کپچا را از app.core.subkeys (کتابخانهٔ استاندارد) می‌گیرد
 import sys as _sys  # noqa: E402
-_sys.path.insert(0, str(SRC.parents[2]))
+_sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "apps/api"))   # import root of the app package (restructure phase 4: no longer derived from SRC)
 
 
 class CaptchaError(Exception):
