@@ -91,6 +91,7 @@ MOUNTS: tuple[tuple[str, str], ...] = (
 
 # Routers that moved into their module (phase 4): package -> new import path. The rest still live in app.routers.
 LOCATIONS: dict[str, str] = {
+    "licensing": "app.modules.licensing.api.licensing",
     "calc": "app.modules.proposals.api.calc",
     "proposals": "app.modules.proposals.api.proposals",
     "user_management": "app.modules.iam.api.user_management",

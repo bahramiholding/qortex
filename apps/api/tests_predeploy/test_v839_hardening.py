@@ -221,7 +221,7 @@ def test_caddy_access_log_redacts_sensitive_query_params():
     for key in ("code", "state", "token", "Authority", "authority", "trackId", "track_id", "id", "refid", "clientrefid"):
         assert re.search(rf"^\s*replace {key} REDACTED$", block, re.M), key
     # هر کلیدی که بازگشت درگاه برای یافتن تراکنش می‌خواند پوشانده شده است
-    gw = read("apps/api/app/services/gateway_adapters.py")
+    gw = read("apps/api/app/modules/licensing/services/gateway_adapters.py")
     keys = re.search(r'for key in \(([^)]*)\):', gw).group(1)
     for k in re.findall(r'"([^"]+)"', keys):
         assert f"replace {k} REDACTED" in block, k
@@ -396,7 +396,7 @@ def test_common_passwords_frontend_matches_backend(tmp_path):
 
 # ───────────────────────── QX-SEC-13 — شمارش حساب در ثبت‌نام
 def test_register_otp_request_does_not_reveal_existing_accounts():
-    src = ast.unparse(_fn(read("apps/api/app/routers/licensing.py"), "request_sms_otp"))
+    src = ast.unparse(_fn(read("apps/api/app/modules/licensing/api/licensing.py"), "request_sms_otp"))
     assert src.count("status_code=409") + src.count("HTTPException(409") == 1      # فقط تغییر شماره (واردشده)
     assert "این ایمیل قبلاً ثبت شده است" not in src
     i = src.index("elif body.purpose == 'phone_change'")
@@ -411,7 +411,7 @@ def test_duplicate_check_comes_after_ticket_and_burns_it():
     reg = ast.unparse(_fn(read("apps/api/app/modules/iam/api/user_management.py"), "register"))
     a, b, c = _order(reg, "_consume_verified_ticket(", "این ایمیل قبلاً ثبت شده است", "raise ConflictError(dup)")
     assert a < b < c and "if gate == 'ticket':\n            await db.commit()" in reg
-    sms = ast.unparse(_fn(read("apps/api/app/routers/licensing.py"), "register_with_sms"))
+    sms = ast.unparse(_fn(read("apps/api/app/modules/licensing/api/licensing.py"), "register_with_sms"))
     a, b, c = _order(sms, "_consume_verified_ticket(", "این ایمیل قبلاً ثبت شده است", "HTTP_409_CONFLICT")
     assert a < b < c
     assert sms.index("await db.commit()") < sms.index("HTTP_409_CONFLICT")
@@ -501,8 +501,8 @@ def _execute_inside_loops(fn) -> list[int]:
 
 def test_listing_endpoints_do_not_query_per_row():
     for rel, fn in (("apps/api/app/modules/tickets/api/tickets.py", "get_ticket"), ("apps/api/app/modules/iam/api/user_management.py", "list_users"),
-                    ("apps/api/app/routers/licensing.py", "my_purchase_requests"),
-                    ("apps/api/app/routers/licensing.py", "all_purchase_requests")):
+                    ("apps/api/app/modules/licensing/api/licensing.py", "my_purchase_requests"),
+                    ("apps/api/app/modules/licensing/api/licensing.py", "all_purchase_requests")):
         src = read(rel)
         names = [n.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.AsyncFunctionDef)]
         assert fn in names, (rel, fn)

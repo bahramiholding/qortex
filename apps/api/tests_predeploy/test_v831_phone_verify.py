@@ -45,7 +45,7 @@ def test_phone_change_gate(is_self, is_super, sms, ticket, gate):
 def test_phone_change_purpose_needs_login():
     assert "phone_change" in R.PURPOSES and R.AUTH_PURPOSES == ("phone_change",)
     assert not R.sends_only_to_registered("phone_change")
-    body = _fn("routers/licensing.py", "request_sms_otp")
+    body = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     assert "body.purpose in otp_rules.AUTH_PURPOSES and caller is None" in body
     assert 'otp_rules.MSG["need_login"]' in body
     i = body.index('elif body.purpose == "phone_change":')
@@ -53,22 +53,22 @@ def test_phone_change_purpose_needs_login():
 
 
 def test_bearer_user_rejects_revoked_and_inactive():
-    body = _fn("routers/licensing.py", "_bearer_user")
+    body = _fn("modules/licensing/api/licensing.py", "_bearer_user")
     assert "is_revoked(payload)" in body and 'payload.get("type") != "access"' in body and "u.is_active" in body
 
 
 def test_sms_code_only_for_verified_phones():
-    req = _fn("routers/licensing.py", "request_sms_otp")
+    req = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     assert "user.phone_verified_at is None" in req.split("return generic")[0]
-    assert "user.phone_verified_at is None" in _fn("routers/licensing.py", "login_with_sms")
-    assert "user.phone_verified_at is None" in _fn("routers/licensing.py", "reset_password_with_sms")
+    assert "user.phone_verified_at is None" in _fn("modules/licensing/api/licensing.py", "login_with_sms")
+    assert "user.phone_verified_at is None" in _fn("modules/licensing/api/licensing.py", "reset_password_with_sms")
     assert "target.phone_verified_at" in _fn("modules/iam/api/user_management.py", "send_password_reset")
 
 
 def test_registration_marks_phone_verified_only_with_ticket():
     reg = _fn("modules/iam/api/user_management.py", "register")
     assert 'phone_verified_at=datetime.now(UTC) if gate == "ticket" else None' in reg
-    assert "phone_verified_at=datetime.now(UTC)" in _fn("routers/licensing.py", "register_with_sms")
+    assert "phone_verified_at=datetime.now(UTC)" in _fn("modules/licensing/api/licensing.py", "register_with_sms")
 
 
 def test_profile_update_enforces_gate():

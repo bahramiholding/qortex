@@ -91,7 +91,7 @@ def _fn(path: str, name: str) -> str:
 def test_request_otp_answers_identically_for_unknown_numbers():
     """افشای حساب: ورود/بازیابی برای شمارهٔ ثبت‌نشده همان پاسخ شمارهٔ ثبت‌شده را می‌دهد و پیامکی نمی‌فرستد.
     (v8.2 برای بازیابی رمز دو پیام متفاوت داشت.)"""
-    body = _fn("routers/licensing.py", "request_sms_otp")
+    body = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     assert body.count("return generic") == 2
     assert "debug_code" not in body and "test_mode" not in body
     i_generic, i_send = body.index("return generic"), body.index("gateway_adapters.send_sms")
@@ -99,14 +99,14 @@ def test_request_otp_answers_identically_for_unknown_numbers():
 
 
 def test_failed_send_burns_code_and_reports_502():
-    body = _fn("routers/licensing.py", "request_sms_otp")
+    body = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     fail = body.split('if not sms_result["success"]:', 1)[1].split("return generic", 1)[0]
     assert "otp_row.consumed = True" in fail and "502" in fail and "severity=AuditSeverity.HIGH" in fail
 
 
 # ── ورود با پیامک ────────────────────────────────────────────
 def test_sms_login_route_shares_second_factor_and_lockout():
-    body = _fn("routers/licensing.py", "login_with_sms")
+    body = _fn("modules/licensing/api/licensing.py", "login_with_sms")
     for needle in ("_lockout.seconds_remaining(identifier)", "_lockout.record_failure(identifier)",
                    '_check_sms_code(db, request, phone, "login"', "complete_second_factor(", "finish_login(",
                    "user is None or not user.is_active"):
@@ -128,7 +128,7 @@ def test_two_fa_required_carries_machine_header():
 
 
 def test_verify_otp_refuses_login_purpose():
-    body = _fn("routers/licensing.py", "verify_sms_otp")
+    body = _fn("modules/licensing/api/licensing.py", "verify_sms_otp")
     assert 'body.purpose == "login"' in body, "تیکت ورود نباید از verify-otp گرفته شود"
 
 
@@ -152,7 +152,7 @@ def test_register_route_enforces_gate_before_creating_user():
 def test_sms_register_checks_ticket_before_revealing_duplicates():
     # v8.3.9 (ممیزی QX-SEC-13): ترتیب عمداً برعکس شد — پیش‌تر تکراری‌بودن پیش از تیکت گفته می‌شد و این مسیرِ بی کپچا
     # با یک تیکت ساختگی فهرست ایمیل‌ها را لو می‌داد. حالا اول تیکت، و تیکتی که به ۴۰۹ رسید مصرف می‌ماند.
-    body = _fn("routers/licensing.py", "register_with_sms")
+    body = _fn("modules/licensing/api/licensing.py", "register_with_sms")
     assert body.index("_consume_verified_ticket(") < body.index("func.lower(User.email) == email")
     assert "email=email" in body
 

@@ -122,10 +122,10 @@ def _sms_fns(redis, settings=None):
     mods = {"app.core.redis": types.SimpleNamespace(get_redis=lambda: _aw(redis)),
             "app.services.phone_otp_rules": rules,
             "app.core.config": types.SimpleNamespace(settings=settings or types.SimpleNamespace())}
-    incr = _exec_fn("routers/licensing/_common.py", "_incr_window", env)
+    incr = _exec_fn("modules/licensing/api/licensing/_common.py", "_incr_window", env)
     env["_incr_window"] = incr
-    thr = _exec_fn("routers/licensing/_common.py", "_phone_otp_throttle_check", env)
-    cap = _exec_fn("routers/licensing/_common.py", "_sms_daily_cap", env)
+    thr = _exec_fn("modules/licensing/api/licensing/_common.py", "_phone_otp_throttle_check", env)
+    cap = _exec_fn("modules/licensing/api/licensing/_common.py", "_sms_daily_cap", env)
     return mods, thr, cap, rules
 
 
@@ -210,7 +210,7 @@ def test_sms_daily_caps_configurable_and_can_be_disabled():
 
 def test_daily_cap_runs_before_registered_check_and_for_every_purpose():
     """سقف روزانه پیش از پرسیدن «این شماره ثبت‌شده است؟» — پاسخ برای شمارهٔ ثبت‌شده و ثبت‌نشده یکسان می‌ماند."""
-    src = _fn_src("routers/licensing/sms_auth.py", "request_sms_otp")
+    src = _fn_src("modules/licensing/api/licensing/sms_auth.py", "request_sms_otp")
     cap = src.index("_sms_daily_cap(body.phone, _client_ip(request))")
     assert src.index("_phone_otp_throttle_check(body.phone, 'request'") < cap
     assert cap < src.index("sends_only_to_registered") and cap < src.index("_generate_otp_code()")
@@ -219,8 +219,8 @@ def test_daily_cap_runs_before_registered_check_and_for_every_purpose():
 
 def test_sms_code_check_locks_the_otp_row():
     """سنجش‌های هم‌زمانِ یک کد پیامکی پشت هم: شمارندهٔ تلاشِ ردیف گم نمی‌شود (۵ تلاش واقعاً ۵ است)."""
-    assert "for_update=True" in _fn_src("routers/licensing/sms_auth.py", "_check_sms_code")
-    latest = _fn_src("routers/licensing/_common.py", "_latest_unconsumed_otp")
+    assert "for_update=True" in _fn_src("modules/licensing/api/licensing/sms_auth.py", "_check_sms_code")
+    latest = _fn_src("modules/licensing/api/licensing/_common.py", "_latest_unconsumed_otp")
     assert "if for_update:" in latest and "q.with_for_update()" in latest
 
 
@@ -228,7 +228,7 @@ def test_licensing_changes_are_exactly_the_permitted_sms_fixes():
     """ماژول لایسنس/پرداخت/پیامک فقط با اجازهٔ صریح عوض می‌شود (اجازهٔ صاحب پروژه در دور v8.4.2 برای رفع باگ پیامک).
     نسبت به v8.3.12 فقط همین چهار تابع عوض شده و همین دو تابع افزوده شده‌اند؛ پرداخت و لایسنس دست نخورده‌اند."""
     from _fingerprint import fingerprint
-    now, base = fingerprint(APP / "routers/licensing.py"), json.loads((Path(__file__).parent / "data/licensing_fingerprint_v8312.json").read_text(encoding="utf-8"))
+    now, base = fingerprint(APP / "modules/licensing/api/licensing.py"), json.loads((Path(__file__).parent / "data/licensing_fingerprint_v8312.json").read_text(encoding="utf-8"))
     changed = {k for k in base if k in now and now[k] != base[k]}
     added, removed = set(now) - set(base), set(base) - set(now)
     assert changed == {"_check_sms_code", "_latest_unconsumed_otp", "_phone_otp_throttle_check", "request_sms_otp"}
@@ -575,15 +575,15 @@ PUBLIC_ROUTES = {
     ("modules/identity/api/auth.py", "POST", "/login"): "ورود با رمز — کپچا، سقف درخواست، قفل حساب",
     ("modules/identity/api/auth.py", "POST", "/refresh"): "تمدید نشست با refresh token (کوکی/بدنه)؛ تعلیق عضویت سنجیده می‌شود",
     ("modules/identity/api/auth_security.py", "GET", "/captcha"): "سؤال امنیتی — سقف درخواست",
-    ("routers/licensing/payments.py", "GET", "/payments/{txn_id}/redirect"): "رفتن به درگاه (ماژول پرداخت؛ فقط گزارش)",
-    ("routers/licensing/payments.py", "GET", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
-    ("routers/licensing/payments.py", "POST", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
-    ("routers/licensing/plans.py", "GET", "/plans"): "فهرست عمومی طرح‌های اشتراک",
-    ("routers/licensing/sms_auth.py", "POST", "/auth/sms/request-otp"): "کد پیامکی — کپچا، سقف ۱۰ دقیقه و روزانه",
-    ("routers/licensing/sms_auth.py", "POST", "/auth/sms/verify-otp"): "سنجش کد — سقف درخواست و سقف تلاش ردیف",
-    ("routers/licensing/sms_auth.py", "POST", "/auth/sms/login"): "ورود پیامکی — سقف درخواست و قفل حساب",
-    ("routers/licensing/sms_auth.py", "POST", "/auth/sms/register"): "ثبت‌نام پیامکی — تیکت یک‌بارمصرف کد تأییدشده",
-    ("routers/licensing/sms_auth.py", "POST", "/auth/sms/reset-password"): "بازیابی پیامکی — تیکت یک‌بارمصرف",
+    ("modules/licensing/api/licensing/payments.py", "GET", "/payments/{txn_id}/redirect"): "رفتن به درگاه (ماژول پرداخت؛ فقط گزارش)",
+    ("modules/licensing/api/licensing/payments.py", "GET", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
+    ("modules/licensing/api/licensing/payments.py", "POST", "/payments/callback"): "بازگشت درگاه — درگاه کاربر واردشده ندارد",
+    ("modules/licensing/api/licensing/plans.py", "GET", "/plans"): "فهرست عمومی طرح‌های اشتراک",
+    ("modules/licensing/api/licensing/sms_auth.py", "POST", "/auth/sms/request-otp"): "کد پیامکی — کپچا، سقف ۱۰ دقیقه و روزانه",
+    ("modules/licensing/api/licensing/sms_auth.py", "POST", "/auth/sms/verify-otp"): "سنجش کد — سقف درخواست و سقف تلاش ردیف",
+    ("modules/licensing/api/licensing/sms_auth.py", "POST", "/auth/sms/login"): "ورود پیامکی — سقف درخواست و قفل حساب",
+    ("modules/licensing/api/licensing/sms_auth.py", "POST", "/auth/sms/register"): "ثبت‌نام پیامکی — تیکت یک‌بارمصرف کد تأییدشده",
+    ("modules/licensing/api/licensing/sms_auth.py", "POST", "/auth/sms/reset-password"): "بازیابی پیامکی — تیکت یک‌بارمصرف",
     ("modules/identity/api/password_reset.py", "GET", "/reset-methods"): "روش‌های فعال بازیابی (ایمیل/پیامک)",
     ("modules/identity/api/password_reset.py", "POST", "/email/request"): "کد بازیابی ایمیلی — کپچا، سقف درخواست و ایمیل",
     ("modules/identity/api/password_reset.py", "POST", "/email/reset"): "تعویض رمز با کد — سقف درخواست و تلاش",
@@ -626,23 +626,23 @@ def test_suspended_member_blocked_on_every_way_in():
     for rel, fn in checks:
         assert "ensure_primary_access(db" in _fn_src(rel, fn), f"{rel}::{fn}"
     assert "finish_login(request, response, db, user, identifier, via='sms')" in _fn_src(
-        "routers/licensing/sms_auth.py", "login_with_sms")
+        "modules/licensing/api/licensing/sms_auth.py", "login_with_sms")
     ugc = _fn_src("core/security.py", "get_current_user")
     assert ugc.index("ensure_primary_access(db") < ugc.index("apply_rls(db"), "پیش از باز شدن داده"
 
 
 def test_credential_endpoints_are_throttled():
     rate = {"login": "modules/identity/api/auth.py", "get_captcha": "modules/identity/api/auth_security.py",
-            "request_sms_otp": "routers/licensing/sms_auth.py", "verify_sms_otp": "routers/licensing/sms_auth.py",
-            "login_with_sms": "routers/licensing/sms_auth.py", "request_email_reset": "modules/identity/api/password_reset.py",
+            "request_sms_otp": "modules/licensing/api/licensing/sms_auth.py", "verify_sms_otp": "modules/licensing/api/licensing/sms_auth.py",
+            "login_with_sms": "modules/licensing/api/licensing/sms_auth.py", "request_email_reset": "modules/identity/api/password_reset.py",
             "reset_with_email_code": "modules/identity/api/password_reset.py", "register": "modules/iam/api/user_management/accounts.py"}
     for fn, rel in rate.items():
         node = _func(rel, fn)
         text = " ".join(ast.unparse(d) for d in node.decorator_list) + ast.unparse(node.args)
         assert any(k in text for k in ("rate_limit(", "LoginRateLimit", "RegisterRateLimit")), f"{rel}::{fn}"
     for fn in ("register_with_sms", "reset_password_with_sms"):
-        assert "_consume_verified_ticket(db, body.phone" in _fn_src("routers/licensing/sms_auth.py", fn)
-    for fn, rel in (("login", "modules/identity/api/auth.py"), ("request_sms_otp", "routers/licensing/sms_auth.py"),
+        assert "_consume_verified_ticket(db, body.phone" in _fn_src("modules/licensing/api/licensing/sms_auth.py", fn)
+    for fn, rel in (("login", "modules/identity/api/auth.py"), ("request_sms_otp", "modules/licensing/api/licensing/sms_auth.py"),
                     ("request_email_reset", "modules/identity/api/password_reset.py"), ("register", "modules/iam/api/user_management/accounts.py")):
         assert "require_captcha(" in source(APP / rel), f"{rel}: کپچا"
 

@@ -77,7 +77,7 @@ def test_totp_unreadable_message_is_short_and_generic():
 
 def test_password_reset_clears_login_lockout_everywhere():
     assert "clear_login_lockout(user.email)" in _fn("app/modules/identity/api/password_reset.py", "reset_with_email_code")
-    assert "clear_login_lockout(user.email)" in _fn("app/routers/licensing.py", "reset_password_with_sms")
+    assert "clear_login_lockout(user.email)" in _fn("app/modules/licensing/api/licensing.py", "reset_password_with_sms")
 
 
 def test_email_request_and_admin_send_share_one_sender():
@@ -103,7 +103,7 @@ def test_change_password_rate_limited():
 
 
 def test_registration_never_blocked_by_terms_version():
-    for path, fn in (("app/modules/iam/api/user_management.py", "register"), ("app/routers/licensing.py", "register_with_sms")):
+    for path, fn in (("app/modules/iam/api/user_management.py", "register"), ("app/modules/licensing/api/licensing.py", "register_with_sms")):
         body = _fn(path, fn)
         assert "body.terms_version or cur_terms['version']" in body
 

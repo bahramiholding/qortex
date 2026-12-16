@@ -212,7 +212,7 @@ def evaluate(tree: Path, e2e_dir: Path | None, pg: bool, orig: Path | None = Non
                     rows.append((OK if re.search(c[2], log) else BAD, c, ""))
             elif kind in ("has", "not"):
                 f = orig / c[1]
-                pkg = f.with_suffix("")   # v8.4.0: «routers/licensing.py» ← بستهٔ app/routers/licensing/
+                pkg = f.with_suffix("")   # v8.4.0: «routers/licensing.py» ← بستهٔ app/modules/licensing/api/licensing/
                 files = [f] if f.exists() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
                 if not files:
                     rows.append((BAD, c, "فایل نیست"))

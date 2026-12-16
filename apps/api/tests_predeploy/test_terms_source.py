@@ -60,7 +60,7 @@ def _fn(path: Path, name: str) -> str:
 
 @pytest.mark.parametrize("path,fn", [("app/modules/iam/api/user_management.py", "register"),
                                      ("app/modules/iam/api/user_management.py", "accept_terms"),
-                                     ("app/routers/licensing.py", "register_with_sms")])
+                                     ("app/modules/licensing/api/licensing.py", "register_with_sms")])
 def test_server_side_routes_use_cms_version(path, fn):
     body = _fn(BACK / path, fn)
     assert "load_current_terms(db)" in body, f"{fn} باید نسخه را از CMS سرور بخواند"

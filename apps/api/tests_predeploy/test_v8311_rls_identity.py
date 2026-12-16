@@ -113,7 +113,7 @@ def test_cross_org_lookups_use_elevated():
 
 def test_licensing_module_untouched():
     """منطق ماژول لایسنس، پرداخت و پیامک دست نخورده است. تا v8.3.12 با md5 همان یک فایل؛ از v8.4.0 که ماژول
-    به بستهٔ app/routers/licensing/ تفکیک شد، با اثرانگشتِ AST هر تابع، کلاس و ثابت (بی شمارهٔ خط و توضیح)
+    به بستهٔ app/modules/licensing/api/licensing/ تفکیک شد، با اثرانگشتِ AST هر تابع، کلاس و ثابت (بی شمارهٔ خط و توضیح)
     در برابر نسخهٔ v8.3.12 (data/licensing_fingerprint.json). هر تغییر در منطق رد می‌شود؛ جابه‌جایی نه."""
     from _fingerprint import fingerprint, frozen
-    assert fingerprint(APP / "routers/licensing.py") == frozen("licensing")
+    assert fingerprint(APP / "modules/licensing/api/licensing.py") == frozen("licensing")

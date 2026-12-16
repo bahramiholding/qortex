@@ -40,7 +40,7 @@ def test_migration_chain_is_linear():
 
 
 @pytest.mark.parametrize("fn,path", [("register", "app/modules/iam/api/user_management.py"),
-                                     ("register_with_sms", "app/routers/licensing.py")])
+                                     ("register_with_sms", "app/modules/licensing/api/licensing.py")])
 def test_register_issues_refresh_cookie_not_body(fn, path):
     f = _func(BACK / path, fn)
     args = [a.arg for a in f.args.args]

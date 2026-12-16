@@ -119,13 +119,13 @@ def _endpoint_deps(rel: str) -> dict[str, str]:
 
 
 def test_gateway_writes_require_2fa_and_reads_do_not():
-    deps = _endpoint_deps("apps/api/app/routers/licensing.py")
+    deps = _endpoint_deps("apps/api/app/modules/licensing/api/licensing.py")
     for fn in ("create_payment_gateway", "update_payment_gateway", "delete_payment_gateway",
                "create_sms_provider", "update_sms_provider", "delete_sms_provider"):
         assert "_super_admin_with_2fa" in deps[fn], fn
     for fn in ("list_payment_gateways", "list_sms_providers", "request_sms_otp", "login_with_sms"):
         assert "_super_admin_with_2fa" not in deps[fn], f"{fn} نباید ۲FA مدیر بخواهد (جریان کاربران دست نخورد)"
-    guard = read("apps/api/app/routers/licensing.py")
+    guard = read("apps/api/app/modules/licensing/api/licensing.py")
     assert "admin_guard.step_up_blocked(secret, True)" in guard and "HTTP_403_FORBIDDEN" in guard
     import json
     en = json.loads(read("apps/api/app/i18n_en.json"))
