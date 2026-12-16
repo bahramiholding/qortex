@@ -59,6 +59,9 @@ pillow==12.3.0           # وابستگی weasyprint — پین امنیتی (۱
 boto3==1.35.30
 
 # ─── Email ──────────────────────────────────────────────────
+# پلن الف، فاز ۰: EmailStr در routers/auth.py و routers/licensing/schemas.py به email-validator نیاز دارد.
+# پیش‌تر fastapi-mail آن را می‌آورد؛ با حذف fastapi-mail در v1.5.2 دیگر نصب نمی‌شد و app.main در ایمیج import نمی‌شد.
+email-validator==2.2.0
 
 # ─── HTTP ───────────────────────────────────────────────────
 httpx==0.28.1            # services/currency_service.py
