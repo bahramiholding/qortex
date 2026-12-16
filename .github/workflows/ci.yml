@@ -69,10 +69,9 @@ jobs:
       PG: postgresql+asyncpg://qortex:ci-only-password@127.0.0.1:5432
     steps:
       - uses: actions/checkout@v4
-      - name: ساخت تصویرهای api و budget
+      - name: ساخت تصویر api (هسته و بودجه — پلن بازسازی، فاز ۳)
         run: |
           docker build -t qortex-api:ci apps/api
-          docker build -t qortex-budget:ci apps/budget
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
@@ -83,7 +82,7 @@ jobs:
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
           docker run --rm --network host -e BUDGET_APP_ENV=development -e SECRET_KEY="$SK" \
-            -e BUDGET_DATABASE_URL="$PG/qortex_budget" --entrypoint sh qortex-budget:ci -c \
+            -e BUDGET_DATABASE_URL="$PG/qortex_budget" -e ALEMBIC_CONFIG=budget_alembic.ini --entrypoint sh qortex-api:ci -c \
             'python -m budget_svc.tools.ensure_db && alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic current'
       - name: دودآزمایی api — /health و کپچا
         run: |

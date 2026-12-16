@@ -126,7 +126,7 @@ qx_check_versions() {
   local want core_head bud_head av am bv bm bad=0 _s
   want="$(tr -d ' \r\n' < VERSION 2>/dev/null || true)"
   core_head="$(qx_code_head apps/api/alembic/versions)"
-  bud_head="$(qx_code_head apps/budget/alembic/versions)"
+  bud_head="$(qx_code_head apps/api/budget_alembic/versions)"
   read -r _s av am <<<"${1:-- - -}"
   read -r _s bv bm <<<"${2:-- - -}"
   _qx_row() {

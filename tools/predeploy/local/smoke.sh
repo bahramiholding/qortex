@@ -4,7 +4,9 @@
 # Proves the real entrypoints run: migrations on PostgreSQL 16 + uvicorn + health endpoints answer.
 set -u
 N=qx-smoke
-API_IMG="${1:-qx-api:fix}"; BUD_IMG="${2:-qx-budget:fix}"
+API_IMG="${1:-qx-api:fix}"; BUD_IMG="${2:-$API_IMG}"   # فاز ۳: بودجه از همان ایمیج api
+BUD_EP=()
+[ "$BUD_IMG" = "$API_IMG" ] && BUD_EP=(--entrypoint sh)   # فرمان سرویس بودجه در ایمیج api
 PW=smoke-only-pw-$(date +%s)
 SK=$(python3 -c "print('s'*64)" 2>/dev/null || printf 's%.0s' $(seq 1 64))
 SVC=$(printf 'k%.0s' $(seq 1 48))
@@ -18,7 +20,7 @@ docker run -d --name $N-api --network $N --network-alias api "${COMMON[@]}" -e A
   -e DATABASE_URL=postgresql+asyncpg://qortex:$PW@$N-db:5432/qortex -e API_WORKERS=1 "$API_IMG" >/dev/null
 docker run -d --name $N-budget --network $N --network-alias budget "${COMMON[@]}" -e BUDGET_APP_ENV=development \
   -e BUDGET_DATABASE_URL=postgresql+asyncpg://qortex:$PW@$N-db:5432/qortex_budget -e QORTEX_CORE_URL=http://api:8000 \
-  -e BUDGET_WORKERS=1 "$BUD_IMG" >/dev/null
+  -e BUDGET_WORKERS=1 "${BUD_EP[@]}" "$BUD_IMG" ${BUD_EP:+./budget-entrypoint.sh} >/dev/null
 probe() { docker run --rm --network $N qx-smoke-redis:7-alpine sh -c "wget -q -S -O - $1 2>&1 | head -c 400"; }
 ok=0
 for i in $(seq 1 60); do
@@ -32,7 +34,7 @@ for u in http://api:8000/health http://api:8000/health/ready http://api:8000/api
 done
 echo "== migrations"
 docker exec $N-db psql -U qortex -d qortex -Atc "select version_num from alembic_version"
-docker exec $N-db psql -U qortex -d qortex_budget -Atc "select version_num from alembic_version"
+docker exec $N-db psql -U qortex -d qortex_budget -Atc "select version_num from budget_alembic_version"
 echo "== api log tail"; docker logs --tail 8 $N-api 2>&1 | grep -v SMTP
 echo "== budget log tail"; docker logs --tail 8 $N-budget 2>&1
 if [ "${KEEP:-0}" = 1 ]; then echo "kept running (network $N)"; else cleanup; fi

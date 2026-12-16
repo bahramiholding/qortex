@@ -74,8 +74,8 @@ HEAVY = {"render_pdf", "to_pdf", "to_xlsx", "write_pdf"}
 HEAVY_ATTR_CALLS = {("_pdf", "build"), ("_excel", "build"), ("wb", "save")}
 SCAN = ["apps/api/app/routers/reporting.py", "apps/api/app/services/report_service.py",
         "apps/api/app/services/report_scheduler.py", "apps/api/app/services/search_service.py",
-        "apps/budget/budget_svc/routers.py", "apps/budget/budget_svc/services/io_service.py",
-        "apps/budget/budget_svc/services/saved_report_service.py"]
+        "apps/api/budget_svc/routers.py", "apps/api/budget_svc/services/io_service.py",
+        "apps/api/budget_svc/services/saved_report_service.py"]
 
 
 @pytest.mark.parametrize("rel", SCAN)

@@ -25,8 +25,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BACKEND = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
+BACKEND = ROOT / "apps" / "api"
+BUDGET = ROOT / "apps" / "api"   # budget_svc درون apps/api (فاز ۳)
 OUT = Path(__file__).resolve().parent
 REF = OUT / "reference.json"
 

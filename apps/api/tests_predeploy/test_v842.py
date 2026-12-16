@@ -1235,7 +1235,7 @@ def test_calc_meta_hashes_are_stable_and_sensitive():
 
 # ═══ J15 — رویدادهای بودجه: قرارداد نسخه‌دار، شناسهٔ یکتا، بی اعلان تکراری، تلاش دوباره (E01 / E02) ════════════
 SCHEMA = ROOT / "contracts/budget-event.v1.schema.json"
-BUD = ROOT / "apps/budget/budget_svc"
+BUD = ROOT / "apps/api/budget_svc"
 
 
 def _contract():

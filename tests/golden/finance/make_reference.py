@@ -25,9 +25,9 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BACKEND = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
-FRONT = ROOT / "frontend" / "src"
+BACKEND = ROOT / "apps" / "api"
+BUDGET = ROOT / "apps" / "api"   # budget_svc درون apps/api (فاز ۳)
+FRONT = ROOT / "apps" / "panel" / "src"
 OUT = Path(__file__).with_name("reference.json")
 
 sys.path.insert(0, str(BACKEND))

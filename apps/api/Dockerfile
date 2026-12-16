@@ -19,7 +19,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONFAULTHANDLER=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app
+# PYTHONPATH=/app: پکیج‌های app و budget_svc برای هر فرمانی (alembic، python -m، celery) قابل import باشند (فاز ۳)
 
 WORKDIR /app
 

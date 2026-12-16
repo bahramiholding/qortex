@@ -33,7 +33,7 @@ CORE_T["audit_logs"] = [dict(name="id", type="uuid", fk=None, ondelete=None, pk=
                         dict(name="user_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),
                         dict(name="org_id", type="uuid", fk=None, ondelete=None, pk=False, nullable=True),
                         dict(name="action", type="text", fk=None, ondelete=None, pk=False, nullable=False)]
-BUDGET_T = tables([str(ROOT / "apps/budget/budget_svc/models.py")])
+BUDGET_T = tables([str(ROOT / "apps/api/budget_svc/models.py")])
 FILL = {"uuid": "gen_random_uuid()", "text": "'x'", "integer": "0", "bigint": "0", "double precision": "0", "numeric": "0",
         "boolean": "false", "timestamptz": "now()", "date": "current_date", "jsonb": "'{}'", "text[]": "'{}'", "uuid[]": "'{}'",
         "time": "'00:00'", "interval": "'0'", "bytea": "''"}

@@ -44,7 +44,7 @@ def test_one_version_everywhere():
     v = read("VERSION").strip()
     assert re.fullmatch(r"\d+\.\d+(\.\d+)?", v), v
     assert assigned_str("apps/api/app/version.py", "__version__") == v
-    assert assigned_str("apps/budget/budget_svc/__init__.py", "__version__") == v
+    assert assigned_str("apps/api/budget_svc/__init__.py", "__version__") == v
     changes = sorted(ROOT.glob("docs/changelog/CHANGES-v*-FA.md"), key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])
     assert changes and changes[-1].name == f"CHANGES-v{v}-FA.md", [p.name for p in changes[-3:]]
     assert f"{v}" in read("README.md")
@@ -55,7 +55,7 @@ def test_health_endpoints_use_the_version_constant():
     assert "from app.version import __version__" in main
     assert not re.search(r'"version"\s*:\s*"\d', main), "نسخهٔ دستی در main.py"
     assert not re.search(r'version\s*=\s*"\d', main), "نسخهٔ دستی در FastAPI(...)"
-    bud = read("apps/budget/budget_svc/main.py")
+    bud = read("apps/api/budget_svc/main.py")
     assert not re.search(r'"version"\s*:\s*"\d', bud)
 
 
@@ -67,10 +67,10 @@ def _route_body(src: str, path: str) -> str:
 
 
 def test_budget_ready_reads_its_own_version_table():
-    bud = read("apps/budget/budget_svc/main.py")
+    bud = read("apps/api/budget_svc/main.py")
     assert "SELECT version_num FROM budget_alembic_version" in bud
-    ini = read("apps/budget/alembic.ini")
-    env = read("apps/budget/alembic/env.py")
+    ini = read("apps/api/budget_alembic.ini")
+    env = read("apps/api/budget_alembic/env.py")
     assert re.search(r"^version_table\s*=\s*budget_alembic_version\s*$", ini, re.M), "alembic بودجه باید همین جدول را به کار ببرد"
     assert 'or "budget_alembic_version"' in env and "version_table=VERSION_TABLE" in env
     assert "version_table" not in read("apps/api/alembic.ini")   # هسته: جدول پیش‌فرض alembic_version
@@ -80,7 +80,7 @@ def test_budget_ready_reads_its_own_version_table():
 
 def test_public_budget_ready_reveals_no_version_or_tables():
     """مسیر /api/v1/budget/* از راه Caddy عمومی است: فقط وضعیت، بی نسخه و نام جدول."""
-    bud = read("apps/budget/budget_svc/main.py")
+    bud = read("apps/api/budget_svc/main.py")
     public = _route_body(bud, "/api/v1/budget/health/ready")
     assert '"version"' not in public and '"migration' not in public
 
@@ -96,7 +96,7 @@ def test_core_ready_reports_migration_and_is_not_public():
 
 
 def test_code_head_matches_the_real_alembic_chain():
-    for d in ("apps/api/alembic/versions", "apps/budget/alembic/versions"):
+    for d in ("apps/api/alembic/versions", "apps/api/budget_alembic/versions"):
         revs, downs = {}, set()
         for f in sorted((ROOT / d).glob("[0-9][0-9][0-9]_*.py")):
             t = f.read_text(encoding="utf-8")

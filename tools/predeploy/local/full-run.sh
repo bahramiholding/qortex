@@ -66,7 +66,7 @@ export NODE_PATH="$NM" QX_ESBUILD="$ESBUILD"
 
 # ── ۱. ایستا ────────────────────────────────────────────────────────────────
 if [[ $HAVE_RUFF == 1 ]]; then
-  step ruff 300 ruff check --select F --no-cache apps/api/app apps/api/alembic apps/api/tests_predeploy apps/budget tools
+  step ruff 300 ruff check --select F --no-cache apps/api/app apps/api/alembic apps/api/tests_predeploy apps/api/budget_svc apps/api/budget_alembic tools
 else skip ruff "ruff نصب نیست"; fi
 step secrets 300 "$PY" tools/predeploy/secret_scan.py .
 step pytest 2400 bash -c "cd apps/api && '$PY' -m pytest -q tests_predeploy -p no:cacheprovider -rs"

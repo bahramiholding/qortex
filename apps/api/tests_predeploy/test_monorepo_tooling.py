@@ -32,7 +32,7 @@ def _project(path: Path) -> dict:
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("app", ["apps/api", "apps/budget"])
+@pytest.mark.parametrize("app", ["apps/api"])   # بودجه از فاز ۳ با پین‌های apps/api
 def test_pyproject_pins_equal_requirements(app):
     proj = _project(ROOT / app / "pyproject.toml")["project"]
     assert proj["dependencies"] == _pins(ROOT / app / "requirements.txt")
@@ -46,9 +46,9 @@ def test_dev_group_equals_requirements_dev():
 
 def test_workspace_members_and_lock():
     ws = _project(ROOT / "pyproject.toml")["tool"]["uv"]["workspace"]["members"]
-    assert ws == ["apps/api", "apps/budget", "packages/qortex-core"]
+    assert ws == ["apps/api", "packages/qortex-core"]
     lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
-    for app in ("apps/api", "apps/budget"):
+    for app in ("apps/api",):
         for pin in _project(ROOT / app / "pyproject.toml")["project"]["dependencies"]:
             name, ver = re.split(r"\[[^\]]*\]==|==", pin)
             norm = re.sub(r"[-_.]+", "-", name).lower()
@@ -69,7 +69,7 @@ def _imports(py: Path) -> set[str]:
 
 @pytest.mark.parametrize("src,forbidden", [
     ("apps/api/app", {"budget_svc"}),
-    ("apps/budget/budget_svc", {"app"}),
+    ("apps/api/budget_svc", {"app"}),
     ("packages", {"app", "budget_svc"}),
 ])
 def test_apps_do_not_import_each_other(src, forbidden):

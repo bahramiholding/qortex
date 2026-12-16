@@ -26,7 +26,7 @@ test-budget:      ## آزمون‌های بودجه (درون tests_predeploy ه
 test-web:
 	cd apps/panel && npm test
 lint:
-	ruff check --select F apps/api/app apps/api/alembic apps/api/tests_predeploy apps/budget tools infra packages
+	ruff check --select F apps/api/app apps/api/alembic apps/api/tests_predeploy apps/api/budget_svc apps/api/budget_alembic tools infra packages
 typecheck:
 	cd apps/panel && npm run typecheck
 build:

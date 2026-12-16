@@ -1,4 +1,4 @@
-/* خط نظارت بودجه — منطق خالص، همتای apps/budget/budget_svc/engine/review_flow.py.
+/* خط نظارت بودجه — منطق خالص، همتای apps/api/budget_svc/engine/review_flow.py.
 
    هر قاعده‌ای که آنجا عوض شود اینجا هم باید عوض شود؛ آزمون‌های دو طرف روی همان موردهاست
    (apps/budget/tests/test_pipelines.py و apps/panel/tests/budget-flow.test.mjs).

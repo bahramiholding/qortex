@@ -42,6 +42,9 @@ def test_mount_order_is_exactly_v842():
 
 
 def test_order_matches_the_v842_source_when_git_history_is_available():
+    import shutil
+    if shutil.which("git") is None:
+        pytest.skip("git در این محیط نیست (ایمیج api)")
     r = subprocess.run(["git", "-C", str(ROOT), "show", "fce3061:backend/app/main.py"], capture_output=True, text=True)
     if r.returncode != 0:
         pytest.skip("تاریخچهٔ git در این محیط نیست")

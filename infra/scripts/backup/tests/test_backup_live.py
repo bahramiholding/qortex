@@ -108,10 +108,10 @@ def project(src: Path, passphrase=PASS) -> Path:
     d = Path(tempfile.mkdtemp(prefix="qx-bk-"))
     if (src / "infra/scripts/backup.sh").exists():   # چیدمان مونوریپو (فاز ۱): اسکریپت‌ها در infra/، پوشش‌ها در ریشه
         rels = ("backup.sh", "update.sh", "infra/scripts/backup.sh", "infra/scripts/update.sh", "VERSION", "infra/scripts/lib",
-                "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/budget/alembic/versions")
+                "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/api/budget_alembic/versions")
     else:                                            # نسخه‌های پیش از مونوریپو (مقایسه با ریشهٔ قدیمی)
         rels = ("backup.sh", "update.sh", "VERSION", "tools/lib", "tools/backup", "tools/server-status.sh",
-                "apps/api/alembic/versions", "apps/budget/alembic/versions")
+                "apps/api/alembic/versions", "apps/api/budget_alembic/versions")
     for rel in rels:
         s = src / rel
         if s.is_dir():
@@ -264,7 +264,7 @@ def main() -> int:
     print("▶ ۶. update.sh — بررسی نسخه و مهاجرت پس از به‌روزرسانی")
     want = (ROOT / "VERSION").read_text().strip()
     heads = {}
-    for k, rel in (("core", "apps/api/alembic/versions"), ("budget", "apps/budget/alembic/versions")):
+    for k, rel in (("core", "apps/api/alembic/versions"), ("budget", "apps/api/budget_alembic/versions")):
         r = subprocess.run(["bash", "-c", f". infra/scripts/lib/qx-env.sh; qx_code_head {rel}"], cwd=ROOT, capture_output=True, text=True)
         heads[k] = r.stdout.strip()
     check(f"سرِ مهاجرت کد خوانده شد (هسته {CORE_HEAD[:3]}، بودجه 027)", heads["core"] == CORE_HEAD and heads["budget"].startswith("027_"),

@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from openpyxl import load_workbook
 
-BUDGET_ROOT = Path(__file__).resolve().parents[3] / "apps" / "budget"
+BUDGET_ROOT = Path(__file__).resolve().parents[3] / "apps" / "api"
 OUT = Path(os.environ.get("QX_TEST_OUT", Path(__file__).parent / "out"))
 OUT.mkdir(parents=True, exist_ok=True)
 

@@ -200,8 +200,8 @@ def main() -> int:
     schema_files = sorted((ROOT / "apps/api/app/schemas").glob("*.py")) + sorted((ROOT / "apps/api/app/routers").rglob("*.py"))
     models = collect_models(schema_files)
     routes = collect_routes(sorted((ROOT / "apps/api/app/routers").rglob("*.py")), "", models)
-    bmodels = collect_models([ROOT / "apps/budget/budget_svc/routers.py", ROOT / "apps/budget/budget_svc/budget_schema.py"])
-    for r in collect_routes([ROOT / "apps/budget/budget_svc/routers.py"], "", bmodels):
+    bmodels = collect_models([ROOT / "apps/api/budget_svc/routers.py", ROOT / "apps/api/budget_svc/budget_schema.py"])
+    for r in collect_routes([ROOT / "apps/api/budget_svc/routers.py"], "", bmodels):
         r["path"] = r["path"].removeprefix("/api/v1")
         routes.append(r)
     for r in routes:

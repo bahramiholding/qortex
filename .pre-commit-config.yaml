@@ -6,7 +6,7 @@ repos:
     hooks:
       - id: ruff
         args: ["--select", "F", "--no-cache"]
-        files: ^(apps/api/(app|alembic|tests_predeploy)|apps/budget|tools|infra|packages)/
+        files: ^(apps/api/(app|alembic|tests_predeploy|budget_svc|budget_alembic)|tools|infra|packages)/
   - repo: local
     hooks:
       - id: secret-scan

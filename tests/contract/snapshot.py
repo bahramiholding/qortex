@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SNAP = Path(__file__).with_name("snapshots")
 BACKEND = ROOT / "apps" / "api"
-BUDGET = ROOT / "apps" / "budget"
+BUDGET = ROOT / "apps" / "api"   # budget_svc درون ایمیج api (پلن بازسازی، فاز ۳)
 
 
 def _dump(name: str, data) -> Path:

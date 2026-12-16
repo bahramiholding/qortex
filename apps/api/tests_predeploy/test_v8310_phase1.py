@@ -126,7 +126,7 @@ def test_containers_no_new_privileges_and_app_services_drop_all_caps():
 
     comp = yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
     app_images = {"api": "apps/api/Dockerfile", "worker": "apps/api/Dockerfile", "beat": "apps/api/Dockerfile",
-                  "budget": "apps/budget/Dockerfile", "web": "apps/panel/Dockerfile"}
+                  "budget": "apps/api/Dockerfile", "web": "apps/panel/Dockerfile"}
     for name, svc in comp.items():
         assert svc.get("security_opt") == ["no-new-privileges:true"], name
         assert not svc.get("privileged") and svc.get("user") in (None,), name
@@ -171,7 +171,7 @@ def test_correlation_id_header_is_validated_core_and_budget():
     assert "correlation_id: Mapped[str | None] = mapped_column(String(36))" in au and c.MAX_LEN == 36
     # لایهٔ سنجهٔ هسته و بودجه (بیرونی‌ترین لایه) هم همان قاعده را دارد — اجرای واقعی ASGI
     import asyncio
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         ml = _load_pure(rel, "qx_ml_" + rel.split("/")[0])
         seen: dict = {}
 
@@ -388,7 +388,7 @@ STACK = "infra/monitoring"
 def test_metrics_route_label_is_bounded_and_worker_labelled():
     import asyncio
     import re
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         ml = _load_pure(rel, "qx_ml2_" + rel.split("/")[0])
         ml.HTTP_REQUESTS._v.clear()
 
@@ -431,7 +431,7 @@ def _stack_yaml(rel: str):
 def _defined_qortex_metrics() -> set[str]:
     import re
     names = {"qortex_process_start_time_seconds"}
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         for kind, name in re.findall(r'= (Counter|Histogram)\("([a-z_]+)"', read(rel)):
             names |= {name} if kind == "Counter" else {f"{name}_bucket", f"{name}_count", f"{name}_sum"}
     return names

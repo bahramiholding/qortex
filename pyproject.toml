@@ -1,6 +1,5 @@
 # مونوریپوی کورتکس پلاس — uv workspace ریشه (پلن بازسازی، فاز ۱؛ docs/restructure-plan.md)
 #   uv sync --package qortex-api --group dev      محیط API هسته
-#   uv sync --package qortex-budget               محیط سرویس بودجه (تا فاز ۳ که ماژول API می‌شود)
 # ایمیج‌های تولید هنوز از requirements.txt هر اپ ساخته می‌شوند؛ آزمون test_monorepo_tooling برابری پین‌ها را می‌سنجد.
 [project]
 name = "qortex-mono"
@@ -9,8 +8,7 @@ requires-python = ">=3.13"
 
 [tool.uv]
 package = false
-# هسته asyncpg==0.30.0 و بودجه asyncpg==0.32.0 دارد (همان که امروز در هر ایمیج نصب است)؛ در فاز ۳ یکی می‌شوند.
-conflicts = [[{ package = "qortex-api" }, { package = "qortex-budget" }]]
+# فاز ۳: بودجه درون ایمیج api با همان پین‌های apps/api/requirements.txt اجرا می‌شود (asyncpg 0.30.0 برای هر دو).
 
 [tool.uv.workspace]
-members = ["apps/api", "apps/budget", "packages/qortex-core"]
+members = ["apps/api", "packages/qortex-core"]
