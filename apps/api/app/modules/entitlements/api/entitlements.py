@@ -13,7 +13,8 @@ from app.core.audit import AuditService
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError, ValidationError
 from app.core.security import CurrentUser, get_current_user
-from app.models.addon_rates import AddOnRates
+from app.modules.entitlements.models.addon_rates import AddOnRates
+from app.modules.entitlements.repositories import addon_rates_repository as rates_repo
 from app.models.licensing import License, PurchaseRequest
 from app.services.entitlements import DEFAULT_RATES, budget_rates, budget_units, price_cart
 from app.services import entitlement_guard
@@ -62,7 +63,7 @@ RatesIn.model_rebuild()
 
 
 async def _load_rates(db: AsyncSession) -> dict[str, Any]:
-    row = (await db.execute(select(AddOnRates).limit(1))).scalar_one_or_none()
+    row = await rates_repo.get(db)
     if row is None:
         return {**DEFAULT_RATES, "budget": budget_rates(DEFAULT_RATES)}
     return {
@@ -103,10 +104,10 @@ async def write_rates(
     if user.role != "super_admin":
         raise ForbiddenError("فقط مدیر پلتفرم می‌تواند نرخ افزودنی‌ها را تغییر دهد.")
 
-    row = (await db.execute(select(AddOnRates).limit(1))).scalar_one_or_none()
+    row = await rates_repo.get(db)
     if row is None:
         row = AddOnRates(id=1)
-        db.add(row)
+        rates_repo.add(db, row)
 
     row.proposal_rate = payload.proposal
     row.user_rate = payload.user
