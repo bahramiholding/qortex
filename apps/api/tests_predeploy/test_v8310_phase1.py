@@ -6,7 +6,7 @@
 """
 from __future__ import annotations
 
-from _src import source  # v8.4.0: فایل تکی یا بستهٔ تفکیک‌شده
+from _src import resolve, source  # v8.4.0: فایل تکی یا بستهٔ تفکیک‌شده
 import ast
 import importlib.util
 import os
@@ -149,7 +149,7 @@ def test_containers_no_new_privileges_and_app_services_drop_all_caps():
 
 # ───────────────────────── شناسهٔ درخواست و لاگ ممیزی
 def _load_pure(rel: str, name: str):
-    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    spec = importlib.util.spec_from_file_location(name, resolve(ROOT / rel))   # restructure: follow a module alias
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)  # type: ignore[union-attr]
     return m
