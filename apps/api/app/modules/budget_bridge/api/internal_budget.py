@@ -20,9 +20,10 @@ from app.core.audit import AuditService
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import CurrentUser, get_current_user
-from app.models.platform_toggles import PlatformToggles, feature_enabled
-from app.models.user import Organization, User
-from app.models.user_management import Alert, OrgDepartment
+from app.models.platform_toggles import feature_enabled
+from app.models.user import User
+from app.models.user_management import Alert
+from app.modules.budget_bridge.repositories import bridge_repository as repo
 from app.services.entitlement_guard import load_entitlement
 
 FEATURE_KEY = "budget"
@@ -102,18 +103,18 @@ async def user_context(
     user: CurrentUser = Depends(acting_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    row = (await db.execute(select(User).where(User.id == user.user_id))).scalar_one()
+    row = await repo.get_user(db, user.user_id)
     org = None
     departments: list[dict[str, Any]] = []
     if row.org_id:
-        o = (await db.execute(select(Organization).where(Organization.id == row.org_id))).scalar_one_or_none()
+        o = await repo.get_organization(db, row.org_id)
         if o is not None:
             org = {"id": str(o.id), "name": o.name, "is_active": bool(o.is_active)}
-        deps = (await db.execute(select(OrgDepartment).where(OrgDepartment.org_id == row.org_id))).scalars().all()
+        deps = await repo.departments_of(db, row.org_id)
         departments = [{"id": str(d.id), "name": d.name,
                         "parent_id": str(d.parent_id) if d.parent_id else None} for d in deps]
 
-    toggles = (await db.execute(select(PlatformToggles).limit(1))).scalar_one_or_none()
+    toggles = await repo.platform_toggles(db)
     platform_on = feature_enabled(toggles, FEATURE_KEY)
 
     ent = await load_entitlement(db, row.org_id, row.role)
@@ -264,9 +265,7 @@ async def org_users(
 ) -> dict[str, Any]:
     if not user.org_id:
         return {"users": []}
-    rows = (await db.execute(
-        select(User).where(User.org_id == user.org_id, User.is_active == True)
-    )).scalars().all()
+    rows = await repo.active_users_in_org(db, user.org_id)
     return {"users": [{"id": str(u.id), "full_name": u.full_name, "email": u.email, "role": u.role}
                       for u in rows]}
 
@@ -340,13 +339,11 @@ async def _record_budget_event(payload: BudgetEvent, request: Request, db: Async
     delivered = 0
     if payload.notify:
         ids = {n.user_id for n in payload.notify}
-        same_org = set((await db.execute(
-            select(User.id).where(User.id.in_(ids), User.org_id == payload.org_id, User.is_active == True)
-        )).scalars().all())
+        same_org = await repo.active_ids_in_org(db, ids, payload.org_id)
         for n in payload.notify:
             if n.user_id not in same_org:
                 continue
-            db.add(Alert(user_id=n.user_id, org_id=payload.org_id, alert_type="budget",
+            repo.add(db, Alert(user_id=n.user_id, org_id=payload.org_id, alert_type="budget",
                          title=n.title, body=n.body, severity=n.severity))
             delivered += 1
         await db.commit()
