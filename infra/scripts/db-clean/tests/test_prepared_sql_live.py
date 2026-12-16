@@ -28,7 +28,7 @@ import sys
 import types
 from pathlib import Path
 
-ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[3]
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[4]
 HOST, PORT = os.environ.get("PGHOST", "localhost"), int(os.environ.get("PGPORT", "5432"))
 USER, PW, DB = os.environ.get("PGUSER", "postgres"), os.environ.get("PGPASSWORD", ""), os.environ.get("PGDATABASE", "postgres")
 MULTI = "cannot insert multiple commands into a prepared statement"
@@ -141,7 +141,7 @@ def load_static_extractor():
         stub.skip = stub.raises = lambda *a, **k: None  # type: ignore[attr-defined]
         sys.modules["pytest"] = stub
     spec = importlib.util.spec_from_file_location(
-        "v82", Path(__file__).resolve().parents[3] / "backend/tests_predeploy/test_v82_deploy.py")
+        "v82", Path(__file__).resolve().parents[4] / "backend/tests_predeploy/test_v82_deploy.py")
     m = importlib.util.module_from_spec(spec)
     sys.modules["v82"] = m                 # dataclass ماژول را در sys.modules می‌خواهد
     spec.loader.exec_module(m)  # type: ignore[union-attr]

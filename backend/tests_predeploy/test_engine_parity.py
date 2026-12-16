@@ -13,7 +13,7 @@ import pytest
 from app.services.finance_engine import compute_detailed_kpis
 from data.business_plan_draft import DRAFT
 
-FRONT = Path(__file__).resolve().parents[2] / "frontend" / "src"
+FRONT = Path(__file__).resolve().parents[2] / "apps/panel" / "src"
 
 
 def test_ts_and_python_engines_match(tmp_path):

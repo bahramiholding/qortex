@@ -132,8 +132,8 @@ def main() -> int:
 
     # فرانت: متن‌ها با پارسر TypeScript و واژه‌نامهٔ واقعی فرانت (tools/predeploy/i18n_fe_check.mts)
     js = ROOT / "tools/predeploy/i18n_fe_check.mts"
-    tsx = os.environ.get("QX_TSX", "tsx").split()        # CI: QX_TSX="npx --yes tsx" و QX_TS_NM=frontend/node_modules
-    out = subprocess.run([*tsx, str(js), str(ROOT / "frontend"), *FRONTEND], cwd=ROOT / "frontend", capture_output=True, text=True)
+    tsx = os.environ.get("QX_TSX", "tsx").split()        # CI: QX_TSX="npx --yes tsx" و QX_TS_NM=apps/panel/node_modules
+    out = subprocess.run([*tsx, str(js), str(ROOT / "apps/panel"), *FRONTEND], cwd=ROOT / "apps/panel", capture_output=True, text=True)
     if out.returncode:
         print(out.stderr[-2000:])
         return 2

@@ -9,7 +9,7 @@ import pytest
 from app.services.terms_source import DEFAULT_VERSION, current_terms, fingerprint, validate_terms_version
 
 BACK = Path(__file__).resolve().parents[1]
-FRONT = BACK.parent / "frontend" / "src"
+FRONT = BACK.parent / "apps/panel" / "src"
 
 CMS = {"legal": [
     {"slug": "privacy", "title": "حریم خصوصی", "sections": [{"title": "a", "body": "b"}]},

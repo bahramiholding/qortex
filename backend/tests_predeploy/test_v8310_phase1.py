@@ -126,7 +126,7 @@ def test_containers_no_new_privileges_and_app_services_drop_all_caps():
 
     comp = yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
     app_images = {"api": "backend/Dockerfile", "worker": "backend/Dockerfile", "beat": "backend/Dockerfile",
-                  "budget": "services/budget/Dockerfile", "web": "frontend/Dockerfile"}
+                  "budget": "services/budget/Dockerfile", "web": "apps/panel/Dockerfile"}
     for name, svc in comp.items():
         assert svc.get("security_opt") == ["no-new-privileges:true"], name
         assert not svc.get("privileged") and svc.get("user") in (None,), name
@@ -370,13 +370,13 @@ def test_ai_service_never_calls_openai_when_org_disallows(monkeypatch):
 
 
 def test_frontend_handles_org_mfa_reason():
-    client = read("frontend/src/lib/api/client.ts")
+    client = read("apps/panel/src/lib/api/client.ts")
     assert "'org-setup-required'" in client and "MfaReason" in client
-    shell = read("frontend/src/components/shell/AppShell.tsx")
+    shell = read("apps/panel/src/components/shell/AppShell.tsx")
     assert "mfa=${reason === 'org' ? 'org' : 'required'}" in shell or "reason==='org'?'org':'required'" in shell.replace(" ", "")
-    card = read("frontend/src/components/account/OrgSecuritySettings.tsx")
+    card = read("apps/panel/src/components/account/OrgSecuritySettings.tsx")
     assert "/security-settings" in card and 'data-testid="org-security"' in card
-    settings_page = read("frontend/src/app/(console)/app/settings/page.tsx")
+    settings_page = read("apps/panel/src/app/(console)/app/settings/page.tsx")
     assert "force2fa-live-note" in settings_page, "کلید محلیِ «اجبار ۲FA» در حالت سرور جای خود را به راهنما داده است"
 
 
@@ -500,7 +500,7 @@ def test_monitoring_stack_is_separate_hardened_and_quiet():
     import json
     import re
     c = _stack_yaml("docker-compose.monitoring.yml")
-    prod = _stack_yaml("../../../docker-compose.prod.yml")
+    prod = _stack_yaml("../compose/docker-compose.prod.yml")
     assert c["name"] == "qortex-monitoring" and not set(c["services"]) & set(prod["services"]), "سرویس مشترک با تولید"
     assert c["networks"]["app"]["external"] is True
     raw = read(f"{STACK}/docker-compose.monitoring.yml")

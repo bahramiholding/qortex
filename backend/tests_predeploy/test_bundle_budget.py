@@ -15,7 +15,7 @@ BUDGET_KB = {"login": 60, "site": 30, "dashboard": 100, "wizard": 120, "shell": 
 
 def test_initial_bundles_within_budget():
     esb = os.environ.get("QX_ESBUILD") or shutil.which("esbuild")
-    if not (shutil.which("node") and esb and SCRIPT.exists() and (ROOT / "frontend/src").exists()):
+    if not (shutil.which("node") and esb and SCRIPT.exists() and (ROOT / "apps/panel/src").exists()):
         pytest.skip("node/esbuild یا frontend در دسترس نیست")
     nm = str(Path(esb).resolve().parents[2]) if "node_modules" in str(Path(esb).resolve()) else os.environ.get("QX_TOOLS_NM", "")
     env = {**os.environ, **({"QX_TOOLS_NM": nm} if nm else {})}

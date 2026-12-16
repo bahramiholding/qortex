@@ -157,7 +157,7 @@ def test_migration_034_indexes_match_models_and_chain():
 
 # ───────────────────────── QX-SEC-04
 def test_next_image_optimizer_is_not_an_open_proxy():
-    cfg = read("frontend/next.config.mjs")
+    cfg = read("apps/panel/next.config.mjs")
     assert "hostname: '**'" not in cfg and 'hostname: "**"' not in cfg
     assert re.search(r"images:\s*\{\s*remotePatterns:\s*\[\s*\]", cfg)
 
@@ -263,7 +263,7 @@ def test_deploy_verifies_ssh_host_key_when_configured():
 
 
 def test_frontend_build_does_not_silently_skip_lockfile():
-    df = read("frontend/Dockerfile")
+    df = read("apps/panel/Dockerfile")
     assert "npm ci 2>/dev/null ||" not in df and "npm ci --omit=dev 2>/dev/null ||" not in df
 
 

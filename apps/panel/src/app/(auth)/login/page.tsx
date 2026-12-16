@@ -163,7 +163,7 @@ function LoginInner() {
     const phone = normalizeIranMobile(mobile);
     if (!phone) { setError(MOBILE_ERROR); return; }
 
-    if (authMode === 'mock') {   // دمو: کد روی صفحه (این حالت در تصویر تولید ساخته نمی‌شود — frontend/Dockerfile)
+    if (authMode === 'mock') {   // دمو: کد روی صفحه (این حالت در تصویر تولید ساخته نمی‌شود — apps/panel/Dockerfile)
       const user = (db.users ?? []).find((u: AuthUser) => normalizeIranMobile(u.mobile ?? '') === phone);
       if (!user) { setError('کاربری با این شماره ثبت نشده است.'); return; }
       const c = genOtp();

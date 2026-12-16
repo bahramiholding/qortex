@@ -37,7 +37,7 @@ def npv_of(cash_flows: Iterable[float], rate: float) -> float:
 # نقاط آزمون برای یافتن بازه‌ای که NPV در آن تغییر علامت می‌دهد. پیش‌تر فقط [-۹۰٪، ۵۰۰٪] جست‌وجو می‌شد و
 # طرحِ به‌شدت زیان‌ده (IRR زیر -۹۰٪) یا بسیار سودآور (بالای ۵۰۰٪) «IRR = ۰» می‌گرفت که هم غلط بود و هم
 # با طرح سربه‌سر اشتباه می‌شد. حالا تا ‎-99.99٪‎ و ‎+۱۰۰ میلیون٪‎ جست‌وجو می‌شود و اگر IRR تعریف نشود None
-# (در فرانت null) برمی‌گردد. هم‌تراز با frontend/src/lib/engine/finance.ts — همان نقاط و همان تعداد تکرار.
+# (در فرانت null) برمی‌گردد. هم‌تراز با apps/panel/src/lib/engine/finance.ts — همان نقاط و همان تعداد تکرار.
 IRR_GRID: tuple[float, ...] = (
     -0.9999, -0.999, -0.99, -0.95, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0.0,
     0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0, 20.0, 50.0,
@@ -126,7 +126,7 @@ def compute_investment(w: dict[str, Any]) -> dict[str, float]:
 def compute_detailed_kpis(w: dict[str, Any]) -> dict[str, Any]:
     a = w.get("assumptions") or {}
     # فیلد فرم و اکسل «projectLifetimeYears» است؛ قبلاً فقط «projectLifeYears» خوانده می‌شد و عمرِ
-    # واردشده نادیده می‌ماند. هم‌تراز با frontend/src/lib/engine/finance.ts.
+    # واردشده نادیده می‌ماند. هم‌تراز با apps/panel/src/lib/engine/finance.ts.
     life = _n(a.get("projectLifetimeYears")) or _n(a.get("projectLifeYears"))
     years = max(1, min(15, round(life or DEFAULT_YEARS)))
     util_default = [DEFAULT_UTILIZATION[i] if i < len(DEFAULT_UTILIZATION) else 1.0 for i in range(years)]
@@ -217,7 +217,7 @@ def compute_detailed_kpis(w: dict[str, Any]) -> dict[str, Any]:
     bep = (fixed_100 / contribution_100) * 100 if contribution_100 > 0 else None
 
     # سال عادی به قیمت ثابت (ظرفیت کامل، بدون تورم) — نه سود آخرین سالِ تورم‌خورده که دورهٔ بازگشت
-    # را چند ماه نشان می‌داد. هم‌تراز با frontend/src/lib/engine/finance.ts.
+    # را چند ماه نشان می‌داد. هم‌تراز با apps/panel/src/lib/engine/finance.ts.
     steady_net = revenue_100 - variable_100 - fixed_100
     ror = round(((steady_net * MILLION) / invest_rial) * 100, 1) if invest_rial > 0 else 0.0
     pbp = round((invest_rial / (steady_net * MILLION)) * 12, 1) if steady_net > 0 else None

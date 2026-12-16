@@ -15,7 +15,7 @@ import math
 import re
 from typing import Any
 
-# = frontend/src/lib/generated/seed.ts › validationRules (آزمون برابری مراقب است)
+# = apps/panel/src/lib/generated/seed.ts › validationRules (آزمون برابری مراقب است)
 DEFAULT_RULES: tuple[dict, ...] = (
     {"id": "vr1", "code": "title.required", "label": "عنوان طرح الزامی است", "field": "general.title", "check": "required", "severity": "error", "isActive": True, "hint": "مرحله ۱ — مشخصات کلی", "step": 1},
     {"id": "vr2", "code": "summary.minWords", "label": "خلاصه مدیریتی حداقل ۵۰ کلمه باشد", "field": "general.execSummary", "check": "minWords", "param": 50, "severity": "warning", "isActive": True, "hint": "مرحله ۱ — خلاصه مدیریتی", "step": 1},
@@ -29,7 +29,7 @@ DEFAULT_RULES: tuple[dict, ...] = (
     {"id": "vr10", "code": "npv.nonNegative", "label": "NPV منفی — طرح در نرخ تنزیل فعلی توجیه اقتصادی ندارد", "field": "__kpi.npv", "check": "gte", "param": 0, "severity": "warning", "isActive": True, "hint": "مرحله ۱۹ — فرضیات مالی", "step": 19},
 )
 
-# = فیلدهای نوع «درصد» WIZ_STEPS (frontend/src/lib/generated/wizard-schema.ts)
+# = فیلدهای نوع «درصد» WIZ_STEPS (apps/panel/src/lib/generated/wizard-schema.ts)
 PERCENT_FIELDS = frozenset({
     "assumptions.costRatio",
     "assumptions.discount",

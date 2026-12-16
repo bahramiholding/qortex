@@ -79,9 +79,9 @@ app/services/org_structure_rules.py,app/services/org_hierarchy_rules.py,app/serv
 ../services/budget/budget_svc/engine/money.py,../services/budget/budget_svc/engine/review_flow.py"
 step coverage 2400 bash -c "cd backend && PYTHONPATH=../tools/predeploy QX_COV='$COV_TARGETS' QX_COV_JSON='$OUT/coverage.json' '$PY' -m pytest -q tests_predeploy -p coverage_lite -p no:cacheprovider"
 if [[ $HAVE_NODE == 1 ]]; then
-  step fe 600 bash -c "cd frontend && for t in auth-client sms-auth no-demo-data; do echo \"## \$t\"; '$TSX' tests_predeploy/\$t.test.mts || exit 1; done"
-  step contract 600 bash -c "cd frontend && node ../tools/predeploy/contract/extract_frontend.mjs src '$NM' > '$OUT/fe-calls.json' && '$PY' ../tools/predeploy/contract/check_contract.py '$OUT/fe-calls.json'"
-  step i18n_audit 600 bash -c "cd frontend && QX_TS_NM='$NM' '$PY' ../tools/predeploy/i18n_auth_audit.py"
+  step fe 600 bash -c "cd apps/panel && for t in auth-client sms-auth no-demo-data; do echo \"## \$t\"; '$TSX' tests_predeploy/\$t.test.mts || exit 1; done"
+  step contract 600 bash -c "cd apps/panel && node ../../tools/predeploy/contract/extract_frontend.mjs src '$NM' > '$OUT/fe-calls.json' && '$PY' ../../tools/predeploy/contract/check_contract.py '$OUT/fe-calls.json'"
+  step i18n_audit 600 bash -c "cd apps/panel && QX_TS_NM='$NM' '$PY' ../../tools/predeploy/i18n_auth_audit.py"
   step bundle 900 node tools/predeploy/bundle-size.mjs
 else for s in fe contract i18n_audit bundle; do skip $s "Node/esbuild/tsx نیست"; done; fi
 
@@ -108,7 +108,7 @@ else skip healthlive "Redis نیست"; fi
 # ── ۳. مرورگر ───────────────────────────────────────────────────────────────
 if [[ $HAVE_NODE == 1 && $HAVE_PW == 1 ]]; then
   BENV=(env QX_TOOLS_NM="$NM" QX_REACT_NM="$NM")
-  step build_api 900 "${BENV[@]}" QX_DATA_MODE=api QX_OUT="$OUT/dist-api" node tools/predeploy/app-e2e/build.mjs frontend
+  step build_api 900 "${BENV[@]}" QX_DATA_MODE=api QX_OUT="$OUT/dist-api" node tools/predeploy/app-e2e/build.mjs apps/panel
   ROUTES="$ROOT/tools/predeploy/app-e2e/src/routes.gen.tsx"
   "$PY" tools/predeploy/fixtures/make_fixtures.py "$OUT/fixtures" >/dev/null 2>&1 || cp tools/predeploy/fixtures/*.json "$OUT/fixtures/" 2>/dev/null
   A="$OUT/dist-api"
@@ -119,7 +119,7 @@ if [[ $HAVE_NODE == 1 && $HAVE_PW == 1 ]]; then
   step apidemo 1800 "$PY" tools/predeploy/auth-e2e/api_demo_sweep.py "$A" "$OUT/fixtures/needles.json" "$ROUTES" "$SHOTS/apidemo"
   step ensweep 1800 "$PY" tools/predeploy/auth-e2e/en_sweep.py "$A" "$ROUTES" "$SHOTS/ensweep"
   step mobile 2400 "$PY" tools/predeploy/auth-e2e/mobile_sweep.py "$A" "$ROUTES" "$SHOTS/mobile" --shots
-  step build_mock 900 "${BENV[@]}" QX_DATA_MODE=mock QX_OUT="$OUT/dist-mock" node tools/predeploy/app-e2e/build.mjs frontend
+  step build_mock 900 "${BENV[@]}" QX_DATA_MODE=mock QX_OUT="$OUT/dist-mock" node tools/predeploy/app-e2e/build.mjs apps/panel
   if want e2e_full || want demo_sms || want sweep; then
     "$PY" tools/predeploy/app-e2e/serve.py "$OUT/dist-mock" 8790 >/dev/null 2>&1 & PIDS+=($!)
     "$PY" tools/predeploy/app-e2e/serve.py "$OUT/dist-mock" 8791 >/dev/null 2>&1 & PIDS+=($!)

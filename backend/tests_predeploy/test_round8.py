@@ -17,7 +17,7 @@ from app.services.entitlements import DEFAULT_RATES, apply_purchase, budget_rate
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "backend" / "app"
-FRONT = ROOT / "frontend" / "src"
+FRONT = ROOT / "apps/panel" / "src"
 
 
 def _fn(path: Path, name: str, env: dict):

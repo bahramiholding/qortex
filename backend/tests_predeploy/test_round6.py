@@ -8,7 +8,7 @@ import pytest
 
 BACK = Path(__file__).resolve().parents[1]
 ROOT = BACK.parent
-FRONT = ROOT / "frontend" / "src"
+FRONT = ROOT / "apps/panel" / "src"
 
 # هر چیزی که مسیر بازیابی یا پیکربندی سرور را به کاربر نشان دهد
 LEAK = re.compile(r"SECRET_KEY|PREVIOUS_SECRET|python3? -m|app\.tools|reset_2fa|check_keys|backend/\.env|\.env\b|sudo |"

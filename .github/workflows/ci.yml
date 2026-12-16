@@ -40,7 +40,7 @@ jobs:
         run: |
           docker run --rm --entrypoint sh \
             -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
-            -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
+            -v "$PWD/backend:/backend:ro" -v "$PWD/apps/panel:/apps/panel:ro" -v "$PWD/tools:/tools:ro" \
             -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
             -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
             'pip install -q -r /backend/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
@@ -224,7 +224,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: frontend
+        working-directory: apps/panel
     env:
       NEXT_PUBLIC_DATA_MODE: api
       NEXT_PUBLIC_API_BASE: /api/v1
@@ -235,7 +235,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: apps/panel/package-lock.json
       - run: npm ci
       - name: بررسی نوع‌ها
         run: npm run typecheck
@@ -249,13 +249,13 @@ jobs:
         run: npx --yes tsx tests_predeploy/no-demo-data.test.mts
       - name: قرارداد فرانت ↔ بک‌اند — هر درخواست فرانت به مسیر و فیلدهای واقعی سرور می‌رسد (v8.3.2)
         run: |
-          node ../tools/predeploy/contract/extract_frontend.mjs src node_modules > /tmp/fe-calls.json
-          python3 ../tools/predeploy/contract/check_contract.py /tmp/fe-calls.json
+          node ../../tools/predeploy/contract/extract_frontend.mjs src node_modules > /tmp/fe-calls.json
+          python3 ../../tools/predeploy/contract/check_contract.py /tmp/fe-calls.json
       - name: زبان پیام‌های ثبت‌نام، ورود، پیامک و بازیابی — فارسی/انگلیسی کامل (v8.3.2)
         env:
           QX_TSX: npx --yes tsx
-          QX_TS_NM: ${{ github.workspace }}/frontend/node_modules
-        run: python3 ../tools/predeploy/i18n_auth_audit.py
+          QX_TS_NM: ${{ github.workspace }}/apps/panel/node_modules
+        run: python3 ../../tools/predeploy/i18n_auth_audit.py
 
   security:
     name: جست‌وجوی رمز لو رفته

@@ -25,7 +25,7 @@ from _src import source
 BACK = Path(__file__).resolve().parents[1]
 APP = BACK / "app"
 ROOT = BACK.parent
-FE = ROOT / "frontend" / "src"
+FE = ROOT / "apps/panel" / "src"
 
 
 def _func(rel: str, name: str):

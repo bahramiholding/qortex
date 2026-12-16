@@ -20,7 +20,7 @@ import pytest
 BACK = Path(__file__).resolve().parents[1]
 APP = BACK / "app"
 ROOT = BACK.parent
-FRONT = ROOT / "frontend" / "src"
+FRONT = ROOT / "apps/panel" / "src"
 
 
 def read(rel: str) -> str:
@@ -163,9 +163,9 @@ def test_totp_paths_normalize_digits():
     assert k < second.index("totp_replay.claim(")
     reset = read("backend/app/routers/password_reset.py")
     assert '@field_validator("code", mode="before")' in reset and 'pattern=r"^[0-9]{6}$"' in reset
-    fe = read("frontend/src/components/account/AccountSecurityLive.tsx")
+    fe = read("apps/panel/src/components/account/AccountSecurityLive.tsx")
     assert fe.count("normalizeOtp(") >= 3
-    assert "totpCode: normalizeOtp(code)" in read("frontend/src/app/(auth)/login/page.tsx")
+    assert "totpCode: normalizeOtp(code)" in read("apps/panel/src/app/(auth)/login/page.tsx")
 
 
 # ── Y05: ایمیل دعوت بی‌حساسیت به حروف بزرگ و کوچک ─────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ def test_password_cap_matches_bcrypt():
 
 def test_password_cap_frontend_matches_backend(tmp_path):
     from app.core.password_policy import password_issues
-    assert "if (new TextEncoder().encode(pw ?? '').length > 72) out.push('حداکثر ۷۲ نویسه');" in read("frontend/src/lib/auth.ts")
+    assert "if (new TextEncoder().encode(pw ?? '').length > 72) out.push('حداکثر ۷۲ نویسه');" in read("apps/panel/src/lib/auth.ts")
     node, esb = shutil.which("node"), os.environ.get("QX_ESBUILD") or shutil.which("esbuild")
     if not (node and esb):
         pytest.skip("node/esbuild در دسترس نیست")
@@ -214,7 +214,7 @@ LOCAL_ONLY = ("sessionMinutes", "maxLoginAttempts", "lockMinutes", "auditRetenti
 
 
 def test_settings_live_mode_shows_server_values_only():
-    page = read("frontend/src/app/(console)/app/settings/page.tsx")
+    page = read("apps/panel/src/app/(console)/app/settings/page.tsx")
     sysset = page[page.index("function SystemSettings()"):]
     assert "api.get<ServerPolicy>('/platform/effective-settings')" in sysset and 'data-testid="server-policy"' in sysset
     assert "const live = DATA_MODE === 'api';" in sysset

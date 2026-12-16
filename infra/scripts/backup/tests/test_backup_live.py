@@ -31,7 +31,7 @@ import threading
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 # سرِ مهاجرت هسته از خود کد (با افزودن مهاجرت تازه، آزمون به‌روز نمی‌خواهد)
 # قابلیت‌های v8.3.8: روی نسخه‌های قدیمی‌تر (در چک‌لیست پسرفت) این بخش‌ها «—» است، نه ✗ —
 # نبودِ خودِ قابلیت در آن نسخه‌ها را موارد Q چک‌لیست نشان می‌دهند.

@@ -12,15 +12,15 @@ venv/
 next-env.d.ts
 .DS_Store
 demo/.tmp/
-frontend/.i18n-report.json
+apps/panel/.i18n-report.json
 backup-*.sql
 
 # ورودی‌های میانی codegen — با tools/extract-sources.cjs بازتولید می‌شوند
-frontend/.codegen-cache/
+apps/panel/.codegen-cache/
 
 # Playwright — مرورگر از سیستم می‌آید، دانلود جدا نمی‌کند
-frontend/test-results/
-frontend/playwright-report/
+apps/panel/test-results/
+apps/panel/playwright-report/
 
 # لاگ زمان اجرا — با هر اجرا عوض می‌شود و کامیت الکی می‌سازد
 backend/logs/

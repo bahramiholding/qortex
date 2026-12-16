@@ -6,7 +6,7 @@
 
 | پوشه | چیست |
 | --- | --- |
-| `frontend/` | سایت معرفی و کنسول (Next.js 15) |
+| `apps/panel/` | سایت معرفی و کنسول (Next.js 15) |
 | `backend/` | سرویس اصلی (FastAPI، PostgreSQL، Redis، Celery) و مهاجرت‌های Alembic |
 | `services/budget/` | ریزسرویس بودجهٔ سالانه |
 | `tools/predeploy/` | آزمون‌های پیش از استقرار، اسکرین‌شات و `run-all.sh` |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """قرارداد فرانت ↔ بک‌اند: آیا هر درخواستِ فرانت به یک مسیر واقعی سرور می‌رسد و همان فیلدها را می‌فرستد؟
 
-  node tools/predeploy/contract/extract_frontend.mjs frontend/src > /tmp/fe.json
+  node tools/predeploy/contract/extract_frontend.mjs apps/panel/src > /tmp/fe.json
   python3 tools/predeploy/contract/check_contract.py /tmp/fe.json [--only auth] [--json out.json]
 
 بی‌نیاز به نصب FastAPI: مسیرها و مدل‌های Pydantic با AST از کد خوانده می‌شوند.

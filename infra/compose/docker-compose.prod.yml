@@ -164,7 +164,7 @@ services:
 
   web:
     build:
-      context: ./frontend
+      context: ./apps/panel
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_BASE: ${PUBLIC_API_BASE:-/api/v1}
@@ -178,7 +178,7 @@ services:
       INTERNAL_API_BASE: http://api:8000/api/v1
       NEXT_PUBLIC_DATA_MODE: api
       # v8.2: Docker، HOSTNAME را شناسهٔ کانتینر می‌گذارد و Next.js فقط روی IP داخلی کانتینر گوش می‌داد
-      # (healthcheck روی 127.0.0.1 با ECONNREFUSED می‌افتاد). همین مقدار در frontend/Dockerfile هم هست.
+      # (healthcheck روی 127.0.0.1 با ECONNREFUSED می‌افتاد). همین مقدار در apps/panel/Dockerfile هم هست.
       HOSTNAME: 0.0.0.0
     depends_on:
       - api

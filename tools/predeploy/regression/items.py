@@ -22,7 +22,7 @@
 """
 from __future__ import annotations
 
-FE = "frontend/src"
+FE = "apps/panel/src"
 BE = "backend/app"
 
 GROUPS = [
@@ -192,7 +192,7 @@ ITEMS: list[dict] = [
     dict(id="B11", title="کد بازیابی و کد پیامک در پاسخ API برمی‌گشت (debug_code)", origin="v8", fixed="v8.3", sev="متوسط",
          checks=[("py", "test_v83_live_gateways.py::test_no_code_path_reads_test_mode_or_returns_codes"), ("not", f"{BE}/routers/licensing.py", r"debug_code")]),
     dict(id="B12", title="تصویر وب تولید می‌توانست در حالت نمایشی ساخته شود", origin="v8", fixed="v8.3", sev="متوسط",
-         checks=[("has", "frontend/Dockerfile", r'RUN \[ "\$NEXT_PUBLIC_DATA_MODE" = "api" \]')]),
+         checks=[("has", "apps/panel/Dockerfile", r'RUN \[ "\$NEXT_PUBLIC_DATA_MODE" = "api" \]')]),
     dict(id="B13", title="ارسال ناموفق پیامک: کدِ نرسیده قابل‌سنجش می‌ماند", origin="v8", fixed="v8.3", sev="پایین",
          checks=[("py", "test_v83_phone_otp.py::test_failed_send_burns_code_and_reports_502")]),
 
@@ -257,7 +257,7 @@ ITEMS: list[dict] = [
                  ("has", f"{FE}/components/live/CurrencyLive.tsx", r"lang === 'en' \? 'en-GB' : 'fa-IR'"),
                  ("e2e~", "ensweep", r"0 متن یکتا در 0 صفحه")]),
     dict(id="E02", title="اسکلت بارگذاری به پهلو سُر می‌خورد (دو انیمیشن هم‌نام)؛ اسکرول افقی روی گوشی", origin="v8", fixed="v8.3.3", sev="پایین",
-         checks=[("not", "frontend/tailwind.config.ts", r"shimmer: \{ '100%'"), ("e2e~", "mobile", r"— 0 صفحه با مشکل")]),
+         checks=[("not", "apps/panel/tailwind.config.ts", r"shimmer: \{ '100%'"), ("e2e~", "mobile", r"— 0 صفحه با مشکل")]),
     dict(id="E03", title="پیام «کاربران پلتفرم» برای مدیرِ بی‌سازمان", origin="v8.3.1", fixed="v8.3.3", sev="پایین",
          checks=[("has", f"{FE}/app/(console)/app/users/page.tsx", r"isSuperAdmin\s*\?")]),
 

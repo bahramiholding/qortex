@@ -30,7 +30,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 BACK = ROOT / "backend"
 BUDGET = ROOT / "services" / "budget"
-FRONT = ROOT / "frontend"
+FRONT = ROOT / "apps/panel"
 
 # ─────────────────────────────────────────── ۱: یک فرمان در هر رشتهٔ SQL
 _SQL_HEAD = re.compile(

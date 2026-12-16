@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 BACK = ROOT / "backend"
-FRONT = ROOT / "frontend" / "src"
+FRONT = ROOT / "apps/panel" / "src"
 
 
 def _src(p: Path) -> str:
@@ -73,7 +73,7 @@ def test_terms_version_pattern(v, ok):
 
 
 def test_csp_is_nonce_based_and_static_header_removed():
-    cfg = _src(ROOT / "frontend/next.config.mjs")
+    cfg = _src(ROOT / "apps/panel/next.config.mjs")
     assert "key: 'Content-Security-Policy'" not in cfg and "const CSP" not in cfg, "سرآیند ایستای CSP برداشته شود"
     mw = _src(FRONT / "middleware.ts")
     assert "buildCsp(nonce)" in mw and "x-nonce" in mw and "response.headers.set('Content-Security-Policy'" in mw

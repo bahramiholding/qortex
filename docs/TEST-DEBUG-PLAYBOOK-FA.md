@@ -76,10 +76,10 @@ zip پروژه را بفرستید (و اگر دارید zipهای نسخه‌ه
 | بک‌اند هسته | `backend/app` (routers ۳۳ ماژول که سه‌تایشان بسته‌اند: `licensing/`، `user_management/`، `tickets/`؛ services ۴۷، models ۲۳، core ۴۲ فایل) | Python 3.12، FastAPI، SQLAlchemy async، Celery |
 | مهاجرت هسته | `backend/alembic/versions` (001 تا 038) | Alembic؛ اجرا با نقش مالک (`MIGRATION_DATABASE_URL`) |
 | سرویس بودجه | `services/budget` (مهاجرت 022 تا 027، پایگاه جدا `qortex_budget`) | FastAPI |
-| فرانت | `frontend/src` | Next.js 15، React 19، Tailwind |
+| فرانت | `apps/panel/src` | Next.js 15، React 19، Tailwind |
 | استقرار | `infra/compose/docker-compose.prod.yml` (۸ کانتینر)، `Caddyfile`، `install.sh`، `update.sh`، `backup.sh`، `restore.sh` | Docker، Caddy |
 | ابزار سرور | `infra/scripts/server-status.sh`، `infra/scripts/backup/*`، `tools/monitor/*`، `tools/predeploy/run-all.sh` | bash |
-| آزمون‌ها | `backend/tests_predeploy` (۳۰ فایل)، `frontend/tests_predeploy` (۳)، `tools/**/tests`، `tools/predeploy/*-e2e`، `tools/predeploy/local` (اجرای یک‌دستوری) | pytest، tsx، Playwright |
+| آزمون‌ها | `backend/tests_predeploy` (۳۰ فایل)، `apps/panel/tests_predeploy` (۳)، `tools/**/tests`، `tools/predeploy/*-e2e`، `tools/predeploy/local` (اجرای یک‌دستوری) | pytest، tsx، Playwright |
 | CI/CD | `.github/workflows/` (ci، deploy، deploy-self-hosted، dependabot) | هنوز هیچ‌وقت روی GitHub اجرا نشده |
 
 دو منبع نقش: «نقش حساب» (`users.role`، برای `require_roles`) و «نقش عضویت» (`organization_memberships.org_role`، برای پشتیبان،
@@ -174,7 +174,7 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 | پسرفت میان نسخه‌ها | `compare.md` | «پسرفت: هیچ» (v8.4.0، v8.4.1 و v8.4.2؛ نسخه‌های پیشین در `CHECKLIST-v8.4.2-FA.md`) |
 
 `needles.json` و `draft.json` را `tools/predeploy/fixtures/make_fixtures.py` از خود کد می‌سازد (full-run.sh هر بار دوباره).
-سوزن‌ها فقط از فهرست‌های نمونه‌ای‌اند که خود برنامه در حالت واقعی دور می‌ریزد (`SAMPLE_LISTS` در `frontend/src/lib/store/db.ts`)؛
+سوزن‌ها فقط از فهرست‌های نمونه‌ای‌اند که خود برنامه در حالت واقعی دور می‌ریزد (`SAMPLE_LISTS` در `apps/panel/src/lib/store/db.ts`)؛
 قوانین اعتبارسنجی و متن قوانین عمداً در حالت واقعی می‌مانند و سوزن نیستند.
 
 مهم: آزمون‌های مرورگر با یک API نمایشی پایتون (`auth-e2e/fake_api.py`) یا حالت mock کار می‌کنند، نه بک‌اند واقعی.
@@ -191,7 +191,7 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
     `test_v839_hardening.py`، `test_v8310_phase1.py`، `test_v8311_rls_identity.py`، `test_v8312_audit.py`؛ موتور مالی: `test_engine_parity.py`،
     `test_irr_bep_edges.py`، `test_business_plan_pipeline.py`، `test_budget_pipeline.py`؛ امنیت: `test_security_units.py`،
     `test_content_guard.py`، `test_totp_*`، `test_gdrive_oauth.py`.
-- فرانت: `NODE_PATH=… /opt/npm-tools/node_modules/.bin/tsx frontend/tests_predeploy/{auth-client,sms-auth,no-demo-data}.test.mts`
+- فرانت: `NODE_PATH=… /opt/npm-tools/node_modules/.bin/tsx apps/panel/tests_predeploy/{auth-client,sms-auth,no-demo-data}.test.mts`
 - قرارداد فرانت و بک‌اند: `tools/predeploy/contract/extract_frontend.mjs` + `check_contract.py` (ناهمخوانی: ۰)
 - ترجمه: `tools/predeploy/i18n_auth_audit.py` (جمع: ۰)، `tools/predeploy/i18n_fe_check.mts`
 - رازها: `python3 tools/predeploy/secret_scan.py .`؛ lint: `ruff check --select F …`
@@ -212,8 +212,8 @@ QX_OLD_ROOTS=/tmp/ver bash tools/predeploy/local/full-run.sh   # + همهٔ نس
 ### ۵.۳ مرورگر (Playwright؛ ساخت با esbuild)
 ```bash
 cd tools/predeploy/app-e2e
-QX_DATA_MODE=api  QX_OUT=/tmp/qx-run/dist-api  QX_TOOLS_NM=/opt/npm-tools/node_modules QX_REACT_NM=/opt/npm-tools/node_modules node build.mjs ../../../frontend
-QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_modules QX_REACT_NM=/opt/npm-tools/node_modules node build.mjs ../../../frontend
+QX_DATA_MODE=api  QX_OUT=/tmp/qx-run/dist-api  QX_TOOLS_NM=/opt/npm-tools/node_modules QX_REACT_NM=/opt/npm-tools/node_modules node build.mjs ../../../apps/panel
+QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_modules QX_REACT_NM=/opt/npm-tools/node_modules node build.mjs ../../../apps/panel
 ```
 - حالت api (`auth-e2e/`): `run_auth_e2e.py`، `run_i18n_e2e.py`، `run_captcha_e2e.py`، `run_settings_e2e.py`، `api_demo_sweep.py`
   (با `tools/predeploy/fixtures/needles.json`)، `en_sweep.py`، `mobile_sweep.py --shots`.
@@ -241,7 +241,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 | ۴ | HTTPS | `Caddyfile` (TLS خودکار، HSTS)؛ گام ۵ `run-all.sh` روی سرور |
 | ۵ | هش همهٔ رمزها | bcrypt (`core/security.py`)، refresh با HMAC، کدهای بازیابی ۲FA نمک‌دار |
 | ۶ | اعتبارسنجی سمت سرور | Pydantic، `content_guard.py`، پیام ۴۲۲ ترجمه‌شده |
-| ۷ | جلوی XSS | CSP با nonce (`frontend/src/lib/security/csp.ts`)، نبود `dangerouslySetInnerHTML` جز اسکریپت تم |
+| ۷ | جلوی XSS | CSP با nonce (`apps/panel/src/lib/security/csp.ts`)، نبود `dangerouslySetInnerHTML` جز اسکریپت تم |
 | ۸ | لاگ همهٔ فعالیت‌ها | `core/audit.py`؛ آزمون «هیچ مسیر نوشتنی مدیریتی بی ممیزی» (`test_v8310_phase1.py`) |
 | ۹ | مسیرهای ادمین امن | `require_roles`، `admin_guard.py`، ۲FA اجباری مدیر پلتفرم |
 | ۱۰ | کوئری پارامتردار | ORM؛ جست‌وجوی `text(f"` و `.format(` با دادهٔ کاربر (۰ مورد انتظار) |

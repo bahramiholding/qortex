@@ -19,7 +19,7 @@ from app.services.finance_engine import compute_detailed_kpis, irr_of, npv_of
 from app.services import ai_rules
 from data.business_plan_draft import DRAFT
 
-FRONT = Path(__file__).resolve().parents[2] / "frontend" / "src"
+FRONT = Path(__file__).resolve().parents[2] / "apps/panel" / "src"
 
 FLOWS = {
     "normal": [-100, 30, 40, 50, 60],

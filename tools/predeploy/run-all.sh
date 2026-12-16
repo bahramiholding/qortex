@@ -57,7 +57,7 @@ step "۳ آزمون واحد، جریان اکسل طرح تجاری و بودج
 # سوار نبودند و آزمون‌های ایستای دور چهارم روی سرور با FileNotFoundError رد می‌شدند.
 $C run --rm --no-deps -T --entrypoint sh \
   -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
-  -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
+  -v "$PWD/backend:/backend:ro" -v "$PWD/apps/panel:/apps/panel:ro" -v "$PWD/tools:/tools:ro" \
   -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
   -e QX_TEST_OUT=/app/tests_predeploy/out -e QX_REPO_ROOT=/repo -e PIP_INDEX_URL="$PIPIDX" api -c \
   'pip install -q -r /backend/requirements-dev.txt >/dev/null 2>&1; python -m pytest -q tests_predeploy -p no:cacheprovider -rs' \

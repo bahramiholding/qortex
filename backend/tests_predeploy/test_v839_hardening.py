@@ -179,19 +179,19 @@ def test_super_admin_mfa_gate_is_wired_and_translated():
     from app.services.admin_guard import MFA_REQUIRED_MSG
 
     assert MFA_REQUIRED_MSG in json.loads(read("backend/app/i18n_en.json"))
-    client = read("frontend/src/lib/api/client.ts")
+    client = read("apps/panel/src/lib/api/client.ts")
     # v8.3.10: همان دروازه، با دلیل دوم («org-setup-required» برای ۲FA اجباری سازمان)
     assert ("res.status === 403 && res.headers?.get?.(MFA_HEADER) === 'setup-required'" in client
             or ("'setup-required': 'platform'" in client and "if (status !== 403) return null;" in client
                 and "const mfaReason = mfaReasonOf(res.status, res.headers);" in client
                 and "if (mfaReason) onMfaRequired?.(mfaReason);" in client))
-    shell = read("frontend/src/components/shell/AppShell.tsx")
+    shell = read("apps/panel/src/components/shell/AppShell.tsx")
     assert "setMfaRequiredHandler(" in shell and (
         "router.push('/app/profile?tab=security&mfa=required')" in shell
         or "router.push(`/app/profile?tab=security&mfa=${reason === 'org' ? 'org' : 'required'}`)" in shell)
     assert "startsWith('/app/profile')" in shell     # بی حلقه
-    profile = read("frontend/src/app/(console)/app/profile/page.tsx")
-    assert MFA_REQUIRED_MSG in profile and MFA_REQUIRED_MSG in read("frontend/src/lib/generated/i18n-extra.ts")
+    profile = read("apps/panel/src/app/(console)/app/profile/page.tsx")
+    assert MFA_REQUIRED_MSG in profile and MFA_REQUIRED_MSG in read("apps/panel/src/lib/generated/i18n-extra.ts")
 
 
 # ───────────────────────── QX-SEC-10 — Redis با رمز
@@ -368,12 +368,12 @@ def test_common_passwords_frontend_matches_backend(tmp_path):
 
     from app.core.common_passwords import COMMON_BASES, MESSAGE
 
-    ts = read("frontend/src/lib/common-passwords.ts")
+    ts = read("apps/panel/src/lib/common-passwords.ts")
     words = set(ts[ts.index("new Set(`") + 9:ts.index("`.split")].split())
     assert words == set(COMMON_BASES)
     assert f"COMMON_PASSWORD_MESSAGE = '{MESSAGE}'" in ts
-    assert "isCommonPassword(pw)) out.push(COMMON_PASSWORD_MESSAGE)" in read("frontend/src/lib/auth.ts")
-    extra = read("frontend/src/lib/generated/i18n-extra.ts")
+    assert "isCommonPassword(pw)) out.push(COMMON_PASSWORD_MESSAGE)" in read("apps/panel/src/lib/auth.ts")
+    extra = read("apps/panel/src/lib/generated/i18n-extra.ts")
     assert MESSAGE in extra
     # پیام درون «رمز عبور: …» شکسته و تکه‌تکه ترجمه می‌شود؛ هر تکه باید ترجمه داشته باشد (آزمون مرورگر i18n)
     for seg in ("'رمز بسیار رایج یا قابل حدس است'", "'مثل Password@123'", "'ترکیب دیگری بسازید'"):
@@ -387,7 +387,7 @@ def test_common_passwords_frontend_matches_backend(tmp_path):
         "process.stdout.write(JSON.stringify({ common: cases.filter((c) => isCommonPassword(c)),"
         " issues: passwordIssues('Password@123'), weak: passwordStrength('Password@123').score,"
         " strong: passwordStrength('Kx!2026mpqz9').score }));\n", encoding="utf-8")
-    subprocess.run([esb, str(tmp_path / "run.ts"), "--bundle", "--platform=node", f"--alias:@={ROOT / 'frontend/src'}",
+    subprocess.run([esb, str(tmp_path / "run.ts"), "--bundle", "--platform=node", f"--alias:@={ROOT / 'apps/panel/src'}",
                     f"--outfile={tmp_path / 'run.js'}", "--log-level=warning"], check=True)
     out = json.loads(subprocess.run([node, str(tmp_path / "run.js")], check=True, capture_output=True).stdout)
     assert set(out["common"]) == PW_COMMON and out["issues"] == [MESSAGE]
@@ -546,7 +546,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     import shutil
     import subprocess
 
-    for rel in ("tools/supply-chain/pin.sh", "infra/compose/docker-compose.prod.yml", "backend/Dockerfile", "frontend/Dockerfile",
+    for rel in ("tools/supply-chain/pin.sh", "infra/compose/docker-compose.prod.yml", "backend/Dockerfile", "apps/panel/Dockerfile",
                 "services/budget/Dockerfile", ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
@@ -578,7 +578,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
 # ───────────────────────── QX-INFO-01 — پاک‌سازی
 def test_info_cleanup():
     assert 'response.headers["X-XSS-Protection"] = "0"' in read("backend/app/middleware/security.py")
-    df = read("frontend/Dockerfile")
+    df = read("apps/panel/Dockerfile")
     assert " AS deps" not in df and "COPY --from=deps" not in df and df.count("FROM ") == 2
     assert "existing = {" not in read("backend/app/tools/seed_dev.py")
 

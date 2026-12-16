@@ -37,7 +37,7 @@ OK, BAD, NA = "✓", "✗", "—"
 contract_out: dict[str, str] = {}
 TSX = os.environ.get("QX_TSX", "/opt/npm-tools/node_modules/.bin/tsx")
 NODE_PATH = os.environ.get("QX_NODE_PATH", "/opt/npm-tools/node_modules")
-OVERLAY = ["backend/tests_predeploy", "frontend/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
+OVERLAY = ["backend/tests_predeploy", "apps/panel/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
            "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "infra/scripts/db-clean/tests",
            "infra/scripts/backup/tests", "tools/predeploy/healthchecks", "infra/monitoring/tests"]
 
@@ -91,11 +91,11 @@ def run_pytest(tree: Path) -> tuple[dict, set]:
 def run_fe(tree: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for t in ("auth-client", "sms-auth", "no-demo-data"):
-        f = tree / "frontend/tests_predeploy" / f"{t}.test.mts"
+        f = tree / "apps/panel/tests_predeploy" / f"{t}.test.mts"
         if not f.exists():
             out[t] = {"_crash": "نیست"}
             continue
-        r = sh([TSX, str(f)], cwd=tree / "frontend", timeout=600, env={"NODE_PATH": NODE_PATH})
+        r = sh([TSX, str(f)], cwd=tree / "apps/panel", timeout=600, env={"NODE_PATH": NODE_PATH})
         lines = {}
         for ln in (r.stdout + r.stderr).splitlines():
             if ln.startswith("✓ ") or ln.startswith("✗ "):
@@ -109,7 +109,7 @@ def run_fe(tree: Path) -> dict[str, dict]:
 def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
     try:
         if name == "contract":
-            fe = tree / "frontend"
+            fe = tree / "apps/panel"
             r = sh(["node", str(tree / "tools/predeploy/contract/extract_frontend.mjs"), "src", NODE_PATH], cwd=fe)
             if r.returncode:
                 return BAD, r.stderr.strip()[-200:]
@@ -121,7 +121,7 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
             n = int(m.group(1)) if m else -1
             return (OK if n == 0 else BAD), (r.stdout.strip().splitlines() or ["?"])[-1]
         if name == "i18n":
-            r = sh([sys.executable, str(tree / "tools/predeploy/i18n_auth_audit.py")], cwd=tree / "frontend",
+            r = sh([sys.executable, str(tree / "tools/predeploy/i18n_auth_audit.py")], cwd=tree / "apps/panel",
                    env={"QX_TS_NM": NODE_PATH, "NODE_PATH": NODE_PATH})
             m = re.search(r"جمع: (\d+)", r.stdout)
             return (OK if m and m.group(1) == "0" else BAD), (r.stdout.strip().splitlines() or ["?"])[-1]

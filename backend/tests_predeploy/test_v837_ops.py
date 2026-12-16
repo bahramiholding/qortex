@@ -118,7 +118,7 @@ def test_every_service_has_a_healthcheck():
     for name, svc in comp.items():
         hc = svc.get("healthcheck") or {}
         if name == "web":
-            assert "HEALTHCHECK" in read("frontend/Dockerfile")
+            assert "HEALTHCHECK" in read("apps/panel/Dockerfile")
             continue
         assert hc and not hc.get("disable"), f"{name} healthcheck ندارد"
         assert hc.get("test"), name

@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:z
 const NM = process.env.QX_TOOLS_NM ?? '/opt/npm-tools/node_modules';
 const { build } = await import(`${NM}/esbuild/lib/main.js`);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const FRONT = path.resolve(process.argv[2] ?? path.join(HERE, '../../frontend')); const SRC = path.join(FRONT, 'src');
+const FRONT = path.resolve(process.argv[2] ?? path.join(HERE, '../../apps/panel')); const SRC = path.join(FRONT, 'src');
 const SH = path.join(HERE, 'round5-preview/src');
 const pages = { login: 'app/(auth)/login/page.tsx', dashboard: 'app/(console)/app/dashboard/page.tsx',
   wizard: 'app/(console)/app/proposals/new/page.tsx', site: 'components/site/SiteChrome.tsx', shell: 'components/shell/AppShell.tsx' };
