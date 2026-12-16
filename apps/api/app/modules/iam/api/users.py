@@ -8,13 +8,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.core.rate_limit import rate_limit
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sqlsafe import like_pattern
 from app.core.token_revocation import revoke_all_for_user
 from app.core.audit import AuditAction, AuditService, AuditSeverity
 from app.core.database import get_db
+from app.modules.iam.repositories import user_repository as repo
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.security import (
     CurrentUser, create_access_token,
@@ -83,8 +83,7 @@ async def get_my_profile(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> UserResponse:
-    result = await db.execute(select(User).where(User.id == user.user_id))
-    u = result.scalar_one_or_none()
+    u = await repo.find_user(db, user.user_id)
     if not u:
         raise NotFoundError("کاربر")
     return UserResponse(
@@ -101,8 +100,7 @@ async def update_profile(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    result = await db.execute(select(User).where(User.id == user.user_id))
-    u = result.scalar_one()
+    u = await repo.get_user(db, user.user_id)
     if body.full_name:
         u.full_name = body.full_name
     await db.commit()
@@ -116,8 +114,7 @@ async def change_password(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
 
-    result = await db.execute(select(User).where(User.id == user.user_id))
-    u = result.scalar_one()
+    u = await repo.get_user(db, user.user_id)
 
     if not verify_password(body.current_password, u.hashed_password):
         raise HTTPException(status_code=400, detail="رمز عبور فعلی اشتباه است")
@@ -149,30 +146,14 @@ async def list_users(
 ) -> dict:
     is_super = user.role == "super_admin"
 
-    stmt = select(User, Organization.name).join(
-        Organization, User.org_id == Organization.id, isouter=True,
-    )
     if is_super:
-        if org_id:
-            stmt = stmt.where(User.org_id == org_id)
+        filter_org, scope_org = bool(org_id), org_id
     else:
         if not user.org_id:
             return {"items": [], "total": 0, "page": page, "page_size": page_size}
-        stmt = stmt.where(User.org_id == user.org_id)
-
-    if role:
-        stmt = stmt.where(User.role == role)
-    if is_active is not None:
-        stmt = stmt.where(User.is_active == is_active)
-    if q and q.strip():
-        like = like_pattern(q)
-        stmt = stmt.where(or_(User.full_name.ilike(like, escape="\\"), User.email.ilike(like, escape="\\")))
-
-    count_q = select(func.count()).select_from(stmt.subquery())
-    total = (await db.execute(count_q)).scalar_one()
-
-    stmt = stmt.order_by(User.created_at.desc(), User.id).offset((page - 1) * page_size).limit(page_size)
-    rows = (await db.execute(stmt)).all()
+        filter_org, scope_org = True, user.org_id
+    total, rows = await repo.search_users(db, filter_org=filter_org, org_id=scope_org, role=role, is_active=is_active,
+                                          q=q, page=page, page_size=page_size)
 
     return {
         "items": [
@@ -406,8 +387,7 @@ async def get_my_org(
 ) -> dict:
     if not user.org_id:
         raise HTTPException(status_code=400, detail="شما عضو هیچ سازمانی نیستید")
-    result = await db.execute(select(Organization).where(Organization.id == user.org_id))
-    org = result.scalar_one_or_none()
+    org = await repo.find_organization(db, user.org_id)
     if not org:
         raise NotFoundError("سازمان")
     return {
@@ -424,8 +404,7 @@ async def update_org(
     user: CurrentUser = Depends(require_roles("org_admin", "super_admin")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    result = await db.execute(select(Organization).where(Organization.id == user.org_id))
-    org = result.scalar_one_or_none()
+    org = await repo.find_organization(db, user.org_id)
     if not org:
         raise NotFoundError("سازمان")
     if body.name:
