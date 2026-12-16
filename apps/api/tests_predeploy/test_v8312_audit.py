@@ -50,7 +50,7 @@ def test_member_add_rule(is_super, is_primary, prior, ok):
 
 
 def test_add_member_route_enforces_consent_before_seat_and_insert():
-    body = fn_src("routers/tickets.py", "add_member")
+    body = fn_src("modules/tickets/api/tickets.py", "add_member")
     i_rule = body.index("mr.member_add_allowed(")
     assert "ForbiddenError(mr.MEMBER_ADD_FORBIDDEN)" in body[i_rule:i_rule + 200]
     assert 'user.role != "super_admin"' in body[:i_rule]
@@ -87,10 +87,10 @@ def test_account_role_follows_org_role(cur_account_role, new_org_role, expect):
 
 
 def test_role_routes_sync_both_sides():
-    change = fn_src("routers/users.py", "change_user_role")
+    change = fn_src("modules/iam/api/users.py", "change_user_role")
     i = change.index("mr.org_role_after_account_role(")
     assert "OrganizationMembership.org_id == target.org_id" in change[:i] and "m.org_role = new_org_role" in change[i:]
-    upd = fn_src("routers/tickets.py", "update_member")
+    upd = fn_src("modules/tickets/api/tickets.py", "update_member")
     j = upd.index("mr.account_role_after_org_role(")
     assert "target.org_id == org_id" in upd[:j] and "target.role = new_account_role" in upd[j:]
     assert "mr.SELF_ROLE_FORBIDDEN" in upd and "user_id == user.user_id" in upd
@@ -101,13 +101,13 @@ def test_role_routes_sync_both_sides():
 
 # ── Y03: ۲FA روشن بی رمز و کد فعلی دوباره راه‌اندازی نمی‌شود ───────────────────────────────────────────────
 def test_2fa_cannot_be_reenrolled_with_session_alone():
-    enable = fn_src("routers/auth.py", "enable_2fa")
+    enable = fn_src("modules/identity/api/auth.py", "enable_2fa")
     assert "if user.totp_secret:" in enable and "_TOTP_ALREADY_ON" in enable
     assert enable.index("if user.totp_secret:") < enable.index("generate_totp_secret()")
-    verify = fn_src("routers/auth.py", "verify_2fa")
+    verify = fn_src("modules/identity/api/auth.py", "verify_2fa")
     assert "if user.totp_secret:" in verify
     assert verify.index("if user.totp_secret:") < verify.index("user.totp_secret = totp_vault.seal(pending)")
-    disable = fn_src("routers/auth.py", "disable_2fa")      # همان قاعدهٔ خاموش‌کردن (رمز + کد)
+    disable = fn_src("modules/identity/api/auth.py", "disable_2fa")      # همان قاعدهٔ خاموش‌کردن (رمز + کد)
     assert "verify_password(body.password" in disable and "verify_totp(" in disable
 
 
@@ -158,10 +158,10 @@ def test_totp_replay_key_is_digit_normalized():
 def test_totp_paths_normalize_digits():
     sec = read("apps/api/app/core/security.py")
     assert re.search(r"def verify_totp\(secret: str, code: str\) -> bool:\n\s+return pyotp\.TOTP\(secret\)\.verify\(normalize_code\(code\)", sec)
-    second = fn_src("routers/auth.py", "complete_second_factor")
+    second = fn_src("modules/identity/api/auth.py", "complete_second_factor")
     k = second.index("totp_code = normalize_code(totp_code)")
     assert k < second.index("totp_replay.claim(")
-    reset = read("apps/api/app/routers/password_reset.py")
+    reset = read("apps/api/app/modules/identity/api/password_reset.py")
     assert '@field_validator("code", mode="before")' in reset and 'pattern=r"^[0-9]{6}$"' in reset
     fe = read("apps/panel/src/components/account/AccountSecurityLive.tsx")
     assert fe.count("normalizeOtp(") >= 3
@@ -170,7 +170,7 @@ def test_totp_paths_normalize_digits():
 
 # ── Y05: ایمیل دعوت بی‌حساسیت به حروف بزرگ و کوچک ─────────────────────────────────────────────────────────
 def test_invite_email_is_case_insensitive_and_lowercased():
-    body = fn_src("routers/users.py", "invite_user")
+    body = fn_src("modules/iam/api/users.py", "invite_user")
     assert 'email = str(body.email).strip().lower()' in body
     i = body.index("func.lower(User.email) == email")
     assert "async with elevated(db):" in body[:i]
@@ -224,14 +224,14 @@ def test_settings_live_mode_shows_server_values_only():
             before = sysset[:m.start()]
             opener = max(before.rfind("{!live && <>"), before.rfind(": <>"), before.rfind("live ? undefined : "))
             assert opener >= 0 and "</>}" not in before[opener:], key
-    route = fn_src("routers/platform.py", "effective_settings")
+    route = fn_src("modules/platform/api/platform.py", "effective_settings")
     assert 'user.role != "super_admin"' in route and "_lockout.ACCOUNT_MAX_FAILURES" in route
     assert "settings.access_token_expire_minutes" in route and "audit_retention_days" in route
 
 
 # ── Y08: شدت رویداد ممیزی همیشه با حروف کوچک (هشدار امنیتی و فیلترها) ───────────────────────────────────
 def test_audit_severity_is_lowercase():
-    assert 'severity="HIGH"' not in read("apps/api/app/routers/platform.py")
+    assert 'severity="HIGH"' not in read("apps/api/app/modules/platform/api/platform.py")
     au = read("apps/api/app/core/audit.py")
     assert "severity=_enum_value(severity).lower()" in au and "severity_value = _enum_value(severity).lower()" in au
     bad = []

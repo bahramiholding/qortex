@@ -66,17 +66,17 @@ export NODE_PATH="$NM" QX_ESBUILD="$ESBUILD"
 
 # ── ۱. ایستا ────────────────────────────────────────────────────────────────
 if [[ $HAVE_RUFF == 1 ]]; then
-  step ruff 300 ruff check --select F --no-cache apps/api/app apps/api/alembic apps/api/tests_predeploy apps/budget tools
+  step ruff 300 ruff check --select F --no-cache apps/api/app apps/api/alembic apps/api/tests_predeploy apps/api/budget_svc apps/api/budget_alembic tools
 else skip ruff "ruff نصب نیست"; fi
 step secrets 300 "$PY" tools/predeploy/secret_scan.py .
 step pytest 2400 bash -c "cd apps/api && '$PY' -m pytest -q tests_predeploy -p no:cacheprovider -rs"
 # v8.4.1: پوشش آزمونِ منطق مالی و امنیتی (tools/predeploy/coverage_lite.py؛ بی pytest-cov). فقط گزارش، نه دروازه.
-COV_TARGETS="app/services/finance_engine.py,app/services/financial_engine.py,app/core/security.py,app/core/rls_ctx.py,\
+COV_TARGETS="app/modules/proposals/services/finance_engine.py,app/modules/proposals/services/financial_engine.py,app/core/security.py,app/core/rls_ctx.py,\
 app/core/rate_limit.py,app/core/content_guard.py,app/core/upload_limits.py,app/core/totp_recovery.py,app/core/totp_vault.py,\
-app/core/codes.py,app/core/password_policy.py,app/services/membership_rules.py,app/services/ticket_rules.py,\
-app/services/org_structure_rules.py,app/services/org_hierarchy_rules.py,app/services/phone_otp_rules.py,app/services/admin_guard.py,\
-../budget/budget_svc/engine/cost.py,../budget/budget_svc/engine/revenue.py,../budget/budget_svc/engine/rules.py,\
-../budget/budget_svc/engine/money.py,../budget/budget_svc/engine/review_flow.py"
+app/core/codes.py,app/core/password_policy.py,app/modules/iam/services/membership_rules.py,app/modules/tickets/services/ticket_rules.py,\
+app/modules/iam/services/org_structure_rules.py,app/modules/org_hierarchy/services/org_hierarchy_rules.py,app/modules/identity/services/phone_otp_rules.py,app/services/admin_guard.py,\
+budget_svc/engine/cost.py,budget_svc/engine/revenue.py,budget_svc/engine/rules.py,\
+budget_svc/engine/money.py,budget_svc/engine/review_flow.py"
 step coverage 2400 bash -c "cd apps/api && PYTHONPATH=../../tools/predeploy QX_COV='$COV_TARGETS' QX_COV_JSON='$OUT/coverage.json' '$PY' -m pytest -q tests_predeploy -p coverage_lite -p no:cacheprovider"
 if [[ $HAVE_NODE == 1 ]]; then
   step fe 600 bash -c "cd apps/panel && for t in auth-client sms-auth no-demo-data; do echo \"## \$t\"; '$TSX' tests_predeploy/\$t.test.mts || exit 1; done"

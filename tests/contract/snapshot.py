@@ -1,11 +1,11 @@
-"""اسنپ‌شات قرارداد API — فاز ۰ پلن الف (خط پایهٔ v8.4.2). هیچ کد برنامه را تغییر نمی‌دهد.
+"""API contract snapshot - Plan A phase 0 (v8.4.2 baseline). Never changes application code.
 
-  python tests/contract/snapshot.py static            # بی نصب: جدول مسیرها و مجوز (ایستا، AST) ← snapshots/routes.static.json
-  python tests/contract/snapshot.py openapi           # با FastAPI واقعی: openapi هسته و بودجه ← snapshots/openapi.*.json
-  python tests/contract/snapshot.py probe BASE_CORE BASE_BUDGET   # روی سامانهٔ بالا: پاسخ هر مسیر بی توکن ← snapshots/probe.anon.json
-  python tests/contract/snapshot.py check             # مقایسهٔ static و openapi فعلی با اسنپ‌شات؛ هر اختلاف = کد خروج ۱
+  python tests/contract/snapshot.py static            # no install: route and auth table (static, AST) -> snapshots/routes.static.json
+  python tests/contract/snapshot.py openapi           # real FastAPI: core and budget OpenAPI -> snapshots/openapi.*.json
+  python tests/contract/snapshot.py probe BASE_CORE BASE_BUDGET   # running stack: tokenless response of every route -> snapshots/probe.anon.json
+  python tests/contract/snapshot.py check             # compare current static + openapi with the snapshot; any difference = exit 1
 
-مسیرهای واقعی هر سرویس از app.routes خوانده می‌شود (پیشوند /api/v1 هم‌راه)، نه فقط از دکوراتورها.
+Runtime routes of each service are read from the app itself (with the /api/v1 prefix), not only from decorators.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SNAP = Path(__file__).with_name("snapshots")
 BACKEND = ROOT / "apps" / "api"
-BUDGET = ROOT / "apps" / "budget"
+BUDGET = ROOT / "apps" / "api"   # budget_svc lives in the api image (restructure phase 3)
 
 
 def _dump(name: str, data) -> Path:
@@ -36,8 +36,8 @@ def static_routes() -> dict:
     import shutil  # noqa: PLC0415
     import tempfile  # noqa: PLC0415
     core = matrix(BACKEND / "app")
-    # matrix فقط فایل‌های زیر پوشهٔ routers/ را می‌خواند؛ بودجه یک فایل routers.py دارد. یک کپی موقت با همان محتوا
-    # و routers/routers.py ساخته می‌شود تا همان منطق مجوز بی تغییر روی بودجه هم اجرا شود.
+    # matrix only reads files under a routers/ folder; the budget has a single routers.py. A temporary copy with
+    # routers/routers.py lets the same, unchanged auth logic run on the budget too.
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td) / "budget_svc"
         shutil.copytree(BUDGET / "budget_svc", tmp, ignore=shutil.ignore_patterns("__pycache__", "assets"))
@@ -45,14 +45,14 @@ def static_routes() -> dict:
         (tmp / "routers.py").rename(tmp / "routers" / "routers.py")
         import _authmatrix  # noqa: PLC0415
         saved = _authmatrix.BASE_USER
-        _authmatrix.BASE_USER = {"get_principal"}   # وابستگی ورود در بودجه (budget_svc/auth.py) — فقط برای همین فراخوانی
+        _authmatrix.BASE_USER = {"get_principal"}   # the budget login dependency (budget_svc/auth.py), for this call only
         try:
             budget = matrix(tmp)
         finally:
             _authmatrix.BASE_USER = saved
     for r in budget:
         r["file"] = r["file"].replace("routers/routers.py", "routers.py")
-    # مسیرهایی که روی شیئی جز «router» ثبت شده‌اند (مثل backup.public_router) در matrix نیستند
+    # routes registered on an object other than "router" (e.g. backup.public_router) are not in matrix
     extra = []
     for p in sorted((BACKEND / "app").rglob("*.py")):
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
@@ -78,10 +78,10 @@ def _env_for_import() -> None:
 
 
 def _routes_of(app) -> list[dict]:
-    """همهٔ مسیرهای اجرایی با پیشوند کامل.
+    """All runtime routes with their full prefix.
 
-    FastAPI 0.141 روترهای include‌شده را به شکل _IncludedRouter نگه می‌دارد (app.routes فقط سطح بالا را دارد)؛
-    fastapi.routing.iter_route_contexts همان فهرستی است که خود FastAPI برای تطبیق و OpenAPI می‌سازد."""
+    FastAPI 0.141 keeps included routers as _IncludedRouter (app.routes only has the top level);
+    fastapi.routing.iter_route_contexts is the list FastAPI itself builds for matching and OpenAPI."""
     try:
         from fastapi.routing import iter_route_contexts  # noqa: PLC0415
         items = [(c.path, c.methods, c.name, c.route) for c in iter_route_contexts(app.router.routes)]
@@ -113,12 +113,12 @@ def openapi() -> dict:
 
 
 def _budget_shims() -> list[str]:
-    """فقط برای استخراج قرارداد، فقط با QX_SNAPSHOT_SHIMS=1، و هرگز در کد برنامه.
+    """Contract extraction only, only with QX_SNAPSHOT_SHIMS=1, never in application code.
 
-    v8.4.2 (zip): budget_svc/services/saved_report_service.py:11 نام ACTING_PREFIX_TOKEN را از budget_svc.auth
-    می‌خواهد که هیچ‌جا تعریف نشده است؛ پس budget_svc.main در ایمیج خودش هم import نمی‌شود (docs/baseline.md).
-    مقدار این ثابت فقط در زمان اجرا (ساخت توکن) به کار می‌رود و در طرح OpenAPI اثری ندارد. شیم مقدار
-    core_client.ACTING_PREFIX را می‌گذارد و نامش در خروجی ثبت می‌شود تا پنهان نماند."""
+    v8.4.2 (zip): budget_svc/services/saved_report_service.py:11 imports ACTING_PREFIX_TOKEN from budget_svc.auth,
+    which defined it nowhere, so budget_svc.main did not even import in its own image (docs/baseline.md; fixed
+    since). The value only matters at runtime (building a token), never for the OpenAPI schema. The shim sets
+    core_client.ACTING_PREFIX and is recorded in the output so it never goes unnoticed."""
     if os.environ.get("QX_SNAPSHOT_SHIMS") != "1":
         return []
     import budget_svc.auth as auth  # noqa: PLC0415
@@ -126,7 +126,7 @@ def _budget_shims() -> list[str]:
         return []
     from budget_svc.core_client import ACTING_PREFIX  # noqa: PLC0415
     auth.ACTING_PREFIX_TOKEN = ACTING_PREFIX
-    print("⚠ شیم آزمون: budget_svc.auth.ACTING_PREFIX_TOKEN = core_client.ACTING_PREFIX (فقط برای استخراج OpenAPI)")
+    print("! test shim: budget_svc.auth.ACTING_PREFIX_TOKEN = core_client.ACTING_PREFIX (OpenAPI extraction only)")
     return ["budget_svc.auth.ACTING_PREFIX_TOKEN=core_client.ACTING_PREFIX"]
 
 
@@ -141,15 +141,15 @@ def _fill(path: str) -> str:
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):   # 3xx خودش ثبت شود، نه مقصدش
+    def redirect_request(self, *a, **k):   # record the 3xx itself, not its target
         return None
 
 
 def probe(base_core: str, base_budget: str) -> dict:
-    """هر مسیر یک بار بی توکن: کد وضعیت و بدنهٔ پاسخ (کوتاه‌شده). فقط محیط محلی/staging؛ هرگز تولید.
+    """Every route once without a token: status code and (truncated) body. Local/staging only; never production.
 
-    سقف سراسری هسته (GlobalThrottleMiddleware: ۶۰ نوشتن و ۳۰۰ خواندن در دقیقه برای هر IP) دست نمی‌خورد؛
-    به‌جایش میان درخواست‌ها QX_PROBE_DELAY ثانیه (پیش‌فرض ۱٫۱) صبر می‌شود تا پاسخ ۴۲۹ جای پاسخ واقعی را نگیرد."""
+    The core global throttle (GlobalThrottleMiddleware: 60 writes / 300 reads per minute per IP) is left alone;
+    instead the probe waits QX_PROBE_DELAY seconds (default 1.1) between requests so no 429 replaces a real answer."""
     import time  # noqa: PLC0415
     delay = float(os.environ.get("QX_PROBE_DELAY", "1.1"))
     opener = urllib.request.build_opener(_NoRedirect)
@@ -179,6 +179,15 @@ def probe(base_core: str, base_budget: str) -> dict:
     return out
 
 
+def _contract_view(d: dict) -> dict:
+    """Contract = method, path, auth kind and dependencies. Which file declares a route is not part of it
+    (restructure phase 4 moves controllers from app/routers to app/modules/<module>/api)."""
+    def strip(rows):
+        return sorted((json.dumps({k: v for k, v in r.items() if k not in ("file", "line")}, sort_keys=True, ensure_ascii=False)
+                       for r in rows))
+    return {k: (strip(v) if isinstance(v, list) else v) for k, v in d.items()}
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "static"
     if cmd == "static":
@@ -197,21 +206,21 @@ def main() -> int:
         print(_dump("probe.anon.json", d), {k: len(v) for k, v in d.items()})
     elif cmd == "check":
         diffs = 0
-        cur = static_routes()
-        old = json.loads((SNAP / "routes.static.json").read_text(encoding="utf-8"))
+        cur = _contract_view(static_routes())
+        old = _contract_view(json.loads((SNAP / "routes.static.json").read_text(encoding="utf-8")))
         if cur != old:
             diffs += 1
-            print("✗ routes.static.json تغییر کرده است")
+            print("x routes.static.json changed")
         try:
             d = openapi()
             for svc in ("core", "budget"):
                 ref = json.loads((SNAP / f"openapi.{svc}.json").read_text(encoding="utf-8"))
                 if json.loads(json.dumps(d[svc]["openapi"])) != ref:
                     diffs += 1
-                    print(f"✗ openapi.{svc}.json تغییر کرده است")
+                    print(f"x openapi.{svc}.json changed")
         except ImportError as e:
-            print(f"— openapi بررسی نشد (FastAPI نصب نیست): {e}")
-        print(f"قرارداد API: {diffs} اختلاف")
+            print(f"- openapi not checked (FastAPI not installed): {e}")
+        print(f"API contract: {diffs} difference(s)")
         return 1 if diffs else 0
     else:
         print(__doc__)

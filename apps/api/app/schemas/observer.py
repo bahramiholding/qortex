@@ -1,34 +1,6 @@
-from __future__ import annotations
+"""Module alias (restructure phase 4): the real module is app.modules.observers.schemas.observer. Any import or monkeypatch on this old path
+reaches that same module object."""
+import importlib
+import sys
 
-import uuid
-from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, model_validator
-
-
-class ObserverInviteIn(BaseModel):
-    contact_email: str | None = None
-    contact_phone: str | None = None
-
-    @model_validator(mode="after")
-    def _at_least_one(self):
-        if not self.contact_email and not self.contact_phone:
-            raise ValueError("contact_email یا contact_phone الزامی است")
-        return self
-
-
-class ObserverRedeemIn(BaseModel):
-    code: str
-
-
-class ObserverOut(BaseModel):
-    id: uuid.UUID
-    proposal_id: uuid.UUID
-    contact_email: str | None
-    contact_phone: str | None
-    invite_code: str
-    status: str
-    activated_at: datetime | None
-    created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
+sys.modules[__name__] = importlib.import_module('app.modules.observers.schemas.observer')

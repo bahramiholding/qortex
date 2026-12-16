@@ -96,3 +96,16 @@ def ddl(tbls):
 
 if __name__ == "__main__":
     print(ddl(tables(sys.argv[1:])))
+
+
+def model_files(root) -> list[str]:
+    """Core model files in both layouts: the monorepo (apps/api/app, plus module models in app/modules/*/models,
+    phase 4) and earlier versions (backend/app). Module aliases at old paths have no classes and add nothing."""
+    import glob
+    from pathlib import Path as _P
+    root = _P(root)
+    for base in ("apps/api/app", "backend/app"):
+        app = root / base
+        if (app / "models").is_dir():
+            return sorted(glob.glob(str(app / "models" / "*.py"))) + sorted(glob.glob(str(app / "modules" / "*" / "models" / "*.py")))
+    return []

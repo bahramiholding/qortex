@@ -81,7 +81,7 @@ def test_036_chain_scope_and_one_statement_per_execute():
 def test_ticket_policy_mirrors_can_view_ticket():
     """هر راهی که services/ticket_service.py › can_view_ticket تیکت را نشان می‌دهد، در سیاست هم باشد (RLS تنگ‌تر از برنامه نشود)."""
     m, _ = _load_036()
-    src = read("apps/api/app/services/ticket_service.py")
+    src = read("apps/api/app/modules/tickets/services/ticket_service.py")
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.AsyncFunctionDef) and n.name == "can_view_ticket")
     body = ast.unparse(fn)
     rules = {
@@ -96,7 +96,7 @@ def test_ticket_policy_mirrors_can_view_ticket():
         assert app_rule in body, f"قاعدهٔ برنامه عوض شده؛ سیاست 036 را هم ببینید: {app_rule}"
         assert sql in m.TICKET_EXPR, sql
     # list_tickets هم: سازنده، مسئول، سازمان‌های کارمندی، پلتفرم برای کارشناس — همه زیرمجموعهٔ سیاست
-    lst = read("apps/api/app/routers/tickets.py")
+    lst = read("apps/api/app/modules/tickets/api/tickets.py")
     for cond in ("Ticket.created_by == user.user_id", "Ticket.assigned_to == user.user_id",
                  "Ticket.target_org_id.in_(staff_org_ids)", 'Ticket.target_scope == "platform"'):
         assert cond in lst
@@ -104,17 +104,17 @@ def test_ticket_policy_mirrors_can_view_ticket():
 
 def test_platform_toggles_and_site_content_writes_stay_super_admin_only_in_code():
     """سیاست «نوشتن فقط مدیر پلتفرم» فقط وقتی بی‌خطر است که کد هم جز مدیر پلتفرم و کار سیستمی ننویسد."""
-    plat = read("apps/api/app/routers/platform.py")
+    plat = read("apps/api/app/modules/platform/api/platform.py")
     assert 'if user.role != "super_admin":' in plat.split("async def write_toggles")[1].split("row = await _row(db)")[0]
-    site = read("apps/api/app/routers/site_content.py")
+    site = read("apps/api/app/modules/site/api/site_content.py")
     for fn in ("async def write_site_content", "async def rollback"):
         part = site.split(fn)[1][:900] if fn in site else ""
         if part:
             assert 'user.role != "super_admin"' in part, fn
-    tk = read("apps/api/app/routers/tickets.py")
+    tk = read("apps/api/app/modules/tickets/api/tickets.py")
     for fn in ("async def tag_support_agent", "async def untag_support_agent"):
         assert 'require_role("super_admin")' in tk.split(fn)[1][:600], fn
-    um = read("apps/api/app/services/user_management_service.py")
+    um = read("apps/api/app/modules/iam/services/user_management_service.py")
     assert "db.add(Permission(" in um and "seed_permissions" in read("apps/api/app/main.py")   # فقط هنگام راه‌اندازی (سیستمی)
 
 
@@ -126,7 +126,7 @@ def test_containers_no_new_privileges_and_app_services_drop_all_caps():
 
     comp = yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
     app_images = {"api": "apps/api/Dockerfile", "worker": "apps/api/Dockerfile", "beat": "apps/api/Dockerfile",
-                  "budget": "apps/budget/Dockerfile", "web": "apps/panel/Dockerfile"}
+                  "budget": "apps/api/Dockerfile", "web": "apps/panel/Dockerfile"}
     for name, svc in comp.items():
         assert svc.get("security_opt") == ["no-new-privileges:true"], name
         assert not svc.get("privileged") and svc.get("user") in (None,), name
@@ -171,7 +171,7 @@ def test_correlation_id_header_is_validated_core_and_budget():
     assert "correlation_id: Mapped[str | None] = mapped_column(String(36))" in au and c.MAX_LEN == 36
     # لایهٔ سنجهٔ هسته و بودجه (بیرونی‌ترین لایه) هم همان قاعده را دارد — اجرای واقعی ASGI
     import asyncio
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         ml = _load_pure(rel, "qx_ml_" + rel.split("/")[0])
         seen: dict = {}
 
@@ -244,9 +244,9 @@ def test_admin_actions_are_audited():
 def test_no_new_admin_write_endpoint_without_audit():
     """هر مسیر نوشتنیِ مدیر (super_admin یا مدیر سازمان) لاگ ممیزی دارد؛ licensing.py به خواست صاحب پروژه بیرون است."""
     missing = []
-    from _src import router_modules   # v8.4.0: فایل‌های درون بسته‌های روتر هم (licensing/، tickets/، …)
-    for name, p in router_modules(ROOT / "apps/api/app/routers"):
-        if name == "licensing.py" or name.startswith("licensing/"):
+    from _src import api_router_files   # v8.4.0: files inside router packages too; phase 4: and controllers in app/modules/*/api
+    for name, p in api_router_files(ROOT / "apps/api/app"):
+        if name == "licensing.py" or name.startswith(("licensing/", "modules/licensing/api/")):   # phase 4: same exclusion after the move
             continue
         t = ast.parse(source(p))
         for d in t.body:
@@ -286,7 +286,7 @@ def test_org_admin_mfa_gate_sits_between_sa_gate_and_rls():
 
 
 def test_org_mfa_defaults_off_and_messages_are_translated():
-    tree = ast.parse(read("apps/api/app/services/org_security.py"))   # sqlalchemy در این محیط نیست؛ ثابت‌ها از متن
+    tree = ast.parse(read("apps/api/app/modules/iam/services/org_security.py"))   # sqlalchemy در این محیط نیست؛ ثابت‌ها از متن
     consts = {t.id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
               for t in n.targets if isinstance(t, ast.Name) and t.id.isupper()}
     osec = types.SimpleNamespace(**consts)
@@ -303,19 +303,19 @@ def test_org_mfa_defaults_off_and_messages_are_translated():
 
 
 def test_put_refuses_enabling_without_own_2fa_and_audits():
-    src = ast.get_source_segment(read("apps/api/app/routers/user_management.py"),
-                                 _func("apps/api/app/routers/user_management.py", "put_org_security_settings"))
+    src = ast.get_source_segment(read("apps/api/app/modules/iam/api/user_management.py"),
+                                 _func("apps/api/app/modules/iam/api/user_management.py", "put_org_security_settings"))
     assert src.index("require_org_admin_or_super(") < src.index("ENABLE_NEEDS_OWN_2FA") < src.index("db.add(row)")
     assert 'body.require_admin_2fa and not before["require_admin_2fa"] and user.role != "super_admin"' in src
     assert '"org.security_settings.updated"' in src and "AuditSeverity.HIGH if loosened" in src
-    get_src = ast.get_source_segment(read("apps/api/app/routers/user_management.py"),
-                                     _func("apps/api/app/routers/user_management.py", "get_org_security_settings"))
+    get_src = ast.get_source_segment(read("apps/api/app/modules/iam/api/user_management.py"),
+                                     _func("apps/api/app/modules/iam/api/user_management.py", "get_org_security_settings"))
     assert "require_org_admin_or_super(" in get_src
 
 
 def test_every_ai_request_carries_the_org_decision():
-    sites = {"apps/api/app/routers/ai.py": 3, "apps/api/app/routers/reports.py": 1, "apps/api/app/tasks.py": 1,
-             "apps/api/app/services/ai_service.py": 1}
+    sites = {"apps/api/app/modules/ai_analytics/api/ai.py": 3, "apps/api/app/modules/reports/api/reports.py": 1, "apps/api/app/tasks.py": 1,
+             "apps/api/app/modules/ai_analytics/services/ai_service.py": 1}
     for rel, want in sites.items():
         tree = ast.parse(read(rel))
         calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "AIAnalysisRequest"]
@@ -388,7 +388,7 @@ STACK = "infra/monitoring"
 def test_metrics_route_label_is_bounded_and_worker_labelled():
     import asyncio
     import re
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         ml = _load_pure(rel, "qx_ml2_" + rel.split("/")[0])
         ml.HTTP_REQUESTS._v.clear()
 
@@ -431,7 +431,7 @@ def _stack_yaml(rel: str):
 def _defined_qortex_metrics() -> set[str]:
     import re
     names = {"qortex_process_start_time_seconds"}
-    for rel in ("apps/api/app/core/metrics_lite.py", "apps/budget/budget_svc/metrics_lite.py"):
+    for rel in ("apps/api/app/core/metrics_lite.py", "apps/api/budget_svc/metrics_lite.py"):
         for kind, name in re.findall(r'= (Counter|Histogram)\("([a-z_]+)"', read(rel)):
             names |= {name} if kind == "Counter" else {f"{name}_bucket", f"{name}_count", f"{name}_sum"}
     return names
@@ -490,8 +490,8 @@ def test_alert_rules_and_dashboard_use_real_metrics():
         assert "for" not in r or re.fullmatch(r"\d+[smh]", r["for"]), r
     # مسیر ورود در هشدار، الگوی واقعی مسیرهای FastAPI است
     login_rx = next(e for n, e in _all_exprs() if n == "QortexLoginFailuresSpike")
-    assert '@router.post("/login"' in read("apps/api/app/routers/auth.py") and 'prefix="/auth"' in read("apps/api/app/routers/auth.py")
-    lic = read("apps/api/app/routers/licensing.py")
+    assert '@router.post("/login"' in read("apps/api/app/modules/identity/api/auth.py") and 'prefix="/auth"' in read("apps/api/app/modules/identity/api/auth.py")
+    lic = read("apps/api/app/modules/licensing/api/licensing.py")
     assert '"/auth/sms/login"' in lic and '"/auth/sms/verify-otp"' in lic and 'prefix="/licensing"' in lic
     assert "/api/v1/auth/login|/api/v1/licensing/auth/sms/(login|verify-otp)" in login_rx
 

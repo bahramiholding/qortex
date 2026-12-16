@@ -45,7 +45,7 @@ def test_phone_change_gate(is_self, is_super, sms, ticket, gate):
 def test_phone_change_purpose_needs_login():
     assert "phone_change" in R.PURPOSES and R.AUTH_PURPOSES == ("phone_change",)
     assert not R.sends_only_to_registered("phone_change")
-    body = _fn("routers/licensing.py", "request_sms_otp")
+    body = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     assert "body.purpose in otp_rules.AUTH_PURPOSES and caller is None" in body
     assert 'otp_rules.MSG["need_login"]' in body
     i = body.index('elif body.purpose == "phone_change":')
@@ -53,26 +53,26 @@ def test_phone_change_purpose_needs_login():
 
 
 def test_bearer_user_rejects_revoked_and_inactive():
-    body = _fn("routers/licensing.py", "_bearer_user")
+    body = _fn("modules/licensing/api/licensing.py", "_bearer_user")
     assert "is_revoked(payload)" in body and 'payload.get("type") != "access"' in body and "u.is_active" in body
 
 
 def test_sms_code_only_for_verified_phones():
-    req = _fn("routers/licensing.py", "request_sms_otp")
+    req = _fn("modules/licensing/api/licensing.py", "request_sms_otp")
     assert "user.phone_verified_at is None" in req.split("return generic")[0]
-    assert "user.phone_verified_at is None" in _fn("routers/licensing.py", "login_with_sms")
-    assert "user.phone_verified_at is None" in _fn("routers/licensing.py", "reset_password_with_sms")
-    assert "target.phone_verified_at" in _fn("routers/user_management.py", "send_password_reset")
+    assert "user.phone_verified_at is None" in _fn("modules/licensing/api/licensing.py", "login_with_sms")
+    assert "user.phone_verified_at is None" in _fn("modules/licensing/api/licensing.py", "reset_password_with_sms")
+    assert "target.phone_verified_at" in _fn("modules/iam/api/user_management.py", "send_password_reset")
 
 
 def test_registration_marks_phone_verified_only_with_ticket():
-    reg = _fn("routers/user_management.py", "register")
+    reg = _fn("modules/iam/api/user_management.py", "register")
     assert 'phone_verified_at=datetime.now(UTC) if gate == "ticket" else None' in reg
-    assert "phone_verified_at=datetime.now(UTC)" in _fn("routers/licensing.py", "register_with_sms")
+    assert "phone_verified_at=datetime.now(UTC)" in _fn("modules/licensing/api/licensing.py", "register_with_sms")
 
 
 def test_profile_update_enforces_gate():
-    body = _fn("routers/user_management.py", "_apply_profile_update")
+    body = _fn("modules/iam/api/user_management.py", "_apply_profile_update")
     for needle in ("otp_rules.phone_change_gate(actor_id == target_user_id, actor_is_super",
                    'gate == "forbidden"', 'gate == "need_ticket"', "PHONE_OTP_HEADER",
                    '_consume_verified_ticket(db, body.mobile_number, "phone_change", ticket,',
@@ -81,7 +81,7 @@ def test_profile_update_enforces_gate():
     # دروازه پیش از نوشتن شماره
     assert body.index("phone_change_gate(") < body.index("u.phone_number = body.mobile_number")
     for caller in ("update_my_profile", "update_user_profile"):
-        assert 'actor_is_super=user.role == "super_admin"' in _fn("routers/user_management.py", caller)
+        assert 'actor_is_super=user.role == "super_admin"' in _fn("modules/iam/api/user_management.py", caller)
 
 
 def test_profile_out_reports_verification_everywhere():
@@ -103,12 +103,12 @@ def test_model_and_migration_033():
 
 
 def test_sms_ready_requires_complete_config():
-    body = _fn("routers/password_reset.py", "_sms_ready")
+    body = _fn("modules/identity/api/password_reset.py", "_sms_ready")
     assert "live_config(" in body and "decrypt_sensitive_data" in body and "return False" in body
 
 
 def test_members_carry_account_role_and_status():
     sch = source((APP / "schemas" / "ticket.py"))
     assert "user_role: str | None = None" in sch and "user_is_active: bool | None = None" in sch
-    body = _fn("routers/tickets.py", "_with_member_identity")
+    body = _fn("modules/tickets/api/tickets.py", "_with_member_identity")
     assert "User.role, User.is_active" in body and "user_role=user_role, user_is_active=user_is_active" in body

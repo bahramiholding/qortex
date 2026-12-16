@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FA = re.compile(r"[؀-ۿ]")
 
 BACKEND = [
-    "app/routers/auth.py", "app/routers/auth_security.py", "app/routers/password_reset.py",
-    "app/routers/user_management.py", "app/routers/licensing.py", "app/services/phone_otp_rules.py",
+    "app/modules/identity/api/auth.py", "app/modules/identity/api/auth_security.py", "app/modules/identity/api/password_reset.py",
+    "app/modules/iam/api/user_management.py", "app/modules/licensing/api/licensing.py", "app/modules/identity/services/phone_otp_rules.py",
     "app/core/phone.py", "app/core/password_policy.py", "app/core/security.py", "app/core/rate_limit.py",
     "app/core/exceptions.py", "app/core/totp_recovery.py", "app/schemas/user_management.py",
     "app/core/validation_messages.py", "app/main.py",
@@ -106,7 +106,7 @@ def main() -> int:
     bad_be, eng_be = [], []
     for rel in BACKEND:
         p0 = ROOT / "apps" / "api" / rel
-        # v8.4.0: فایل تکی یا همهٔ فایل‌های بستهٔ تفکیک‌شده (app/routers/licensing/…)؛ پیش‌تر فایلِ نبود بی‌صدا رد می‌شد
+        # v8.4.0: فایل تکی یا همهٔ فایل‌های بستهٔ تفکیک‌شده (app/modules/licensing/api/licensing/…)؛ پیش‌تر فایلِ نبود بی‌صدا رد می‌شد
         pkg = p0.with_suffix("")
         files = [p0] if p0.is_file() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
         assert files, f"i18n audit: {rel} پیدا نشد"

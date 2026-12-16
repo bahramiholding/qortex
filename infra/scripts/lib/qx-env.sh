@@ -12,11 +12,11 @@ qx_get() {  # qx_get FILE KEY
   printf '%s' "$v"
 }
 
-# پلن بازسازی، فاز ۱ (۲۶ آذر ۱۴۰۵): فایل‌های .env سرور به پوشهٔ تازهٔ هر اپ می‌روند. «قدیم:تازه»، با فاصله جدا.
-# این فایل‌ها در git نیستند؛ پس پس از «git pull» تا اجرای update.sh هنوز در مسیر قدیم‌اند.
+# Restructure phase 1 (2026-12-16): server .env files move to each app's new folder. "old:new", space separated.
+# These files are not in git, so after "git pull" they stay at the old path until update.sh runs.
 QX_ENV_MOVES="backend/.env:apps/api/.env services/budget/.env:apps/budget/.env"
 
-# مسیر خواندنی یک فایل env: مسیر تازه، یا اگر هنوز جابه‌جا نشده، مسیر قدیم (مثلاً پشتیبان شبانهٔ cron پیش از update.sh)
+# Readable path of an env file: the new path, or the old one if it has not moved yet (e.g. nightly backup before update.sh)
 qx_env_path() {  # qx_env_path NEW
   local pair
   for pair in $QX_ENV_MOVES; do
@@ -25,8 +25,9 @@ qx_env_path() {  # qx_env_path NEW
   printf '%s' "$1"
 }
 
-# جابه‌جایی یک‌بارهٔ فایل‌های env به مسیر تازه — تصمیم کارفرما (۲۶ آذر). جابه‌جایی است نه کپی (راز دو جا نمی‌ماند)،
-# اجازهٔ ۶۰۰ می‌ماند، اجرای دوباره بی‌اثر است. اگر هر دو مسیر هست و یکی نیستند، هیچ‌چیز جابه‌جا نمی‌شود و خطا می‌دهد.
+# One-time move of the env files to their new path (client decision 2026-12-16). A move, not a copy (secrets never
+# live in two places); mode 600 is kept; running again does nothing. If both paths exist and differ, nothing moves
+# and it fails (the message is operator-facing, in Persian like the rest of the server scripts).
 qx_migrate_env_layout() {
   local pair old new
   for pair in $QX_ENV_MOVES; do
@@ -126,7 +127,7 @@ qx_check_versions() {
   local want core_head bud_head av am bv bm bad=0 _s
   want="$(tr -d ' \r\n' < VERSION 2>/dev/null || true)"
   core_head="$(qx_code_head apps/api/alembic/versions)"
-  bud_head="$(qx_code_head apps/budget/alembic/versions)"
+  bud_head="$(qx_code_head apps/api/budget_alembic/versions)"
   read -r _s av am <<<"${1:-- - -}"
   read -r _s bv bm <<<"${2:-- - -}"
   _qx_row() {

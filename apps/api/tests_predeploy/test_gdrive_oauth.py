@@ -1,4 +1,4 @@
-"""اتصال گوگل‌درایو (OAuth سمت سرور) — کد واقعی app/services/gdrive_oauth.py در برابر شبیه‌ساز محلی گوگل
+"""اتصال گوگل‌درایو (OAuth سمت سرور) — کد واقعی app/modules/backup/services/gdrive_oauth.py در برابر شبیه‌ساز محلی گوگل
 که PKCE، دامنهٔ دسترسی، تبادل code، تازه‌سازی، about، پوشه، بارگذاری multipart و لغو را اجرا می‌کند."""
 from __future__ import annotations
 
@@ -218,12 +218,12 @@ def test_not_configured_and_custom_redirect(monkeypatch):
 
 
 def test_router_keeps_callback_outside_license_gate():
-    src = g.__file__.replace("services/gdrive_oauth.py", "routers/backup.py")
+    src = g.__file__.replace("modules/backup/services/gdrive_oauth.py", "modules/backup/api/backup.py")
     text = Path(src).read_text(encoding="utf-8")
     assert 'public_router = APIRouter(prefix="/backup"' in text and "@public_router.get(\"/google-drive/callback\"" in text
     assert "google_drive_refresh_token" not in text.split("def set_org_backup_config")[1].split("def get_org_backup_config")[0] \
         .replace("google_drive_refresh_token_encrypted", ""), "توکن از مرورگر پذیرفته نشود"
-    main = Path(src.replace("routers/backup.py", "main.py")).read_text(encoding="utf-8")
+    main = Path(src.replace("modules/backup/api/backup.py", "kernel/modules.py")).read_text(encoding="utf-8")   # module registry (phase 2)
     assert "backup.public_router" in main
 
 
@@ -248,7 +248,7 @@ def test_read_state_valid_signature_over_garbage_payload():
 
 
 def test_callback_route_catches_everything_from_read_state():
-    text = Path(g.__file__.replace("services/gdrive_oauth.py", "routers/backup.py")).read_text(encoding="utf-8")
+    text = Path(g.__file__.replace("modules/backup/services/gdrive_oauth.py", "modules/backup/api/backup.py")).read_text(encoding="utf-8")
     cb = text.split("async def gdrive_callback")[1].split("from app.core.redis import get_redis")[0]
     assert "except Exception" in cb, "callback باید هر استثنای read_state را به پیام خطا تبدیل کند، نه 500"
 

@@ -12,7 +12,6 @@ set_config که app/core/rls.py در هر درخواست می‌زند اینج�
 """
 from __future__ import annotations
 
-import glob
 import importlib.util
 import os
 import subprocess
@@ -23,11 +22,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(Path(__file__).parent))
-from schema_from_models import ddl, tables  # noqa: E402
+from schema_from_models import ddl, model_files, tables  # noqa: E402
 
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5433"), os.environ.get("PGUSER", "postgres")
 DB, APP = "qx_rls_live", "qx_rls_app"
-SCHEMA = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+SCHEMA = tables(model_files(ROOT))
 FILL = {"uuid": "gen_random_uuid()", "text": "'x'", "integer": "0", "bigint": "0", "double precision": "0", "numeric": "0",
         "boolean": "false", "timestamptz": "now()", "date": "current_date", "jsonb": "'{}'", "text[]": "'{}'", "uuid[]": "'{}'",
         "time": "'00:00'", "interval": "'0'", "bytea": "''"}

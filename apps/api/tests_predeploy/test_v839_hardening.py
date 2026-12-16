@@ -89,14 +89,14 @@ def test_user_dependency_names_match_the_real_functions():
     assert ("app.core.security", "get_current_user") in USER_DEPENDENCIES
     assert re.search(r"^async def get_current_user\(", read("apps/api/app/core/security.py"), re.M)
     assert ("app.routers.internal_budget", "acting_user") in USER_DEPENDENCIES
-    assert re.search(r"^async def acting_user\(", read("apps/api/app/routers/internal_budget.py"), re.M)
+    assert re.search(r"^async def acting_user\(", read("apps/api/app/modules/budget_bridge/api/internal_budget.py"), re.M)
 
 
 def test_auth_resolution_runs_before_any_query_and_get_db_marks_the_route():
     sec = _fn(read("apps/api/app/core/security.py"), "get_current_user")
     calls = _calls_in_order(sec)
     assert "resolving" in calls and calls.index("resolving") < calls.index("execute") < calls.index("apply_rls")
-    act = _fn(read("apps/api/app/routers/internal_budget.py"), "acting_user")
+    act = _fn(read("apps/api/app/modules/budget_bridge/api/internal_budget.py"), "acting_user")
     calls = _calls_in_order(act)
     assert calls.index("resolving") < calls.index("execute") < calls.index("apply_rls")
     db = read("apps/api/app/core/database.py")
@@ -106,7 +106,7 @@ def test_auth_resolution_runs_before_any_query_and_get_db_marks_the_route():
 
 
 def test_observer_redeem_uses_elevated_lookup_and_longer_codes():
-    src = read("apps/api/app/services/observer_service.py")
+    src = read("apps/api/app/modules/observers/services/observer_service.py")
     fn = _fn(src, "redeem_invite")
     assert any(isinstance(n, ast.AsyncWith) for n in ast.walk(fn)), "جست‌وجوی کد دعوت باید درون elevated باشد"
     assert "secrets.token_hex(8)" in src
@@ -141,7 +141,7 @@ def test_allowed_orgs_sql_matches_hierarchy_service_rules():
 
     assert "m.status = 'active'" in ALLOWED_ORGS_SQL and "l.status = 'accepted'" in ALLOWED_ORGS_SQL
     assert "t.depth < 10" in ALLOWED_ORGS_SQL          # همان max_depth=10 در get_descendant_org_ids
-    hs = read("apps/api/app/services/org_hierarchy_service.py")
+    hs = read("apps/api/app/modules/org_hierarchy/services/org_hierarchy_service.py")
     assert "max_depth: int = 10" in hs and 'OrgHierarchyLink.status == "accepted"' in hs
 
 
@@ -221,7 +221,7 @@ def test_caddy_access_log_redacts_sensitive_query_params():
     for key in ("code", "state", "token", "Authority", "authority", "trackId", "track_id", "id", "refid", "clientrefid"):
         assert re.search(rf"^\s*replace {key} REDACTED$", block, re.M), key
     # هر کلیدی که بازگشت درگاه برای یافتن تراکنش می‌خواند پوشانده شده است
-    gw = read("apps/api/app/services/gateway_adapters.py")
+    gw = read("apps/api/app/modules/licensing/services/gateway_adapters.py")
     keys = re.search(r'for key in \(([^)]*)\):', gw).group(1)
     for k in re.findall(r'"([^"]+)"', keys):
         assert f"replace {k} REDACTED" in block, k
@@ -396,7 +396,7 @@ def test_common_passwords_frontend_matches_backend(tmp_path):
 
 # ───────────────────────── QX-SEC-13 — شمارش حساب در ثبت‌نام
 def test_register_otp_request_does_not_reveal_existing_accounts():
-    src = ast.unparse(_fn(read("apps/api/app/routers/licensing.py"), "request_sms_otp"))
+    src = ast.unparse(_fn(read("apps/api/app/modules/licensing/api/licensing.py"), "request_sms_otp"))
     assert src.count("status_code=409") + src.count("HTTPException(409") == 1      # فقط تغییر شماره (واردشده)
     assert "این ایمیل قبلاً ثبت شده است" not in src
     i = src.index("elif body.purpose == 'phone_change'")
@@ -408,10 +408,10 @@ def _order(fn_src: str, *needles: str) -> list[int]:
 
 
 def test_duplicate_check_comes_after_ticket_and_burns_it():
-    reg = ast.unparse(_fn(read("apps/api/app/routers/user_management.py"), "register"))
+    reg = ast.unparse(_fn(read("apps/api/app/modules/iam/api/user_management.py"), "register"))
     a, b, c = _order(reg, "_consume_verified_ticket(", "این ایمیل قبلاً ثبت شده است", "raise ConflictError(dup)")
     assert a < b < c and "if gate == 'ticket':\n            await db.commit()" in reg
-    sms = ast.unparse(_fn(read("apps/api/app/routers/licensing.py"), "register_with_sms"))
+    sms = ast.unparse(_fn(read("apps/api/app/modules/licensing/api/licensing.py"), "register_with_sms"))
     a, b, c = _order(sms, "_consume_verified_ticket(", "این ایمیل قبلاً ثبت شده است", "HTTP_409_CONFLICT")
     assert a < b < c
     assert sms.index("await db.commit()") < sms.index("HTTP_409_CONFLICT")
@@ -421,7 +421,7 @@ def test_duplicate_check_comes_after_ticket_and_burns_it():
 def test_subkeys_hkdf_matches_rfc5869_and_budget_copy():
     from app.core import subkeys
 
-    assert read("apps/api/app/core/subkeys.py") == read("apps/budget/budget_svc/subkeys.py")
+    assert read("apps/api/app/core/subkeys.py") == read("apps/api/budget_svc/subkeys.py")
     try:
         from cryptography.hazmat.primitives import hashes
         from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -468,7 +468,7 @@ def test_jwt_signed_with_own_key_and_old_tokens_still_accepted():
     dec = ast.unparse(_fn(sec, "decode_token"))
     assert "for key in jwt_verification_keys()" in dec and "ExpiredSignatureError" in dec
     assert "jwt_verification_keys()" in read("apps/api/app/middleware/throttle.py")
-    bud = read("apps/budget/budget_svc/config.py")
+    bud = read("apps/api/budget_svc/config.py")
     assert 'return [*(key_str(k, "jwt") for k in raw), *raw]' in bud
 
 
@@ -477,11 +477,11 @@ def test_refresh_hash_and_short_lived_macs_use_own_keys_with_legacy_check():
     assert '"h2$" + hmac.new(derive(settings.secret_key, "refresh-token")' in sec
     v = ast.unparse(_fn(sec, "verify_token_hash"))
     assert "startswith('h2$')" in v and "startswith('h1$')" in v
-    cap = read("apps/api/app/routers/auth_security.py")
+    cap = read("apps/api/app/modules/identity/api/auth_security.py")
     assert 'derive(secret, "captcha")' in cap and "_sign(payload, legacy=True)" in cap
-    pr = read("apps/api/app/routers/password_reset.py")
+    pr = read("apps/api/app/modules/identity/api/password_reset.py")
     assert 'derive(settings.secret_key, "reset-code")' in pr and "_mac(email, body.code, legacy=True)" in pr
-    gd = read("apps/api/app/services/gdrive_oauth.py")
+    gd = read("apps/api/app/modules/backup/services/gdrive_oauth.py")
     assert 'derive(secret, "gdrive-state")' in gd and "_sig(payload, legacy=True)" in gd
     # رمزنگاری داده‌های ذخیره‌شده عمداً دست نخورده (برگشت به نسخهٔ پیشین بی از دست رفتن داده)
     assert "hashlib.sha256(secret.encode(\"utf-8\")).digest()" in read("apps/api/app/core/crypto.py")
@@ -500,16 +500,16 @@ def _execute_inside_loops(fn) -> list[int]:
 
 
 def test_listing_endpoints_do_not_query_per_row():
-    for rel, fn in (("apps/api/app/routers/tickets.py", "get_ticket"), ("apps/api/app/routers/user_management.py", "list_users"),
-                    ("apps/api/app/routers/licensing.py", "my_purchase_requests"),
-                    ("apps/api/app/routers/licensing.py", "all_purchase_requests")):
+    for rel, fn in (("apps/api/app/modules/tickets/api/tickets.py", "get_ticket"), ("apps/api/app/modules/iam/api/user_management.py", "list_users"),
+                    ("apps/api/app/modules/licensing/api/licensing.py", "my_purchase_requests"),
+                    ("apps/api/app/modules/licensing/api/licensing.py", "all_purchase_requests")):
         src = read(rel)
         names = [n.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.AsyncFunctionDef)]
         assert fn in names, (rel, fn)
         node = _fn(src, fn)
         assert not _execute_inside_loops(node), (rel, fn, _execute_inside_loops(node))
         assert "_get_org_or_404(" not in ast.unparse(node) or fn != "all_purchase_requests"
-    t = ast.unparse(_fn(read("apps/api/app/routers/tickets.py"), "get_ticket"))
+    t = ast.unparse(_fn(read("apps/api/app/modules/tickets/api/tickets.py"), "get_ticket"))
     assert "TicketAttachment.message_id.in_(" in t and "order_by(TicketAttachment.created_at, TicketAttachment.id)" in t
 
 
@@ -535,8 +535,8 @@ def test_dependency_pins_and_dev_split():
     for line in (l for l in req.splitlines() if l and not l.startswith("#") and not l.startswith("-")):
         assert "==" in line, line                                      # همه پین دقیق
     ci = read(".github/workflows/ci.yml")
-    assert "pip install -q -r /apps/api/requirements-dev.txt" in ci and "pip install -r apps/api/requirements-dev.txt" in ci
-    assert "pip install -q -r /apps/api/requirements-dev.txt" in read("tools/predeploy/run-all.sh")
+    assert "pip install -q -r /srv/qx/apps/api/requirements-dev.txt" in ci and "pip install -r apps/api/requirements-dev.txt" in ci
+    assert "pip install -q -r /srv/qx/apps/api/requirements-dev.txt" in read("tools/predeploy/run-all.sh")
     import yaml
     dep = yaml.safe_load(read(".github/dependabot.yml"))
     assert {u["package-ecosystem"] for u in dep["updates"]} == {"github-actions", "pip", "npm", "docker", "docker-compose"}
@@ -567,7 +567,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     comp = source((tmp_path / "infra/compose/docker-compose.prod.yml"))
     assert re.search(r"image: postgres:16-alpine@sha256:[0-9a-f]{64}$", comp, re.M)
-    assert re.search(r"^FROM python:3\.12-slim@sha256:[0-9a-f]{64} AS builder$", (tmp_path / "apps/api/Dockerfile").read_text(), re.M)
+    assert re.search(r"^FROM python:3\.13-slim@sha256:[0-9a-f]{64} AS builder$", (tmp_path / "apps/api/Dockerfile").read_text(), re.M)   # Python 3.13 (client decision 2026-12-16)
     assert re.search(r"uses: appleboy/ssh-action@[0-9a-f]{40} # v1\.2\.0$", (tmp_path / ".github/workflows/deploy.yml").read_text(), re.M)
     import yaml
     yaml.safe_load(comp)

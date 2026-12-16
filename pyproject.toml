@@ -1,0 +1,14 @@
+# Qortex Plus monorepo - root uv workspace (restructure phase 1; docs/restructure-plan.md)
+#   uv sync --package qortex-api --group dev      core API environment
+# Production images still build from each app's requirements.txt; test_monorepo_tooling checks the pins match.
+[project]
+name = "qortex-mono"
+version = "8.4.2"
+requires-python = ">=3.13"
+
+[tool.uv]
+package = false
+# Phase 3: the budget runs in the api image with the apps/api/requirements.txt pins (asyncpg 0.30.0 for both).
+
+[tool.uv.workspace]
+members = ["apps/api", "packages/qortex-core"]

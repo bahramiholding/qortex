@@ -1,17 +1,18 @@
-"""خروجی‌های طلایی گزارش (اکسل و PDF) — فاز ۰ پلن الف.
+"""Golden report outputs (Excel and PDF) - Plan A phase 0.
 
-همان تابع‌هایی را صدا می‌زند که endpointها صدا می‌زنند، با ورودی ثابت، و «محتوا» را ثبت می‌کند، نه بایت خام را
-(بایت‌ها زمان ساخت و شناسهٔ تصادفی دارند):
-  - اکسل: برای هر برگه ابعاد، سلول‌های غیرخالی (مقدار و قالب عدد؛ تاریخ/ساعت پوشانده)، سلول‌های ادغام‌شده، جهت راست‌به‌چپ
-  - PDF: تعداد صفحه و متن هر صفحه (تاریخ/ساعت پوشانده)؛ بایت‌ها تکرارپذیر نیستند
-  - HTML گزارش PDF طرح: هش و طول
+Calls the same functions the endpoints call, with fixed inputs, and records the *content*, not raw bytes
+(the bytes carry build times and random ids):
+  - Excel: per sheet the dimensions, non-empty cells (value and number format; dates/times masked), merged cells, RTL
+  - PDF: page count and per-page text (dates/times masked); the bytes are not reproducible
+  - HTML of the plan PDF report: hash and length
 
-اجرا (فقط در ایمیج واقعی api، چون weasyprint و openpyxl و numpy لازم است؛ pypdf فقط برای خواندن متن PDF):
+Run (only in the real api image, which has weasyprint, openpyxl and numpy; pypdf only to read PDF text):
   docker run --rm --user root -v <repo>:/repo -w /repo --entrypoint sh qx-api:baseline -c \
     'pip install -q pypdf==5.1.0 && python tests/golden/reports/make_golden.py [--check]'
 
-ورودی‌ها: پیش‌نویس ویزارد backend/tests_predeploy/data/business_plan_draft.py، سه حالت موتور قدیمی از
-tests/golden/finance/make_reference.py و یک نتیجهٔ گزارش‌ساز بودجه با ستون‌های واقعی SUBJECTS.
+Inputs: the wizard draft in apps/api/tests_predeploy/data/business_plan_draft.py, three legacy-engine cases from
+tests/golden/finance/make_reference.py, and a budget report-builder result with the real SUBJECTS columns.
+The Persian titles passed as inputs below are data that appear in the recorded outputs; they must not change.
 """
 from __future__ import annotations
 
@@ -25,8 +26,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BACKEND = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
+BACKEND = ROOT / "apps" / "api"
+BUDGET = ROOT / "apps" / "api"   # budget_svc lives in apps/api (phase 3)
 OUT = Path(__file__).resolve().parent
 REF = OUT / "reference.json"
 
@@ -52,7 +53,7 @@ def xlsx_content(data: bytes) -> dict:
                 if isinstance(v, float):
                     v = repr(v)
                 elif isinstance(v, str):
-                    v = _DATE.sub("<DATE>", v)      # «تاریخ تهیه: …» در خلاصهٔ اجرایی گزارش طرح، روز به روز عوض می‌شود
+                    v = _DATE.sub("<DATE>", v)      # the plan report summary prints the preparation date, which changes daily
                 elif not isinstance(v, (int, bool)):
                     v = _DATE.sub("<DATE>", str(v))
                 cells[c.coordinate] = [v, c.number_format] if c.number_format != "General" else v
@@ -62,8 +63,8 @@ def xlsx_content(data: bytes) -> dict:
 
 
 def pdf_content(data: bytes) -> dict:
-    # بایت‌های PDF حتی پس از حذف CreationDate/ModDate/ID میان دو اجرای پیاپی یکی نیستند (weasyprint نام زیرمجموعهٔ
-    # فونت و … را تصادفی می‌سازد — آزموده ۲۶ آذر)؛ پس فقط تعداد صفحه و متن هر صفحه سنجیده می‌شود.
+    # PDF bytes differ between two consecutive runs even without CreationDate/ModDate/ID (WeasyPrint randomises
+    # font subset names - verified 2026-12-16), so only the page count and per-page text are compared.
     res = {"pages_raw": len(re.findall(rb"/Type */Page[^s]", data))}
     try:
         from pypdf import PdfReader
@@ -71,7 +72,7 @@ def pdf_content(data: bytes) -> dict:
         res["pages"] = len(r.pages)
         res["text"] = [_DATE.sub("<DATE>", (p.extract_text() or "")) for p in r.pages]
     except ImportError:
-        res["text"] = "pypdf نصب نیست"
+        res["text"] = "pypdf not installed"
     return res
 
 
@@ -136,7 +137,7 @@ def budget_outputs() -> dict:
 
 def build() -> dict:
     out = {"core": core_outputs(), "budget": budget_outputs()}
-    # تکرارپذیری: همان ورودی دو بار ← همان محتوا (وگرنه مقایسهٔ پیش و پس بی‌معناست)
+    # reproducibility: the same input twice -> the same content (otherwise before/after comparison is meaningless)
     again = {"core": core_outputs(), "budget": budget_outputs()}
     out["deterministic"] = json.dumps(out["core"], sort_keys=True) == json.dumps(again["core"], sort_keys=True) and \
         json.dumps(out["budget"], sort_keys=True) == json.dumps(again["budget"], sort_keys=True)
@@ -149,7 +150,7 @@ def main() -> int:
         ref = json.loads(REF.read_text(encoding="utf-8"))
         bad = [f"{s}.{k}" for s in ("core", "budget") for k in sorted(set(ref[s]) | set(cur[s]))
                if ref[s].get(k) != cur[s].get(k)]
-        print(f"golden: {len(bad)} اختلاف" + ("" if not bad else " — " + ", ".join(bad)))
+        print(f"golden: {len(bad)} difference(s)" + ("" if not bad else " - " + ", ".join(bad)))
         return 1 if bad else 0
     REF.write_text(json.dumps(cur, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     print(REF, {s: len(cur[s]) for s in ("core", "budget")}, "deterministic:", cur["deterministic"])

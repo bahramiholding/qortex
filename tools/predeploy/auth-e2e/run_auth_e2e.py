@@ -53,7 +53,7 @@ S: dict = {
         "sa@x.ir": {"id": "u-sa", "name": "مدیر پلتفرم", "password": "Pw!12345a", "role": "super_admin"},
     },
     "captcha_used": set(), "otp": {}, "tickets": {}, "inbox": [], "log": [], "role_changes": [], "status_changes": [],
-    "org_security": {},   # v8.3.10: org_id ← تنظیمات امنیتی سازمان (app/services/org_security.py)
+    "org_security": {},   # v8.3.10: org_id ← تنظیمات امنیتی سازمان (app/modules/iam/services/org_security.py)
 }
 ORG_SEC_DEFAULTS = {"require_admin_2fa": False, "external_ai_allowed": True}
 ORG_MFA_OPEN = ("/api/v1/auth/", "/api/v1/users/me", "/api/v1/user-mgmt/me/")

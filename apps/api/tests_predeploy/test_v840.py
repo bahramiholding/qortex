@@ -18,7 +18,7 @@ import pytest
 
 from _fingerprint import fingerprint, frozen
 from _routes import route_table
-from _src import package_files, source
+from _src import package_files, resolve, source
 
 BACK = Path(__file__).resolve().parents[1]
 APP = BACK / "app"
@@ -57,7 +57,7 @@ def _exec_fn(rel: str, name: str, env: dict):
 
 # ═══ Z01 — تعلیق در سازمان اصلی دسترسی را می‌بندد ═══════════════════════════════════════════════════════
 def test_primary_suspension_rule():
-    mr = _load("services/membership_rules.py", "qx_mr")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr")
     blocked = mr.primary_access_blocked
     assert blocked("viewer", "org-a", "suspended") is True
     assert blocked("org_admin", "org-a", "suspended") is True
@@ -70,7 +70,7 @@ def test_primary_suspension_rule():
 
 def test_ensure_primary_access_runs_and_raises_with_given_status():
     """خودِ ensure_primary_access با یک پایگاه‌دادهٔ جانشین اجرا می‌شود (sqlalchemy و مدل‌ها جانشین دارند)."""
-    mr = _load("services/membership_rules.py", "qx_mr2")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr2")
 
     class _Q:
         def where(self, *a):
@@ -128,17 +128,17 @@ def test_primary_suspension_enforced_on_every_entry_point():
     assert cu.index("ensure_primary_access(") < cu.index("apply_rls(")
     assert "ensure_primary_access(db, user_row)" in _fn_src("core/security.py", "_user_from_api_key")
     # ورود با رمز و با پیامک هر دو از finish_login می‌گذرند؛ پیش از صدور توکن
-    fl = _fn_src("routers/auth.py", "finish_login")
+    fl = _fn_src("modules/identity/api/auth.py", "finish_login")
     assert fl.index("ensure_primary_access(db, user)") < fl.index("create_access_token(")
-    rt = _fn_src("routers/auth.py", "refresh_token")
+    rt = _fn_src("modules/identity/api/auth.py", "refresh_token")
     assert rt.index("ensure_primary_access(db, user)") < rt.index("create_access_token(")
-    au = _fn_src("routers/internal_budget.py", "acting_user")
+    au = _fn_src("modules/budget_bridge/api/internal_budget.py", "acting_user")
     assert au.index("ensure_primary_access(db, row)") < au.index("apply_rls(")
-    assert "finish_login(" in _fn_src("routers/licensing.py", "login_with_sms")
+    assert "finish_login(" in _fn_src("modules/licensing/api/licensing.py", "login_with_sms")
 
 
 def test_cannot_suspend_self():
-    d = _fn_src("routers/user_management.py", "deactivate_user")
+    d = _fn_src("modules/iam/api/user_management.py", "deactivate_user")
     assert "if user_id == user.user_id:" in d and "SELF_SUSPEND_FORBIDDEN" in d
     assert d.index("user_id == user.user_id") < d.index("target.is_active = False")
 
@@ -153,7 +153,7 @@ def test_ticket_emails_escape_user_text(fn, extra):
         async def send(self, to_email, subject, html_body):
             sent.append(html_body)
 
-    f = _exec_fn("services/ticket_service.py", fn, {"_email": _Email(), "_html": html, "logger": None})
+    f = _exec_fn("modules/tickets/services/ticket_service.py", fn, {"_email": _Email(), "_html": html, "logger": None})
     evil = '<a href="https://evil.example">اینجا</a>'
     ticket = types.SimpleNamespace(ticket_number="T-1", subject=evil, priority="<script>x</script>")
     recip = [types.SimpleNamespace(email="a@b.ir")]
@@ -164,13 +164,13 @@ def test_ticket_emails_escape_user_text(fn, extra):
 
 
 def test_observer_invite_email_escapes_plan_title():
-    s = _fn_src("services/observer_service.py", "_send_invite")
+    s = _fn_src("modules/observers/services/observer_service.py", "_send_invite")
     assert "_html.escape(message)" in s
 
 
 # ═══ Z03 — دپارتمان: همان سازمان و بی حلقه ═══════════════════════════════════════════════════════════════
 def test_department_rules():
-    osr = _load("services/org_structure_rules.py", "qx_osr")
+    osr = _load("modules/iam/services/org_structure_rules.py", "qx_osr")
     org = {"A": None, "B": "A", "C": "B", "D": None}       # A ← B ← C ، D
     p = osr.department_problem
     assert p(org, None) is None
@@ -191,9 +191,9 @@ def test_department_checks_are_wired():
                        ("update_department", "_org_department_or_422(db, org_id, body.parent_id, moving_id=department_id)"),
                        ("set_user_department", "_org_department_or_422(db, org_id, department_id)"),
                        ("create_referral_link", "_org_department_or_422(db, body.org_id, body.default_department_id)")):
-        s = _fn_src("routers/user_management.py", fn)
+        s = _fn_src("modules/iam/api/user_management.py", fn)
         assert needle in s, fn
-    up = _fn_src("routers/user_management.py", "update_department")
+    up = _fn_src("modules/iam/api/user_management.py", "update_department")
     assert up.index("_org_department_or_422(") < up.index("dept.parent_id = body.parent_id")
 
 
@@ -222,7 +222,7 @@ def test_ticket_category_must_be_global_or_target_org():
 
     class _Cat:
         org_id = is_active = id = types.SimpleNamespace(__eq__=lambda s, o: True)
-    f = _exec_fn("routers/tickets.py", "_category_or_422",
+    f = _exec_fn("modules/tickets/api/tickets.py", "_category_or_422",
                  {"select": lambda *a: _Q(), "TicketCategory": _Cat, "QortexException": _Exc, "uuid": __import__("uuid"),
                   "AsyncSession": object})
     row = lambda org, active=True: types.SimpleNamespace(org_id=org, is_active=active)   # noqa: E731
@@ -238,19 +238,19 @@ def test_ticket_category_must_be_global_or_target_org():
 
 
 def test_ticket_category_check_wired_and_abuse_message_scoped():
-    ct = _fn_src("routers/tickets.py", "create_ticket")
+    ct = _fn_src("modules/tickets/api/tickets.py", "create_ticket")
     assert "_category_or_422(db, body.category_id, body.target_org_id)" in ct
     assert ct.index("_category_or_422(") < ct.index("Ticket(")
-    ut = _fn_src("routers/tickets.py", "update_ticket")
+    ut = _fn_src("modules/tickets/api/tickets.py", "update_ticket")
     assert ut.index("_category_or_422(db, body.category_id, ticket.target_org_id)") < ut.index("ticket.category_id = body.category_id")
-    ra = _fn_src("routers/tickets.py", "report_abuse")
+    ra = _fn_src("modules/tickets/api/tickets.py", "report_abuse")
     assert "TicketMessage.id == body.message_id, TicketMessage.ticket_id == body.ticket_id" in ra
     assert ra.index("body.message_id is not None") < ra.index("TicketAbuseReport(")
 
 
 # ═══ Z06 — پیوست تیکت با نیمرخ «پیوست تیکت» ══════════════════════════════════════════════════════════════
 def test_ticket_attachment_uses_ticket_profile():
-    v = _fn_src("services/ticket_service.py", "validate_ticket_attachment")
+    v = _fn_src("modules/tickets/services/ticket_service.py", "validate_ticket_attachment")
     assert "kind='ticket'" in v and "۲۰MB" not in v
     ul = _load("core/upload_limits.py", "qx_ul")
     err = ul.validate(b"%PDF-" + b"x" * (2 * ul.MB), "application/pdf", "a.pdf", "ticket")
@@ -259,27 +259,27 @@ def test_ticket_attachment_uses_ticket_profile():
 
 # ═══ Z07 — موارد کوچکِ گزارش v8.3.12 (R1، R5، R9، R10، R11) ════════════════════════════════════════════
 def test_small_open_items_closed():
-    ba = _fn_src("routers/entitlements.py", "buy_addons")
+    ba = _fn_src("modules/entitlements/api/entitlements.py", "buy_addons")
     guard = "user.role not in ('org_admin', 'super_admin')"
     assert guard in ba and ba.index(guard) < ba.index("PurchaseRequest(")                                  # R1
     assert 'testpaths = ["tests_predeploy"]' in (BACK / "pyproject.toml").read_text(encoding="utf-8")      # R5
     main = source(APP / "main.py")
     assert '"X-2FA-Required", "X-Phone-OTP-Required"' in main                                              # R9
-    assert "Proposal.is_deleted == False" in _fn_src("routers/analytics.py", "convert_proposal_kpis")      # R10
+    assert "Proposal.is_deleted == False" in _fn_src("modules/ai_analytics/api/analytics.py", "convert_proposal_kpis")      # R10
     assert "DEPLOY.md" not in (ROOT / "infra/scripts/db/create_app_role.sql").read_text(encoding="utf-8")          # R11
 
 
 # ═══ Z08 — پیام همگانیِ مدیر سازمان فقط به اعضای همان سازمان ════════════════════════════════════════════
 def test_org_broadcast_only_reaches_members():
-    b = _fn_src("routers/user_management.py", "broadcast_alert")
+    b = _fn_src("modules/iam/api/user_management.py", "broadcast_alert")
     assert "u in member_set" in b and "recipient_ids = body.user_ids\n" not in b
 
 
 # ═══ Z09 — پیام‌های تازه ترجمهٔ انگلیسی دارند ═══════════════════════════════════════════════════════════
 def test_new_messages_have_english():
     cat = json.loads((APP / "i18n_en.json").read_text(encoding="utf-8"))
-    mr = _load("services/membership_rules.py", "qx_mr3")
-    osr = _load("services/org_structure_rules.py", "qx_osr2")
+    mr = _load("modules/iam/services/membership_rules.py", "qx_mr3")
+    osr = _load("modules/iam/services/org_structure_rules.py", "qx_osr2")
     msgs = [mr.PRIMARY_SUSPENDED_MSG, mr.SELF_SUSPEND_FORBIDDEN, *osr.MSG.values(),
             "دسته‌بندی انتخاب‌شده برای این تیکت معتبر نیست", "فقط مدیر سازمان می‌تواند افزونه بخرد."]
     for m in msgs:
@@ -297,7 +297,7 @@ def test_router_split_keeps_every_function_and_route(name):
 
 @pytest.mark.parametrize("name", SPLIT)
 def test_router_packages_are_small_and_complete(name):
-    pkg = ROUTERS / name
+    pkg = resolve(ROUTERS / name)   # restructure phase 4: the real package once it moved into its module
     assert (pkg / "__init__.py").is_file() and not (ROUTERS / f"{name}.py").exists(), "فایل یکپارچه و بسته با هم"
     files = [f for f in package_files(ROUTERS / f"{name}.py") if f.name != "__init__.py"]
     assert len(files) >= 5
@@ -328,10 +328,10 @@ def test_static_routes_registered_before_ticket_id():
 
 def test_cross_module_imports_still_resolve():
     """user_management از ماژول لایسنس می‌خواند؛ نام‌ها باید از خود بسته صادر شوند."""
-    init = (ROUTERS / "licensing/__init__.py").read_text(encoding="utf-8")
+    init = (resolve(ROUTERS / "licensing") / "__init__.py").read_text(encoding="utf-8")   # restructure phase 4: follow the alias
     for n in ("_consume_verified_ticket", "SMSOTPRequestIn", "request_sms_otp", "normalize_ir_mobile"):
         assert f'"{n}"' in init
-    main = source(APP / "main.py")
+    main = source(APP / "kernel/modules.py")   # restructure phase 2: routers mount from the module registry
     for n in SPLIT:
         assert f"app.include_router({n}.router" in main.replace("  ", " ").replace("licensing.router,", "licensing.router") \
             or f"{n}.router" in main

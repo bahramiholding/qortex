@@ -1,0 +1,13 @@
+{
+  "name": "qortex-mono",
+  "version": "8.4.2",
+  "private": true,
+  "description": "Qortex Plus monorepo - frontend commands from the root. A pnpm workspace arrives in phase 5 (landing/panel split); until then apps/panel builds with npm and its own package-lock (production image unchanged).",
+  "scripts": {
+    "panel:install": "npm --prefix apps/panel ci",
+    "panel:build": "npm --prefix apps/panel run build",
+    "panel:typecheck": "npm --prefix apps/panel run typecheck",
+    "panel:test": "npm --prefix apps/panel test",
+    "api-client:generate": "npm --prefix packages/api-client run generate"
+  }
+}

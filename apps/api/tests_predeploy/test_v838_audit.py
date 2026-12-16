@@ -72,10 +72,10 @@ def test_run_pdf_keeps_event_loop_responsive_and_carries_language():
 
 HEAVY = {"render_pdf", "to_pdf", "to_xlsx", "write_pdf"}
 HEAVY_ATTR_CALLS = {("_pdf", "build"), ("_excel", "build"), ("wb", "save")}
-SCAN = ["apps/api/app/routers/reporting.py", "apps/api/app/services/report_service.py",
-        "apps/api/app/services/report_scheduler.py", "apps/api/app/services/search_service.py",
-        "apps/budget/budget_svc/routers.py", "apps/budget/budget_svc/services/io_service.py",
-        "apps/budget/budget_svc/services/saved_report_service.py"]
+SCAN = ["apps/api/app/modules/reports/api/reporting.py", "apps/api/app/modules/reports/services/report_service.py",
+        "apps/api/app/modules/reports/services/report_scheduler.py", "apps/api/app/modules/search/services/search_service.py",
+        "apps/api/budget_svc/routers.py", "apps/api/budget_svc/services/io_service.py",
+        "apps/api/budget_svc/services/saved_report_service.py"]
 
 
 @pytest.mark.parametrize("rel", SCAN)
@@ -119,13 +119,13 @@ def _endpoint_deps(rel: str) -> dict[str, str]:
 
 
 def test_gateway_writes_require_2fa_and_reads_do_not():
-    deps = _endpoint_deps("apps/api/app/routers/licensing.py")
+    deps = _endpoint_deps("apps/api/app/modules/licensing/api/licensing.py")
     for fn in ("create_payment_gateway", "update_payment_gateway", "delete_payment_gateway",
                "create_sms_provider", "update_sms_provider", "delete_sms_provider"):
         assert "_super_admin_with_2fa" in deps[fn], fn
     for fn in ("list_payment_gateways", "list_sms_providers", "request_sms_otp", "login_with_sms"):
         assert "_super_admin_with_2fa" not in deps[fn], f"{fn} نباید ۲FA مدیر بخواهد (جریان کاربران دست نخورد)"
-    guard = read("apps/api/app/routers/licensing.py")
+    guard = read("apps/api/app/modules/licensing/api/licensing.py")
     assert "admin_guard.step_up_blocked(secret, True)" in guard and "HTTP_403_FORBIDDEN" in guard
     import json
     en = json.loads(read("apps/api/app/i18n_en.json"))
@@ -136,15 +136,14 @@ def test_gateway_writes_require_2fa_and_reads_do_not():
 # ───────────────────────── QX-PERF-03
 def test_migration_034_indexes_match_models_and_chain():
     sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
-    import glob
 
-    from schema_from_models import tables
+    from schema_from_models import model_files, tables
     src = read("apps/api/alembic/versions/034_plus_fk_indexes.py")
     assert re.search(r'^down_revision = "033_plus_phone_verified"$', src, re.M)
     t = ast.parse(src)
     idx = next(ast.literal_eval(n.value) for n in t.body if isinstance(n, ast.Assign)
                and getattr(n.targets[0], "id", "") == "INDEXES")
-    schema = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+    schema = tables(model_files(ROOT))   # phase 4: module models too
     cols = {(tb, c["name"]) for tb, cs in schema.items() for c in cs}
     names = [n for n, _, _ in idx]
     assert len(names) == len(set(names)) and all(len(n) <= 63 for n in names)
@@ -217,7 +216,7 @@ def test_totp_code_is_single_use():
         e = await totp_replay.claim("u1", "123456", broken)
         return a, b, c, d, e
     assert asyncio.run(scenario()) == (True, False, True, True, True)
-    auth = read("apps/api/app/routers/auth.py")
+    auth = read("apps/api/app/modules/identity/api/auth.py")
     assert "not await totp_replay.claim(user.id, totp_code)" in auth
 
 

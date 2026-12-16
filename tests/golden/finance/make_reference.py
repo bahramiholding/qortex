@@ -1,14 +1,14 @@
-"""مجموعهٔ مرجع مالی — فاز ۰ پلن الف (خط پایهٔ v8.4.2).
+"""Financial reference set - Plan A phase 0 (v8.4.2 baseline).
 
-خروجی هر موتور مالی را روی یک مجموعهٔ ثابت از ورودی‌ها (طرح نمونه، حالت‌های مرزی، طرح ویزارد، طرح قدیمی بی‌ویزارد
-و بودجهٔ نمونه) ثبت می‌کند تا در فازهای بعد هر تغییر عدد دیده شود. این ابزار هیچ کد برنامه را تغییر نمی‌دهد.
+Records the output of every financial engine on a fixed set of inputs (sample plan, edge cases, wizard plan,
+legacy non-wizard plan and sample budget) so any changed number shows up in later phases. Never changes app code.
 
-  python tests/golden/finance/make_reference.py                 # می‌سازد: tests/golden/finance/reference.json
-  python tests/golden/finance/make_reference.py --check         # مقایسه با reference.json؛ هر اختلاف = کد خروج ۱
+  python tests/golden/finance/make_reference.py                 # writes tests/golden/finance/reference.json
+  python tests/golden/finance/make_reference.py --check         # compare with reference.json; any difference = exit 1
   python tests/golden/finance/make_reference.py --check --tol 0.01
 
-نیازها: numpy و scipy (موتور قدیمی)، node و esbuild برای موتور TypeScript (QX_ESBUILD؛ اگر نبود آن بخش «skipped»).
-عددها با repr کامل float ذخیره می‌شوند؛ مبالغ بودجه (Decimal) به رشته.
+Needs numpy and scipy (legacy engine), node and esbuild for the TypeScript engine (QX_ESBUILD; otherwise that part is "skipped").
+Numbers are stored with full float repr; budget amounts (Decimal) as strings.
 """
 from __future__ import annotations
 
@@ -25,9 +25,9 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BACKEND = ROOT / "backend"
-BUDGET = ROOT / "services" / "budget"
-FRONT = ROOT / "frontend" / "src"
+BACKEND = ROOT / "apps" / "api"
+BUDGET = ROOT / "apps" / "api"   # budget_svc lives in apps/api (phase 3)
+FRONT = ROOT / "apps" / "panel" / "src"
 OUT = Path(__file__).with_name("reference.json")
 
 sys.path.insert(0, str(BACKEND))
@@ -39,7 +39,7 @@ from app.services.finance_engine import compute_detailed_kpis, irr_of, npv_of  #
 from data import budget_plan as BP  # noqa: E402
 from data.business_plan_draft import DRAFT  # noqa: E402
 
-# ── ورودی‌های طرح ویزارد (موتور سرور finance_engine و موتور مرورگر finance.ts) ──────────────────────────────
+# ── wizard plan inputs (server engine finance_engine and browser engine finance.ts) ──────────────────────────────
 
 
 def _variant(mutate):
@@ -104,7 +104,7 @@ def wizard_python():
         d = _variant(mut)
         try:
             out[name] = {"input": d, "output": compute_detailed_kpis(json.loads(json.dumps(d)))}
-        except Exception as e:  # noqa: BLE001 — رفتار فعلی ثبت می‌شود، حتی خطا
+        except Exception as e:  # noqa: BLE001 - record current behaviour, errors included
             out[name] = {"input": d, "error": f"{type(e).__name__}: {e}"}
     return out
 
@@ -113,7 +113,7 @@ def wizard_typescript(cases: dict):
     node = shutil.which("node")
     esb = os.environ.get("QX_ESBUILD") or shutil.which("esbuild")
     if not (node and esb and FRONT.exists()):
-        return {"skipped": "node/esbuild در دسترس نیست"}
+        return {"skipped": "node/esbuild not available"}
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         (t / "cases.json").write_text(json.dumps({k: v["input"] for k, v in cases.items()}, ensure_ascii=False),
@@ -130,7 +130,7 @@ def wizard_typescript(cases: dict):
         return json.loads(subprocess.run([node, str(t / "run.js")], check=True, capture_output=True).stdout)
 
 
-# ── موتور قدیمی (financial_engine.py؛ طرح‌های بی‌ویزارد، POST /proposals/{id}/calculate) ─────────────────────
+# ── legacy engine (financial_engine.py; non-wizard plans, POST /proposals/{id}/calculate) ─────────────────────
 
 LEGACY_CASES = {
     "simple": {},
@@ -178,7 +178,7 @@ def legacy_engine():
     return out
 
 
-# ── ریاضی پایه (finance_engine.irr_of/npv_of و financial_math) ───────────────────────────────────────────────
+# ── base math (finance_engine.irr_of/npv_of and financial_math) ───────────────────────────────────────────────
 
 FLOWS = {
     "normal": [-100, 30, 40, 50, 60], "loss_deep": [-100, 1, 1, 1], "loss_extreme": [-1000, 1, 1],
@@ -202,7 +202,7 @@ def math_core():
     return out
 
 
-# ── موتور بودجه (فقط ثبت؛ این موتور در پلن الف دست نمی‌خورد) ───────────────────────────────────────────────
+# ── budget engine (recorded only; Plan A never changes this engine) ───────────────────────────────────────────────
 
 def budget_engine():
     try:
@@ -284,12 +284,12 @@ def _diff(a, b, path, tol, out):
     if isinstance(a, dict) and isinstance(b, dict):
         for k in sorted(set(a) | set(b)):
             if k not in a or k not in b:
-                out.append(f"{path}/{k}: کلید فقط در یک طرف")
+                out.append(f"{path}/{k}: key only on one side")
             else:
                 _diff(a[k], b[k], f"{path}/{k}", tol, out)
     elif isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
-            out.append(f"{path}: طول {len(a)} ≠ {len(b)}")
+            out.append(f"{path}: length {len(a)} != {len(b)}")
         for i, (x, y) in enumerate(zip(a, b)):
             _diff(x, y, f"{path}[{i}]", tol, out)
     elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
@@ -310,12 +310,12 @@ def main():
         ref = json.loads(Path(args.out).read_text(encoding="utf-8"))
         diffs: list[str] = []
         _diff(ref, data, "", args.tol, diffs)
-        print("\n".join(diffs[:200]) or "مالی: ۰ اختلاف")
-        print(f"اختلاف‌ها: {len(diffs)}")
+        print("\n".join(diffs[:200]) or "finance: 0 differences")
+        print(f"differences: {len(diffs)}")
         sys.exit(1 if diffs else 0)
     Path(args.out).write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"نوشته شد: {args.out}")
-    print("برابری موتور سرور و مرورگر (بیشینهٔ اختلاف مطلق KPI):", json.dumps(data["wizard_parity_max_abs_diff"]))
+    print(f"written: {args.out}")
+    print("server vs browser engine parity (max abs KPI difference):", json.dumps(data["wizard_parity_max_abs_diff"]))
 
 
 if __name__ == "__main__":

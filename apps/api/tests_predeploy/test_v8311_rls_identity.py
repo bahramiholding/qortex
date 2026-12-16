@@ -91,11 +91,11 @@ def test_cross_org_lookups_use_elevated():
     """جست‌وجوهایی که عمداً میان‌سازمانی‌اند، با زمینهٔ «در حال شناختن» (elevated) اجرا می‌شوند."""
     cases = {
         # v8.3.12: بی‌حساسیت به حروف (func.lower) — هر دو شکل همان جست‌وجوی میان‌سازمانیِ elevated است
-        ("routers/users.py", "invite_user"): ("func.lower(User.email) == email", "User.email == body.email"),
-        ("routers/user_management.py", "_apply_profile_update"): "User.phone_number == body.mobile_number",
-        ("services/security_alerts.py", "_superadmins"): 'User.role == "super_admin"',
-        ("routers/tickets.py", "_can_be_assignee"): "User.id == candidate_id",
-        ("services/entitlement_guard.py", "count_seats"): "select(func.count())",
+        ("modules/iam/api/users.py", "invite_user"): ("func.lower(User.email) == email", "User.email == body.email"),
+        ("modules/iam/api/user_management.py", "_apply_profile_update"): "User.phone_number == body.mobile_number",
+        ("modules/identity/services/security_alerts.py", "_superadmins"): 'User.role == "super_admin"',
+        ("modules/tickets/api/tickets.py", "_can_be_assignee"): "User.id == candidate_id",
+        ("modules/entitlements/services/entitlement_guard.py", "count_seats"): "select(func.count())",
     }
     for (rel, fn), needle in cases.items():
         if isinstance(needle, tuple):
@@ -113,7 +113,7 @@ def test_cross_org_lookups_use_elevated():
 
 def test_licensing_module_untouched():
     """منطق ماژول لایسنس، پرداخت و پیامک دست نخورده است. تا v8.3.12 با md5 همان یک فایل؛ از v8.4.0 که ماژول
-    به بستهٔ app/routers/licensing/ تفکیک شد، با اثرانگشتِ AST هر تابع، کلاس و ثابت (بی شمارهٔ خط و توضیح)
+    به بستهٔ app/modules/licensing/api/licensing/ تفکیک شد، با اثرانگشتِ AST هر تابع، کلاس و ثابت (بی شمارهٔ خط و توضیح)
     در برابر نسخهٔ v8.3.12 (data/licensing_fingerprint.json). هر تغییر در منطق رد می‌شود؛ جابه‌جایی نه."""
     from _fingerprint import fingerprint, frozen
-    assert fingerprint(APP / "routers/licensing.py") == frozen("licensing")
+    assert fingerprint(APP / "modules/licensing/api/licensing.py") == frozen("licensing")

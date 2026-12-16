@@ -4,7 +4,7 @@ starlette==1.7.0
 uvicorn[standard]==0.30.6
 python-multipart==0.0.32
 sqlalchemy[asyncio]==2.0.35
-asyncpg>=0.30.0
+asyncpg==0.32.0          # restructure phase 1: the version the image installed (was ">=0.30.0"); unused since phase 3
 alembic==1.13.3
 redis[hiredis]==5.1.0
 PyJWT==2.15.1

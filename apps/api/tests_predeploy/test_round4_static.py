@@ -39,8 +39,8 @@ def test_migration_chain_is_linear():
     assert len(downs) == len(set(downs)), "دو مهاجرت روی یک والد — شاخهٔ دوتایی alembic"
 
 
-@pytest.mark.parametrize("fn,path", [("register", "app/routers/user_management.py"),
-                                     ("register_with_sms", "app/routers/licensing.py")])
+@pytest.mark.parametrize("fn,path", [("register", "app/modules/iam/api/user_management.py"),
+                                     ("register_with_sms", "app/modules/licensing/api/licensing.py")])
 def test_register_issues_refresh_cookie_not_body(fn, path):
     f = _func(BACK / path, fn)
     args = [a.arg for a in f.args.args]
@@ -50,16 +50,16 @@ def test_register_issues_refresh_cookie_not_body(fn, path):
 
 
 def test_issue_register_cookie_flags():
-    body = ast.unparse(_func(BACK / "app/routers/user_management.py", "_issue_register"))
+    body = ast.unparse(_func(BACK / "app/modules/iam/api/user_management.py", "_issue_register"))
     assert "httponly=True" in body and "samesite='strict'" in body and "refresh_token=''" in body
     assert "_cookie_mode(request)" in body
 
 
 def test_terms_routes_and_model():
-    um = _src(BACK / "app/routers/user_management.py")
+    um = _src(BACK / "app/modules/iam/api/user_management.py")
     assert '@router.get("/me/terms-acceptances"' in um and '@router.post("/me/terms-acceptances"' in um
     assert '"terms.accepted"' in um and 'via="register"' in um
-    model = _src(BACK / "app/models/user_management.py")
+    model = _src(BACK / "app/modules/iam/models/user_management.py")
     assert 'UniqueConstraint("user_id", "version"' in model
 
 

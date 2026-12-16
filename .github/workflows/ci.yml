@@ -38,12 +38,11 @@ jobs:
         run: docker build -t qortex-api:ci apps/api
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
-          # مونوریپو (فاز ۱): مخزن با همان چیدمان زیر «/» سوار می‌شود تا parents[3] آزمون‌ها ریشه («/») باشد
-          docker run --rm --entrypoint sh -w /apps/api \
-            -v "$PWD/apps:/apps:ro" -v "$PWD/apps/api/tests_predeploy:/apps/api/tests_predeploy" \
-            -v "$PWD/tools:/tools:ro" -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
-            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
-            'pip install -q -r /apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
+          # Monorepo (phase 1): the whole repo is mounted at /srv/qx so the tests' parents[3] is the repository.
+          # Before, the tests' root was the container "/" and test_secret_scan... walked /proc until the 30 min timeout.
+          docker run --rm --entrypoint sh -w /srv/qx/apps/api -v "$PWD:/srv/qx:ro" \
+            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/srv/qx -e PYTHONDONTWRITEBYTECODE=1 qortex-api:ci -c \
+            'pip install -q -r /srv/qx/apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
 
   migrations:
     name: مهاجرت‌ها روی PostgreSQL واقعی + دودآزمایی api
@@ -70,10 +69,9 @@ jobs:
       PG: postgresql+asyncpg://qortex:ci-only-password@127.0.0.1:5432
     steps:
       - uses: actions/checkout@v4
-      - name: ساخت تصویرهای api و budget
+      - name: build the api image (core and budget - restructure phase 3)
         run: |
           docker build -t qortex-api:ci apps/api
-          docker build -t qortex-budget:ci apps/budget
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
@@ -84,7 +82,7 @@ jobs:
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
           docker run --rm --network host -e BUDGET_APP_ENV=development -e SECRET_KEY="$SK" \
-            -e BUDGET_DATABASE_URL="$PG/qortex_budget" --entrypoint sh qortex-budget:ci -c \
+            -e BUDGET_DATABASE_URL="$PG/qortex_budget" -e ALEMBIC_CONFIG=budget_alembic.ini --entrypoint sh qortex-api:ci -c \
             'python -m budget_svc.tools.ensure_db && alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic current'
       - name: دودآزمایی api — /health و کپچا
         run: |
@@ -200,7 +198,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: apps/api/requirements-dev.txt
       - uses: actions/setup-node@v4
@@ -265,5 +263,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - run: python tools/predeploy/secret_scan.py

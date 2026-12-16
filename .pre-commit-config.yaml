@@ -1,0 +1,16 @@
+# Restructure phase 1: only rules that pass today are enforced (ruff F rules, secret scanner).
+# Stricter checks (full ruff, mypy) come later - docs/backlog.md.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        args: ["--select", "F", "--no-cache"]
+        files: ^(apps/api/(app|alembic|tests_predeploy|budget_svc|budget_alembic)|tools|infra|packages)/
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: secret scanner (tools/predeploy/secret_scan.py)
+        entry: python tools/predeploy/secret_scan.py .
+        language: system
+        pass_filenames: false

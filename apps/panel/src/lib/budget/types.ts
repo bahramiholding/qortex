@@ -1,4 +1,4 @@
-/* شکل داده‌های میکروسرویس بودجه — همان پاسخ‌های apps/budget/budget_svc/routers.py.
+/* شکل داده‌های میکروسرویس بودجه — همان پاسخ‌های apps/api/budget_svc/routers.py.
    مبالغ از سرور رشته‌اند (ریال، NUMERIC بدون float) و فقط در لبهٔ نمایش عدد می‌شوند. */
 
 export type Money = string;           // ریال، رشتهٔ عدد صحیح

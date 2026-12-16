@@ -34,7 +34,12 @@ async def lifespan(app: FastAPI):
         await db.commit()
     logger.info("Permission catalog seeded")
 
-    yield
+    from contextlib import AsyncExitStack
+    async with AsyncExitStack() as stack:
+        budget_app = getattr(app.state, "budget_app", None)
+        if budget_app is not None:   # restructure phase 3: in-process budget module (its report scheduler)
+            await stack.enter_async_context(budget_app.router.lifespan_context(budget_app))
+        yield
     logger.info("Shutting down...")
     await close_db()
     await close_redis()
@@ -54,6 +59,8 @@ def create_app() -> FastAPI:
     _register_middleware(app)
     _register_routers(app)
     _register_exception_handlers(app)
+    from app.kernel.budget_mount import attach_budget   # restructure phase 3 (QX_BUDGET_INPROCESS=1); last, so it is the outermost layer
+    attach_budget(app)
     return app
 
 
@@ -154,58 +161,9 @@ def _record_unsafe_input(scope, headers, exc) -> None:
 
 
 def _register_routers(app: FastAPI) -> None:
-    from app.routers import (
-        auth, proposals, ai, reports,
-        users, workflow, documents, admin, analytics, licensing,
-        tickets, user_management, search, trash, validation, org_hierarchy, observers, backup,
-        api_access,
-        exports,
-        auth_security,
-        entitlements,
-        site_content,
-        public,
-        calc,
-        platform,
-        reporting,
-        privacy,
-        access_review,
-        internal_budget,
-        workspace,
-        password_reset,
-    )
-    app.include_router(auth.router,       prefix="/api/v1")
-    app.include_router(proposals.router,  prefix="/api/v1")
-    app.include_router(ai.router,         prefix="/api/v1")
-    app.include_router(reports.router,    prefix="/api/v1")
-    app.include_router(users.router,      prefix="/api/v1")
-    app.include_router(workflow.router,   prefix="/api/v1")
-    app.include_router(documents.router,  prefix="/api/v1")
-    app.include_router(admin.router,      prefix="/api/v1")
-    app.include_router(analytics.router,  prefix="/api/v1")
-    app.include_router(licensing.router,  prefix="/api/v1")
-    app.include_router(tickets.router,    prefix="/api/v1")
-    app.include_router(user_management.router, prefix="/api/v1")
-    app.include_router(search.router,     prefix="/api/v1")
-    app.include_router(trash.router,      prefix="/api/v1")
-    app.include_router(validation.router, prefix="/api/v1")
-    app.include_router(org_hierarchy.router, prefix="/api/v1")
-    app.include_router(observers.router,  prefix="/api/v1")
-    app.include_router(backup.router,     prefix="/api/v1")
-    app.include_router(backup.public_router, prefix="/api/v1")  # بازگشت OAuth گوگل‌درایو (بدون Bearer)
-    app.include_router(api_access.router,    prefix="/api/v1")
-    app.include_router(exports.router,       prefix="/api/v1")
-    app.include_router(auth_security.router, prefix="/api/v1")
-    app.include_router(entitlements.router,  prefix="/api/v1")
-    app.include_router(site_content.router,  prefix="/api/v1")
-    app.include_router(calc.router,          prefix="/api/v1")
-    app.include_router(platform.router,      prefix="/api/v1")
-    app.include_router(reporting.router,     prefix="/api/v1")
-    app.include_router(privacy.router,       prefix="/api/v1")
-    app.include_router(access_review.router, prefix="/api/v1")
-    app.include_router(internal_budget.router, prefix="/api/v1")
-    app.include_router(workspace.router,     prefix="/api/v1")
-    app.include_router(public.router,        prefix="/api/v1")
-    app.include_router(password_reset.router, prefix="/api/v1")
+    # Restructure phase 2: routers mount from the module registry (app/kernel/modules.py), in the v8.4.2 order.
+    from app.kernel.modules import mount_modules
+    mount_modules(app)
 
     @app.get("/metrics", include_in_schema=False)
     async def metrics(request: Request):

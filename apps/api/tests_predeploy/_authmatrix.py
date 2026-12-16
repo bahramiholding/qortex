@@ -88,7 +88,8 @@ def matrix(app_dir) -> list[dict]:
 
     rows = []
     for p, t in trees.items():
-        if "routers" not in p.relative_to(app).parts:
+        parts = p.relative_to(app).parts   # restructure phase 4: controllers in app/modules/<module>/api too
+        if "routers" not in parts and not (len(parts) > 2 and parts[0] == "modules" and parts[2] == "api"):
             continue
         rdeps = router_deps(t)
         for n in t.body:

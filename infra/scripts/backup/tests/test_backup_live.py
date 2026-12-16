@@ -18,7 +18,6 @@ docker compose با tests/fake_compose.sh جایگزین می‌شود: همان
 """
 from __future__ import annotations
 
-import glob
 import http.server
 import json
 import os
@@ -40,7 +39,7 @@ HAS_2FA_CHECK = "totp_secret" in ((ROOT / "infra/scripts/server-status.sh").read
 HAS_OFFSITE = "BACKUP_OFFSITE_CMD" in (ROOT / "infra/scripts/backup.sh").read_text(encoding="utf-8")
 CORE_HEAD = sorted(p.stem for p in (ROOT / "apps/api/alembic/versions").glob("[0-9][0-9][0-9]_*.py"))[-1]
 sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
-from schema_from_models import ddl, tables  # noqa: E402
+from schema_from_models import ddl, model_files, tables  # noqa: E402
 
 HOST, PORT, USER = os.environ.get("PGHOST", "localhost"), os.environ.get("PGPORT", "5432"), os.environ.get("PGUSER", "postgres")
 CORE, BUDGET = "qx_bk_core", "budget_qortex"
@@ -85,7 +84,7 @@ def make_dbs(core_rows=True, budget=True):
         psql(f"DROP DATABASE IF EXISTS {d} WITH (FORCE)")
     psql(f"CREATE DATABASE {CORE}")
     if core_rows:
-        schema = tables(sorted(glob.glob(str(ROOT / "apps/api/app/models/*.py"))))
+        schema = tables(model_files(ROOT))
         psql(ddl(schema), CORE)
         org = "(SELECT id FROM organizations ORDER BY name LIMIT 1)"
         usr = "(SELECT id FROM users ORDER BY email LIMIT 1)"
@@ -106,12 +105,12 @@ def make_dbs(core_rows=True, budget=True):
 def project(src: Path, passphrase=PASS) -> Path:
     """پوشهٔ موقتِ شبیه سرور: اسکریپت‌های نسخهٔ src و فایل‌های .env"""
     d = Path(tempfile.mkdtemp(prefix="qx-bk-"))
-    if (src / "infra/scripts/backup.sh").exists():   # چیدمان مونوریپو (فاز ۱): اسکریپت‌ها در infra/، پوشش‌ها در ریشه
+    if (src / "infra/scripts/backup.sh").exists():   # monorepo layout (phase 1): scripts in infra/, wrappers at the root
         rels = ("backup.sh", "update.sh", "infra/scripts/backup.sh", "infra/scripts/update.sh", "VERSION", "infra/scripts/lib",
-                "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/budget/alembic/versions")
+                "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/api/budget_alembic/versions")
     else:                                            # نسخه‌های پیش از مونوریپو (مقایسه با ریشهٔ قدیمی)
         rels = ("backup.sh", "update.sh", "VERSION", "tools/lib", "tools/backup", "tools/server-status.sh",
-                "apps/api/alembic/versions", "apps/budget/alembic/versions")
+                "apps/api/alembic/versions", "apps/api/budget_alembic/versions")
     for rel in rels:
         s = src / rel
         if s.is_dir():
@@ -264,7 +263,7 @@ def main() -> int:
     print("▶ ۶. update.sh — بررسی نسخه و مهاجرت پس از به‌روزرسانی")
     want = (ROOT / "VERSION").read_text().strip()
     heads = {}
-    for k, rel in (("core", "apps/api/alembic/versions"), ("budget", "apps/budget/alembic/versions")):
+    for k, rel in (("core", "apps/api/alembic/versions"), ("budget", "apps/api/budget_alembic/versions")):
         r = subprocess.run(["bash", "-c", f". infra/scripts/lib/qx-env.sh; qx_code_head {rel}"], cwd=ROOT, capture_output=True, text=True)
         heads[k] = r.stdout.strip()
     check(f"سرِ مهاجرت کد خوانده شد (هسته {CORE_HEAD[:3]}، بودجه 027)", heads["core"] == CORE_HEAD and heads["budget"].startswith("027_"),

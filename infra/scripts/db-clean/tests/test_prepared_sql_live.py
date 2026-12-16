@@ -165,7 +165,7 @@ def runtime_024(root: Path) -> list[tuple[str, str]]:
 
 def static_literals(root: Path, v82) -> list[tuple[str, str]]:
     out = []
-    for sub in ("apps/api/alembic", "apps/api/app", "apps/budget/alembic", "apps/budget/budget_svc"):
+    for sub in ("apps/api/alembic", "apps/api/app", "apps/api/budget_alembic", "apps/api/budget_svc"):
         base = root / sub
         if base.exists():
             for f in sorted(base.rglob("*.py")):

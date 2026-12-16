@@ -1,20 +1,6 @@
-# -*- coding: utf-8 -*-
+"""Module alias (restructure phase 4): the real module is app.modules.entitlements.services.feature_catalog. Any import or monkeypatch on this old path
+reaches that same module object."""
+import importlib
+import sys
 
-FEATURE_CATALOG: dict[str, str] = {
-    "users": "کاربران و دسترسی‌ها",
-    "roles": "نقش‌ها و مجوزها",
-    "pipelines": "خطوط نظارت و تأیید",
-    "teamTools": "دپارتمان و دعوت و API",
-    "orgHierarchy": "ارتباط سازمانی",
-    "backup": "پشتیبان‌گیری",
-    "myOrgs": "سازمان‌های من",
-    "orgActivity": "فعالیت اعضا",
-    "purchase": "خرید و تمدید لایسنس",
-    "trash": "سطل‌زباله",
-    "reports": "گزارش‌گیری",
-    "budget": "بودجهٔ سالانه",
-}
-
-BASE_FEATURES: frozenset[str] = frozenset({
-"dashboard", "proposals", "compare", "tickets", "profile", "notifications", "currency", "settings", "validation"
-})
+sys.modules[__name__] = importlib.import_module('app.modules.entitlements.services.feature_catalog')

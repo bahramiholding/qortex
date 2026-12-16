@@ -29,7 +29,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 BACK = ROOT / "apps" / "api"
-BUDGET = ROOT / "apps" / "budget"
+BUDGET = ROOT / "apps" / "api"   # restructure phase 3: budget code and migrations live in the api image
 FRONT = ROOT / "apps/panel"
 
 # ─────────────────────────────────────────── ۱: یک فرمان در هر رشتهٔ SQL
@@ -116,7 +116,7 @@ def test_splitter_detects_the_v81_bug():
 
 
 def _python_files():
-    roots = [BACK / "alembic", BACK / "app", BUDGET / "alembic", BUDGET / "budget_svc"]
+    roots = [BACK / "alembic", BACK / "app", BUDGET / "budget_alembic", BUDGET / "budget_svc"]
     for r in roots:
         if r.exists():
             yield from sorted(r.rglob("*.py"))
@@ -148,7 +148,7 @@ def _module_consts(tree) -> dict[str, str]:
             for t in n.targets if isinstance(t, ast.Name)}
 
 
-@pytest.mark.parametrize("versions", [BACK / "alembic/versions", BUDGET / "alembic/versions"],
+@pytest.mark.parametrize("versions", [BACK / "alembic/versions", BUDGET / "budget_alembic/versions"],
                          ids=["core", "budget"])
 def test_no_table_created_twice_without_handling(versions):
     seen: dict[str, str] = {}
@@ -188,12 +188,12 @@ def test_027_keeps_legacy_terms_table():
 # ─────────────────────────────────────────── ۳: مهاجرت‌های بودجه budget_svc را پیدا کنند
 def test_budget_alembic_ini_prepends_service_root():
     cp = configparser.ConfigParser()
-    cp.read(BUDGET / "alembic.ini", encoding="utf-8")
+    cp.read(BUDGET / "budget_alembic.ini", encoding="utf-8")
     assert cp["alembic"].get("prepend_sys_path", "").strip() == "."
 
 
 def test_budget_env_py_puts_service_root_on_sys_path_before_import():
-    src = (BUDGET / "alembic/env.py").read_text(encoding="utf-8")
+    src = (BUDGET / "budget_alembic/env.py").read_text(encoding="utf-8")
     i_path = src.find("sys.path.insert(0")
     i_imp = src.find("from budget_svc")
     assert 0 <= i_path < i_imp, "env.py باید پیش از import budget_svc ریشهٔ سرویس را به sys.path بیفزاید"
@@ -203,7 +203,7 @@ def test_budget_env_py_puts_service_root_on_sys_path_before_import():
 def test_budget_image_sets_pythonpath():
     df = (BUDGET / "Dockerfile").read_text(encoding="utf-8")
     assert re.search(r"PYTHONPATH=/app\b", df)
-    ep = (BUDGET / "docker-entrypoint.sh").read_text(encoding="utf-8")
+    ep = (BUDGET / "budget-entrypoint.sh").read_text(encoding="utf-8")
     assert "PYTHONPATH" in ep and "alembic upgrade head" in ep
 
 
@@ -252,7 +252,7 @@ class _Out:
 
 
 def _captcha_ns():
-    path = BACK / "app/routers/auth_security.py"
+    path = BACK / "app/modules/identity/api/auth_security.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     wanted = {"CAPTCHA_TTL", "CAPTCHA_OPS", "FA_DIGITS", "_fa", "_sign", "issue_captcha", "verify_captcha"}
     body = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in wanted) or

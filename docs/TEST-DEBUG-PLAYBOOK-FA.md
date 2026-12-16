@@ -346,7 +346,7 @@ QX_DATA_MODE=mock QX_OUT=/tmp/qx-run/dist-mock QX_TOOLS_NM=/opt/npm-tools/node_m
 4. **آزمون روی نسخهٔ قبل رد و روی نسخهٔ تازه قبول** شود (`run_checklist.py --root <نسخهٔ قبل>`).
 5. **ردیف تازه در `tools/predeploy/regression/items.py`** با گروه تازه (حرف بعدی، مثلاً Y) و بررسی‌هایش.
 6. **همهٔ `full-run.sh` دوباره**؛ هیچ عددی از خط پایهٔ بخش ۴ کم نشود. اگر کم شد، یا پسرفت است یا آزمون باید با دلیل به‌روز شود.
-7. **نسخهٔ تازه:** `VERSION`، `apps/api/app/version.py`، `apps/budget/budget_svc/__init__.py`، `README.md`؛
+7. **نسخهٔ تازه:** `VERSION`، `apps/api/app/version.py`، `apps/api/budget_svc/__init__.py`، `README.md`؛
    `CHANGES-v<نسخه>-FA.md` (خلاصه، رفع‌ها، روی سرور، برگشت، آزمون‌ها، فایل‌ها)؛ `CHECKLIST-v<نسخه>-FA.md` جای قبلی.
 8. **مهاجرت تازه:** هر `op.execute` یک فرمان؛ هیچ `SET <پارامتر سفارشی>` در تعریف تابع؛ `downgrade` کامل؛ اجرا با مالک
    غیر superuser آزموده شود؛ سرِ زنجیره در آزمون‌ها سخت‌کد نشود.

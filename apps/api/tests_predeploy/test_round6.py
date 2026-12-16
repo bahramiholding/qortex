@@ -17,7 +17,7 @@ LEAK = re.compile(r"SECRET_KEY|PREVIOUS_SECRET|python3? -m|app\.tools|reset_2fa|
 FA = re.compile(r"[؀-ۿ]")
 STR = re.compile(r"""'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`|>([^<>{}\n]+)<""")
 # فقط پیام‌های خط فرمان سرور (برای مدیر سرور) و اعتبارسنجی پیکربندی هنگام بالا آمدن مجازند
-SERVER_ONLY = ("app/tools/", "app/core/config.py", "app/core/siem.py", "services/currency_service.py")
+SERVER_ONLY = ("app/tools/", "app/core/config.py", "app/core/siem.py", "modules/ai_analytics/services/currency_service.py")
 
 
 def _strip(t: str, py: bool) -> str:
@@ -70,26 +70,26 @@ def _fn(path, name):
 
 
 def test_totp_unreadable_message_is_short_and_generic():
-    src = source((BACK / "app/routers/auth.py"))
+    src = source((BACK / "app/modules/identity/api/auth.py"))
     msg = re.search(r'_TOTP_UNREADABLE = "([^"]+)"', src).group(1)
     assert len(msg) < 120 and "کد بازیابی" in msg and not LEAK.search(msg)
 
 
 def test_password_reset_clears_login_lockout_everywhere():
-    assert "clear_login_lockout(user.email)" in _fn("app/routers/password_reset.py", "reset_with_email_code")
-    assert "clear_login_lockout(user.email)" in _fn("app/routers/licensing.py", "reset_password_with_sms")
+    assert "clear_login_lockout(user.email)" in _fn("app/modules/identity/api/password_reset.py", "reset_with_email_code")
+    assert "clear_login_lockout(user.email)" in _fn("app/modules/licensing/api/licensing.py", "reset_password_with_sms")
 
 
 def test_email_request_and_admin_send_share_one_sender():
-    req = _fn("app/routers/password_reset.py", "request_email_reset")
+    req = _fn("app/modules/identity/api/password_reset.py", "request_email_reset")
     assert "send_email_code(db, request, user" in req and "require_captcha" in req
     assert "GENERIC" in req, "ایمیل ناشناخته همان پیام عمومی را بگیرد (افشای حساب نه)"
-    snd = _fn("app/routers/password_reset.py", "send_email_code")
+    snd = _fn("app/modules/identity/api/password_reset.py", "send_email_code")
     assert "r.set(_key(email)" in snd and "email_service.send" in snd
 
 
 def test_super_admin_password_reset_falls_back_to_email():
-    f = _fn("app/routers/user_management.py", "send_password_reset")
+    f = _fn("app/modules/iam/api/user_management.py", "send_password_reset")
     assert "super_admin" in f and "is_active" in f
     assert "_sms_ready(db)" in f and "send_email_code" in f, "پیامک اگر فعال، وگرنه ایمیل"
     assert "request_sms_otp(" in f and "purpose='password_reset'" in f
@@ -98,12 +98,12 @@ def test_super_admin_password_reset_falls_back_to_email():
 
 
 def test_change_password_rate_limited():
-    src = source((BACK / "app/routers/users.py"))
+    src = source((BACK / "app/modules/iam/api/users.py"))
     assert '@router.put("/users/me/password", dependencies=[Depends(rate_limit(' in src
 
 
 def test_registration_never_blocked_by_terms_version():
-    for path, fn in (("app/routers/user_management.py", "register"), ("app/routers/licensing.py", "register_with_sms")):
+    for path, fn in (("app/modules/iam/api/user_management.py", "register"), ("app/modules/licensing/api/licensing.py", "register_with_sms")):
         body = _fn(path, fn)
         assert "body.terms_version or cur_terms['version']" in body
 

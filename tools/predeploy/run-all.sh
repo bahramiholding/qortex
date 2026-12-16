@@ -53,14 +53,13 @@ step "۲ جست‌وجوی رمز و فایل حساس (پوشه + تاریخچ�
 QX_SCAN_IGNORE=".env,apps/api/.env,apps/budget/.env,backups" python3 tools/predeploy/secret_scan.py . > "$OUT/secrets.log" 2>&1 && res secrets PASS || { tail -15 "$OUT/secrets.log"; res secrets FAIL; }
 
 step "۳ آزمون واحد، جریان اکسل طرح تجاری و بودجه، نگهبان محتوا (داخل کانتینر api)"
-# آزمون‌ها مسیرها را نسبت به ریشهٔ مخزن می‌سازند (parents[3] = «/» در کانتینر)؛ پیش‌تر backend و frontend
-# سوار نبودند و آزمون‌های ایستای دور چهارم روی سرور با FileNotFoundError رد می‌شدند.
-# مونوریپو (فاز ۱): مخزن با همان چیدمان زیر «/» سوار می‌شود (apps، tools، infra).
-$C run --rm --no-deps -T --entrypoint sh -w /apps/api \
-  -v "$PWD/apps:/apps:ro" -v "$PWD/apps/api/tests_predeploy:/apps/api/tests_predeploy" \
-  -v "$PWD/tools:/tools:ro" -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
-  -e QX_TEST_OUT=/apps/api/tests_predeploy/out -e QX_REPO_ROOT=/repo -e PIP_INDEX_URL="$PIPIDX" api -c \
-  'pip install -q -r /apps/api/requirements-dev.txt >/dev/null 2>&1; python -m pytest -q tests_predeploy -p no:cacheprovider -rs' \
+# Tests build paths from the repo root (parents[3]); the whole repo is mounted at /srv/qx so that root is the repo
+# (before it was the container "/" and test_runall_skip's secret walk reached /proc). Excel outputs stay in tests_predeploy/out.
+mkdir -p apps/api/tests_predeploy/out
+$C run --rm --no-deps -T --entrypoint sh -w /srv/qx/apps/api \
+  -v "$PWD:/srv/qx:ro" -v "$PWD/apps/api/tests_predeploy/out:/srv/qx/apps/api/tests_predeploy/out" \
+  -e QX_TEST_OUT=/srv/qx/apps/api/tests_predeploy/out -e QX_REPO_ROOT=/srv/qx -e PYTHONDONTWRITEBYTECODE=1 -e PIP_INDEX_URL="$PIPIDX" api -c \
+  'pip install -q -r /srv/qx/apps/api/requirements-dev.txt >/dev/null 2>&1; python -m pytest -q tests_predeploy -p no:cacheprovider -rs' \
   > "$OUT/unit.log" 2>&1 && res unit PASS || { tail -25 "$OUT/unit.log"; res unit FAIL; }
 tail -3 "$OUT/unit.log"
 
