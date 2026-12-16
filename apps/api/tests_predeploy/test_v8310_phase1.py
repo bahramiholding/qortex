@@ -104,7 +104,7 @@ def test_ticket_policy_mirrors_can_view_ticket():
 
 def test_platform_toggles_and_site_content_writes_stay_super_admin_only_in_code():
     """سیاست «نوشتن فقط مدیر پلتفرم» فقط وقتی بی‌خطر است که کد هم جز مدیر پلتفرم و کار سیستمی ننویسد."""
-    plat = read("apps/api/app/routers/platform.py")
+    plat = read("apps/api/app/modules/platform/api/platform.py")
     assert 'if user.role != "super_admin":' in plat.split("async def write_toggles")[1].split("row = await _row(db)")[0]
     site = read("apps/api/app/modules/site/api/site_content.py")
     for fn in ("async def write_site_content", "async def rollback"):

@@ -224,14 +224,14 @@ def test_settings_live_mode_shows_server_values_only():
             before = sysset[:m.start()]
             opener = max(before.rfind("{!live && <>"), before.rfind(": <>"), before.rfind("live ? undefined : "))
             assert opener >= 0 and "</>}" not in before[opener:], key
-    route = fn_src("routers/platform.py", "effective_settings")
+    route = fn_src("modules/platform/api/platform.py", "effective_settings")
     assert 'user.role != "super_admin"' in route and "_lockout.ACCOUNT_MAX_FAILURES" in route
     assert "settings.access_token_expire_minutes" in route and "audit_retention_days" in route
 
 
 # ── Y08: شدت رویداد ممیزی همیشه با حروف کوچک (هشدار امنیتی و فیلترها) ───────────────────────────────────
 def test_audit_severity_is_lowercase():
-    assert 'severity="HIGH"' not in read("apps/api/app/routers/platform.py")
+    assert 'severity="HIGH"' not in read("apps/api/app/modules/platform/api/platform.py")
     au = read("apps/api/app/core/audit.py")
     assert "severity=_enum_value(severity).lower()" in au and "severity_value = _enum_value(severity).lower()" in au
     bad = []
