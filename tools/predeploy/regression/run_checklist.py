@@ -41,6 +41,37 @@ OVERLAY = ["apps/api/tests_predeploy", "apps/panel/tests_predeploy", "tools/pred
            "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "infra/scripts/db-clean/tests",
            "infra/scripts/backup/tests", "tools/predeploy/healthchecks", "infra/monitoring/tests"]
 
+# Restructure phase 4: moved code leaves a module alias at its old path. Code checks ("has"/"not") must read the
+# real file or package, exactly the code they read before the move. On older versions (--root) there are no
+# aliases, so this changes nothing there.
+_ALIAS = "Module alias (restructure phase 4)"
+_ALIAS_MOD = re.compile(r"importlib\.import_module\('([\w.]+)'\)")
+
+
+def follow_alias(f: Path) -> Path:
+    for cand, is_pkg in ((f, False), (f.with_suffix("") / "__init__.py", True)):
+        if cand.is_file():
+            txt = cand.read_text(encoding="utf-8", errors="replace")
+            m = _ALIAS_MOD.search(txt) if _ALIAS in txt else None
+            if m is None:
+                return f
+            base = next(a for a in cand.parents if a.name == "app").parent
+            target = base.joinpath(*m.group(1).split("."))
+            return target if is_pkg else target.with_suffix(".py")
+    return f
+
+
+def code_check(orig: Path, c) -> tuple[str, str]:
+    """One ("has"|"not", path, pattern) check on the code under orig: (status, note)."""
+    f = follow_alias(orig / c[1])
+    pkg = f.with_suffix("")   # v8.4.0: "routers/licensing.py" is the package routers/licensing/
+    files = [f] if f.is_file() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
+    if not files:
+        return BAD, "فایل نیست"
+    text = "\n".join(x.read_text(encoding="utf-8", errors="replace") for x in files)
+    found = re.search(c[2], text) is not None
+    return (OK if found == (c[0] == "has") else BAD), ""
+
 
 def sh(cmd, cwd, timeout=1200, env=None) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, shell=isinstance(cmd, str),
@@ -211,15 +242,8 @@ def evaluate(tree: Path, e2e_dir: Path | None, pg: bool, orig: Path | None = Non
                 else:
                     rows.append((OK if re.search(c[2], log) else BAD, c, ""))
             elif kind in ("has", "not"):
-                f = orig / c[1]
-                pkg = f.with_suffix("")   # v8.4.0: «routers/licensing.py» ← بستهٔ app/modules/licensing/api/licensing/
-                files = [f] if f.exists() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
-                if not files:
-                    rows.append((BAD, c, "فایل نیست"))
-                else:
-                    text = "\n".join(x.read_text(encoding="utf-8", errors="replace") for x in files)
-                    found = re.search(c[2], text) is not None
-                    rows.append((OK if found == (kind == "has") else BAD, c, ""))
+                st, note = code_check(orig, c)
+                rows.append((st, c, note))
             elif kind == "contract~":
                 if "contract" not in tools:
                     tools["contract"] = run_tool(tree, "contract", pg)
