@@ -1,7 +1,7 @@
 """v8.3.9 — آزمون برگشتِ رفع موارد باز ممیزی (AUDIT-v8.3.8-FA، بخش ۶).
 
   QX-SEC-01  RLS: پوشش جدول‌ها، چهار حالت زمینه، سلسله‌مراتب و چندسازمانی، فعال‌سازی ناظر
-             (آزمون زنده روی PostgreSQL: tools/db-clean/tests/test_rls_live.py + rls_v839_cases.py)
+             (آزمون زنده روی PostgreSQL: infra/scripts/db-clean/tests/test_rls_live.py + rls_v839_cases.py)
 بقیهٔ بخش‌ها در همین فایل، هر کدام با شناسهٔ یافته.
 """
 from __future__ import annotations
@@ -198,7 +198,7 @@ def test_super_admin_mfa_gate_is_wired_and_translated():
 def test_redis_requires_password_everywhere():
     import yaml
 
-    d = yaml.safe_load(read("docker-compose.prod.yml"))["services"]
+    d = yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
     cmd = d["redis"]["command"]
     assert "--requirepass" in cmd and cmd[cmd.index("--requirepass") + 1].startswith("${REDIS_PASSWORD:?")
     assert d["redis"]["environment"]["REDISCLI_AUTH"].startswith("${REDIS_PASSWORD:?")
@@ -206,15 +206,15 @@ def test_redis_requires_password_everywhere():
     for s in ("api", "worker", "beat", "budget"):
         assert d[s]["environment"]["REDIS_URL"].startswith("redis://:${REDIS_PASSWORD:?"), s
         assert d[s]["environment"]["REDIS_URL"].endswith("@redis:6379/0"), s
-    assert "qx_ensure_redis_password" in read("update.sh") and "qx_ensure_redis_password" in read("tools/setup-env.sh")
-    lib = read("tools/lib/qx-env.sh")
+    assert "qx_ensure_redis_password" in read("infra/scripts/update.sh") and "qx_ensure_redis_password" in read("infra/scripts/setup-env.sh")
+    lib = read("infra/scripts/lib/qx-env.sh")
     assert "secrets.token_hex(24)" in lib and "^[A-Za-z0-9_-]{16,}$" in lib and "chmod 600 .env" in lib
     assert re.search(r"^REDIS_PASSWORD=$", read(".env.example"), re.M)
 
 
 # ───────────────────────── QX-SEC-12 — لاگ Caddy بی پارامترهای حساس
 def test_caddy_access_log_redacts_sensitive_query_params():
-    c = read("Caddyfile")
+    c = read("infra/caddy/Caddyfile")
     assert c.count("{") == c.count("}")
     block = c[c.index("format filter {"):c.index("www.{$DOMAIN}")]
     assert "wrap json" in block and "request>uri query {" in block
@@ -225,7 +225,7 @@ def test_caddy_access_log_redacts_sensitive_query_params():
     keys = re.search(r'for key in \(([^)]*)\):', gw).group(1)
     for k in re.findall(r'"([^"]+)"', keys):
         assert f"replace {k} REDACTED" in block, k
-    up = read("update.sh")
+    up = read("infra/scripts/update.sh")
     assert up.index("caddy validate") < up.index("qx_compose up -d")
 
 
@@ -546,7 +546,7 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     import shutil
     import subprocess
 
-    for rel in ("tools/supply-chain/pin.sh", "docker-compose.prod.yml", "backend/Dockerfile", "frontend/Dockerfile",
+    for rel in ("tools/supply-chain/pin.sh", "infra/compose/docker-compose.prod.yml", "backend/Dockerfile", "frontend/Dockerfile",
                 "services/budget/Dockerfile", ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
@@ -557,15 +557,15 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     fg.write_text('#!/usr/bin/env bash\nt="${3#refs/tags/}"; printf "%s\\trefs/tags/%s\\n" "$(printf %s "$2$t" | sha1sum | cut -c1-40)" "$t"\n')
     fd.chmod(0o755); fg.chmod(0o755)
     env = dict(os.environ, QX_DOCKER=str(fd), QX_GIT=str(fg))
-    before = source((tmp_path / "docker-compose.prod.yml"))
+    before = source((tmp_path / "infra/compose/docker-compose.prod.yml"))
     r = subprocess.run(["bash", "tools/supply-chain/pin.sh"], cwd=tmp_path, env=env, capture_output=True, text=True)
-    assert r.returncode == 0 and "پیش‌نمایش" in r.stdout and source((tmp_path / "docker-compose.prod.yml")) == before
+    assert r.returncode == 0 and "پیش‌نمایش" in r.stdout and source((tmp_path / "infra/compose/docker-compose.prod.yml")) == before
     r = subprocess.run(["bash", "tools/supply-chain/pin.sh", "--apply"], cwd=tmp_path, env={**env, "QX_MISSING": "caddy"},
                        capture_output=True, text=True)
-    assert r.returncode == 1 and source((tmp_path / "docker-compose.prod.yml")) == before   # هیچ‌چیز نوشته نشد
+    assert r.returncode == 1 and source((tmp_path / "infra/compose/docker-compose.prod.yml")) == before   # هیچ‌چیز نوشته نشد
     r = subprocess.run(["bash", "tools/supply-chain/pin.sh", "--apply"], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    comp = source((tmp_path / "docker-compose.prod.yml"))
+    comp = source((tmp_path / "infra/compose/docker-compose.prod.yml"))
     assert re.search(r"image: postgres:16-alpine@sha256:[0-9a-f]{64}$", comp, re.M)
     assert re.search(r"^FROM python:3\.12-slim@sha256:[0-9a-f]{64} AS builder$", (tmp_path / "backend/Dockerfile").read_text(), re.M)
     assert re.search(r"uses: appleboy/ssh-action@[0-9a-f]{40} # v1\.2\.0$", (tmp_path / ".github/workflows/deploy.yml").read_text(), re.M)
@@ -588,9 +588,9 @@ def test_health_alert_transitions_dedupe_and_no_injection(tmp_path):
     import shutil
     import subprocess
 
-    (tmp_path / "tools/lib").mkdir(parents=True); (tmp_path / "tools/monitor").mkdir(parents=True)
-    shutil.copy(ROOT / "tools/lib/qx-env.sh", tmp_path / "tools/lib/qx-env.sh")
-    shutil.copy(ROOT / "tools/monitor/health-alert.sh", tmp_path / "tools/monitor/health-alert.sh")
+    (tmp_path / "infra/scripts/lib").mkdir(parents=True); (tmp_path / "infra/monitoring").mkdir(parents=True)
+    shutil.copy(ROOT / "infra/scripts/lib/qx-env.sh", tmp_path / "infra/scripts/lib/qx-env.sh")
+    shutil.copy(ROOT / "infra/monitoring/health-alert.sh", tmp_path / "infra/monitoring/health-alert.sh")
     out = tmp_path / "sent.txt"
     (tmp_path / ".env").write_text(f"ALERT_CMD=cat >> {out}; echo --- >> {out}\nALERT_REPEAT_HOURS=6\n", encoding="utf-8")
     flag = tmp_path / "bad"
@@ -599,7 +599,7 @@ def test_health_alert_transitions_dedupe_and_no_injection(tmp_path):
     env = dict(os.environ, QX_STATUS_CMD=f"bash {tmp_path}/status.sh", QX_HEALTH_STATE=str(tmp_path / "state"))
 
     def run():
-        return subprocess.run(["bash", "tools/monitor/health-alert.sh"], cwd=tmp_path, env=env, capture_output=True, text=True)
+        return subprocess.run(["bash", "infra/monitoring/health-alert.sh"], cwd=tmp_path, env=env, capture_output=True, text=True)
 
     def sent():
         return source(out).count("---") if out.exists() else 0
@@ -636,12 +636,12 @@ def test_health_alert_transitions_dedupe_and_no_injection(tmp_path):
     (tmp_path / "crontab").chmod(0o755)
     env["QX_CRONTAB"] = str(tmp_path / "crontab")
     for _ in range(2):
-        r = subprocess.run(["bash", "tools/monitor/health-alert.sh", "--install"], cwd=tmp_path, env=env, capture_output=True, text=True)
+        r = subprocess.run(["bash", "infra/monitoring/health-alert.sh", "--install"], cwd=tmp_path, env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
     lines = source(tab).splitlines()
     assert lines[0] == "0 3 * * * /root/other-job.sh" and len(lines) == 2
     assert lines[1].startswith("*/15 * * * * cd ") and lines[1].endswith("# qortex-health-alert")
-    r = subprocess.run(["bash", "tools/monitor/health-alert.sh", "--remove"], cwd=tmp_path, env=env, capture_output=True, text=True)
+    r = subprocess.run(["bash", "infra/monitoring/health-alert.sh", "--remove"], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert r.returncode == 0 and source(tab).splitlines() == ["0 3 * * * /root/other-job.sh"]
 
 
@@ -694,7 +694,7 @@ def test_compose_wrapper_creates_redis_password_before_first_use(tmp_path):
     (fake / "docker").write_text('#!/bin/sh\ngrep -q "^REDIS_PASSWORD=[0-9a-f]\\{48\\}$" .env || { echo "required variable REDIS_PASSWORD is missing" >&2; exit 1; }\necho PONG\n')
     (fake / "docker").chmod(0o755)
     (tmp_path / ".env").write_text("POSTGRES_USER=qortex\n", encoding="utf-8")
-    script = f'. "{ROOT}/tools/lib/qx-env.sh"; out="$(qx_compose exec -T redis redis-cli ping)"; echo "OUT=$out"; out2="$(qx_compose ps)"; echo "OUT2=$out2"'
+    script = f'. "{ROOT}/infra/scripts/lib/qx-env.sh"; out="$(qx_compose exec -T redis redis-cli ping)"; echo "OUT=$out"; out2="$(qx_compose ps)"; echo "OUT2=$out2"'
     env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}")
     env.pop("QX_COMPOSE", None)
     r = subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True)
@@ -706,9 +706,9 @@ def test_compose_wrapper_creates_redis_password_before_first_use(tmp_path):
     assert oct((tmp_path / ".env").stat().st_mode & 0o777) == "0o600"
     # بی .env (آزمون‌ها، پوشهٔ کد): نه خطا، نه فایل تازه
     (tmp_path / "empty").mkdir()
-    r = subprocess.run(["bash", "-c", f'. "{ROOT}/tools/lib/qx-env.sh"; qx_ensure_redis_password; echo ok'], cwd=tmp_path / "empty",
+    r = subprocess.run(["bash", "-c", f'. "{ROOT}/infra/scripts/lib/qx-env.sh"; qx_ensure_redis_password; echo ok'], cwd=tmp_path / "empty",
                        env=env, capture_output=True, text=True)
     assert r.stdout.strip() == "ok" and not (tmp_path / "empty/.env").exists()
     # update.sh پیش از گام پشتیبان می‌سازد
-    upd = read("update.sh")
+    upd = read("infra/scripts/update.sh")
     assert upd.index("\nqx_ensure_redis_password") < upd.index("bash backup.sh")

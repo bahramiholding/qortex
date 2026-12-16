@@ -1,7 +1,7 @@
 """v8.3.10 — فاز ۱ برنامهٔ بلوغ معماری (بی دست زدن به ماژول لایسنس).
 
   RLS مرحلهٔ ۲  مهاجرت 036: تیکت‌ها، پشتیبانان، تنظیمات سراسری
-                 (آزمون زنده روی PostgreSQL: tools/db-clean/tests/test_rls_live.py + rls_v8310_cases.py)
+                 (آزمون زنده روی PostgreSQL: infra/scripts/db-clean/tests/test_rls_live.py + rls_v8310_cases.py)
 بقیهٔ بخش‌ها در همین فایل.
 """
 from __future__ import annotations
@@ -124,7 +124,7 @@ def test_containers_no_new_privileges_and_app_services_drop_all_caps():
 
     import yaml
 
-    comp = yaml.safe_load(read("docker-compose.prod.yml"))["services"]
+    comp = yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
     app_images = {"api": "backend/Dockerfile", "worker": "backend/Dockerfile", "beat": "backend/Dockerfile",
                   "budget": "services/budget/Dockerfile", "web": "frontend/Dockerfile"}
     for name, svc in comp.items():
@@ -380,9 +380,9 @@ def test_frontend_handles_org_mfa_reason():
     assert "force2fa-live-note" in settings_page, "کلید محلیِ «اجبار ۲FA» در حالت سرور جای خود را به راهنما داده است"
 
 
-# ── سنجه‌ها و پایش اختیاری (tools/monitor/stack) ───────────────────────────────────────────────────────
+# ── سنجه‌ها و پایش اختیاری (infra/monitoring) ───────────────────────────────────────────────────────
 
-STACK = "tools/monitor/stack"
+STACK = "infra/monitoring"
 
 
 def test_metrics_route_label_is_bounded_and_worker_labelled():
@@ -512,8 +512,8 @@ def test_monitoring_stack_is_separate_hardened_and_quiet():
             assert port.startswith("127.0.0.1:"), f"{name}: درگاه بیرون باز است"
     assert [n for n, s in c["services"].items() if s.get("ports")] == ["grafana"]
     # update.sh و install.sh فایل پایش را نمی‌خوانند
-    for sh in ("update.sh", "install.sh", "backup.sh"):
-        assert "monitoring" not in read(sh) and "tools/monitor/stack" not in read(sh), sh
+    for sh in ("infra/scripts/update.sh", "infra/scripts/install.sh", "infra/scripts/backup.sh"):
+        assert "monitoring" not in read(sh) and "infra/monitoring" not in read(sh), sh
     am = _stack_yaml("alertmanager/alertmanager.yml")
     assert am["route"]["receiver"] == "none" and am["receivers"] == [{"name": "none"}], "پیش‌فرض: بی پیام"
     prom = _stack_yaml("prometheus/prometheus.yml")
@@ -524,7 +524,7 @@ def test_monitoring_stack_is_separate_hardened_and_quiet():
     for j in ("qortex-core", "qortex-budget"):
         assert jobs[j]["authorization"]["credentials_file"].startswith("/prometheus/."), "رمز /metrics در فایل، نه در پیکربندی"
     # /metrics بیرون نمی‌رود: Caddy فقط /api/v1/* را به api می‌دهد
-    caddy = read("Caddyfile")
+    caddy = read("infra/caddy/Caddyfile")
     assert "/metrics" not in caddy and "handle /api/v1/* {" in caddy
     ds = _stack_yaml("grafana/provisioning/datasources/prometheus.yml")["datasources"]
     dash = json.loads(read(f"{STACK}/grafana/dashboards/qortex-overview.json"))

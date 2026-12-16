@@ -1,6 +1,6 @@
 """آیا همهٔ داده‌های رمزنگاری‌شده با SECRET_KEY / PREVIOUS_SECRET_KEYS فعلی خوانده می‌شوند؟
 
-    docker compose -f docker-compose.prod.yml exec api python -m app.tools.check_keys
+    docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.check_keys
 
 خروجی ۰ = همه خوانا؛ ۱ = دست‌کم یک ردیف (راز ۲FA، توکن درایو، تنظیم درگاه یا پیامک) ناخواناست — یعنی
 SECRET_KEY عوض یا گم شده. پیش از هر کاری کلید قبلی را در PREVIOUS_SECRET_KEYS بگذارید؛ اگر واقعاً گم شده،

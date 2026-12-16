@@ -3,8 +3,8 @@
 پیش از گذاشتن STORAGE_BACKEND=s3 در backend/.env اجرا شود؛ وگرنه پیوست‌ها و عکس‌های قبلی دیگر پیدا نمی‌شوند.
 تنظیمات سطل (AWS_BUCKET_NAME، AWS_ENDPOINT_URL، کلیدها) از همان backend/.env خوانده می‌شود.
 
-    docker compose -f docker-compose.prod.yml exec api python -m app.tools.storage_to_s3           # فقط پیش‌نمایش
-    docker compose -f docker-compose.prod.yml exec api python -m app.tools.storage_to_s3 --apply   # بارگذاری
+    docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.storage_to_s3           # فقط پیش‌نمایش
+    docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.storage_to_s3 --apply   # بارگذاری
 
 پرونده‌ای که با همان اندازه در سطل هست دوباره فرستاده نمی‌شود (اجرای دوباره بی‌خطر است). هیچ پرونده‌ای از دیسک
 پاک نمی‌شود. خروجی ۰ = همهٔ پرونده‌ها در سطل هستند؛ ۱ = هنوز پرونده‌ای مانده یا خطا رخ داده.

@@ -38,8 +38,8 @@ contract_out: dict[str, str] = {}
 TSX = os.environ.get("QX_TSX", "/opt/npm-tools/node_modules/.bin/tsx")
 NODE_PATH = os.environ.get("QX_NODE_PATH", "/opt/npm-tools/node_modules")
 OVERLAY = ["backend/tests_predeploy", "frontend/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
-           "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "tools/db-clean/tests",
-           "tools/backup/tests", "tools/predeploy/healthchecks", "tools/monitor/tests"]
+           "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "infra/scripts/db-clean/tests",
+           "infra/scripts/backup/tests", "tools/predeploy/healthchecks", "infra/monitoring/tests"]
 
 
 def sh(cmd, cwd, timeout=1200, env=None) -> subprocess.CompletedProcess:
@@ -133,17 +133,17 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
                 return NA, "PostgreSQL در دسترس نیست"
             script = {"prepared": "test_prepared_sql_live.py", "rls": "test_rls_live.py", "democlean": "test_demo_data.py",
                       "upgrade": "test_upgrade_from_v82_live.py"}[name]
-            if name == "democlean" and not (tree / "tools/db-clean/demo-data.sh").exists():
+            if name == "democlean" and not (tree / "infra/scripts/db-clean/demo-data.sh").exists():
                 return BAD, "ابزار پاک‌سازی دادهٔ نمونه در این نسخه نیست"
-            args = [sys.executable, str(tree / "tools/db-clean/tests" / script)] + ([str(tree)] if name == "prepared" else [])
+            args = [sys.executable, str(tree / "infra/scripts/db-clean/tests" / script)] + ([str(tree)] if name == "prepared" else [])
             r = sh(args, cwd=tree, timeout=1200)
             tail = (r.stdout.strip().splitlines() or r.stderr.strip().splitlines() or ["?"])[-1]
             return (OK if r.returncode == 0 else BAD), tail
         if name in ("opslive", "healthlive", "restorelive"):
             # همین آزمون‌ها روی اسکریپت‌ها و docker-compose همان نسخه (ریشهٔ tree) اجرا می‌شوند
-            script = {"opslive": "tools/backup/tests/test_backup_live.py",
+            script = {"opslive": "infra/scripts/backup/tests/test_backup_live.py",
                       "healthlive": "tools/predeploy/healthchecks/test_healthchecks_live.py",
-                      "restorelive": "tools/backup/tests/test_restore_live.py"}[name]
+                      "restorelive": "infra/scripts/backup/tests/test_restore_live.py"}[name]
             if name in ("opslive", "restorelive") and not pg:
                 return NA, "PostgreSQL در دسترس نیست"
             r = sh([sys.executable, str(tree / script)], cwd=tree, timeout=1500)
@@ -153,12 +153,12 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
                 return OK, (out or ["?"])[-1]
             why = fails[0] if fails else ((r.stderr.strip().splitlines() or out or ["?"])[-1])
             return BAD, why[:160]
-        if name == "monlive":   # v8.3.10: پایش اختیاری (tools/monitor/stack/up.sh) با PostgreSQL واقعی
+        if name == "monlive":   # v8.3.10: پایش اختیاری (infra/monitoring/up.sh) با PostgreSQL واقعی
             if not pg:
                 return NA, "PostgreSQL در دسترس نیست"
-            if not (tree / "tools/monitor/stack/up.sh").exists():
+            if not (tree / "infra/monitoring/up.sh").exists():
                 return BAD, "مجموعهٔ پایش در این نسخه نیست"
-            r = sh([sys.executable, str(tree / "tools/monitor/tests/test_stack_live.py"), str(tree)], cwd=tree, timeout=600)
+            r = sh([sys.executable, str(tree / "infra/monitoring/tests/test_stack_live.py"), str(tree)], cwd=tree, timeout=600)
             out = r.stdout.strip().splitlines()
             fails = [ln.strip()[2:] for ln in out if ln.strip().startswith("✗ ")]
             return (OK, (out or ["?"])[-1]) if r.returncode == 0 else (BAD, (fails[0] if fails else (out or ["?"])[-1])[:160])

@@ -19,9 +19,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 # shellcheck source=../lib/qx-env.sh
-. tools/lib/qx-env.sh
-qx_ensure_redis_password >&2   # v8.3.9: بی آن docker-compose.prod.yml خوانده نمی‌شود
-C="docker compose -f docker-compose.prod.yml"
+. infra/scripts/lib/qx-env.sh
+qx_ensure_redis_password >&2   # v8.3.9: بی آن infra/compose/docker-compose.prod.yml خوانده نمی‌شود
+C="docker compose --project-directory . -f infra/compose/docker-compose.prod.yml"
 TS="$(date +%Y%m%d-%H%M%S)"; OUT="tools/predeploy/report-$TS"; mkdir -p "$OUT"
 get() { grep -E "^$2=" "$1" 2>/dev/null | head -1 | cut -d= -f2- ; }
 DOMAIN="$(get .env DOMAIN)"; PIPIDX="$(get .env PIP_INDEX_URL)"; NPMREG="$(get .env NPM_REGISTRY)"
@@ -39,7 +39,7 @@ for f in .env backend/.env services/budget/.env; do
 done
 sk="$(get backend/.env SECRET_KEY)"; [ "${#sk}" -ge 64 ] || { echo "  SECRET_KEY کوتاه‌تر از ۶۴ نویسه است"; bad=1; }
 [[ "$(get backend/.env DATABASE_URL)" == *qortex_app* ]] || { echo "  برنامه با نقش qortex_app (زیر RLS) وصل نیست"; bad=1; }
-$C config -q 2>"$OUT/compose.log" || { echo "  docker-compose.prod.yml نامعتبر"; bad=1; }
+$C config -q 2>"$OUT/compose.log" || { echo "  infra/compose/docker-compose.prod.yml نامعتبر"; bad=1; }
 open_ports="$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -vE '(127\.0\.0\.1|\[::1\]|%lo):' | sed 's/.*://' | sort -un | tr '\n' ' ')"
 echo "  پورت‌های باز بیرونی: $open_ports"
 for p in $open_ports; do case "$p" in 22|80|443) ;; *) echo "  ⚠ پورت $p از بیرون باز است (پایگاه داده/ردیس نباید باز باشند)"; bad=1;; esac; done
@@ -58,7 +58,7 @@ step "۳ آزمون واحد، جریان اکسل طرح تجاری و بودج
 $C run --rm --no-deps -T --entrypoint sh \
   -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
   -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
-  -v "$PWD/docker-compose.prod.yml:/docker-compose.prod.yml:ro" -v "$PWD:/repo:ro" \
+  -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
   -e QX_TEST_OUT=/app/tests_predeploy/out -e QX_REPO_ROOT=/repo -e PIP_INDEX_URL="$PIPIDX" api -c \
   'pip install -q -r /backend/requirements-dev.txt >/dev/null 2>&1; python -m pytest -q tests_predeploy -p no:cacheprovider -rs' \
   > "$OUT/unit.log" 2>&1 && res unit PASS || { tail -25 "$OUT/unit.log"; res unit FAIL; }
@@ -122,7 +122,7 @@ qx_check_versions "$(qx_ready api || true)" "$(qx_ready budget || true)" 2>&1 | 
 [ "${PIPESTATUS[0]}" = 0 ] && res versions PASS || { echo "  ← کد تازه روی سرور اجرا نمی‌شود: sudo bash update.sh"; res versions FAIL; }
 
 step "۵.۳ پشتیبان‌ها (گزارش سرور ۱۳ آذر ۱۴۰۵: یک نسخه، ۱۷۲ ساعت، ۴ کیلوبایت)"
-bash tools/backup/check-backup.sh 2>&1 | tee "$OUT/backup.log"
+bash infra/scripts/backup/check-backup.sh 2>&1 | tee "$OUT/backup.log"
 [ "${PIPESTATUS[0]}" = 0 ] && res backup PASS || res backup FAIL
 
 step "۶ آزمون زندهٔ امنیت، جداسازی سازمان‌ها، نقش‌ها و جریان اکسل"

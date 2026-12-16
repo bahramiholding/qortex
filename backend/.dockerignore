@@ -1,6 +1,6 @@
 # v1.5.2 (بند ۲۳) — بی‌این فایل، «COPY . .» در Dockerfile فایل backend/.env سرور (SECRET_KEY، رمز پایگاه داده،
 # کلید درگاه) را داخل لایهٔ تصویر می‌گذاشت؛ هر کس به تصویر دسترسی داشت، رمزها را داشت. متغیرها از env_file
-# در docker-compose.prod.yml می‌آیند، نه از فایل داخل تصویر.
+# در infra/compose/docker-compose.prod.yml می‌آیند، نه از فایل داخل تصویر.
 .env
 .env.*
 !.env.example

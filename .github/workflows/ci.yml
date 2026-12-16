@@ -41,7 +41,7 @@ jobs:
           docker run --rm --entrypoint sh \
             -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
             -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
-            -v "$PWD/docker-compose.prod.yml:/docker-compose.prod.yml:ro" -v "$PWD:/repo:ro" \
+            -v "$PWD/infra:/infra:ro" -v "$PWD:/repo:ro" \
             -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
             'pip install -q -r /backend/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
 
@@ -128,11 +128,11 @@ jobs:
             --entrypoint python qortex-api:ci -m app.tools.seed_dev
           q() { $QX_PSQL -d qortex -Atc "$1"; }
           cats="$(q 'select count(*) from ticket_categories')"
-          set +e; bash tools/db-clean/demo-data.sh check > /tmp/qx1.txt; c1=$?; set -e; cat /tmp/qx1.txt
+          set +e; bash infra/scripts/db-clean/demo-data.sh check > /tmp/qx1.txt; c1=$?; set -e; cat /tmp/qx1.txt
           [ "$c1" = 1 ] && grep -q 'ali@ermis.ir' /tmp/qx1.txt && grep -q 'بحرانی' /tmp/qx1.txt
           [ "$(q "select count(*) from users where email like '%@ermis.ir'")" != 0 ]   # check چیزی را تغییر نداد
-          bash tools/db-clean/demo-data.sh purge --disable-sample-admin --yes | tee /tmp/qx2.txt
-          bash tools/db-clean/demo-data.sh check | tee /tmp/qx3.txt
+          bash infra/scripts/db-clean/demo-data.sh purge --disable-sample-admin --yes | tee /tmp/qx2.txt
+          bash infra/scripts/db-clean/demo-data.sh check | tee /tmp/qx3.txt
           grep -q 'هیچ دادهٔ نمونه یا آزمایشی' /tmp/qx3.txt
           [ "$(q "select count(*) from users where email like '%@ermis.ir'")" = 0 ]
           [ "$(q "select count(*) from organizations where slug = 'ermis'")" = 0 ]
@@ -147,14 +147,14 @@ jobs:
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_demo_data.py
+        run: python3 infra/scripts/db-clean/tests/test_demo_data.py
       - name: جداسازی سازمان‌ها (RLS) — آزمون زنده با نقش بدون دسترسی ویژه
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_rls_live.py
+        run: python3 infra/scripts/db-clean/tests/test_rls_live.py
       - name: خطای «چند فرمان در prepared statement» (گزارش سرور ۲۹ آبان) — همان پروتکل asyncpg
         env:
           PGHOST: 127.0.0.1
@@ -162,14 +162,14 @@ jobs:
           PGUSER: qortex
           PGPASSWORD: ci-only-password
           PGDATABASE: qortex
-        run: python3 tools/db-clean/tests/test_prepared_sql_live.py
+        run: python3 infra/scripts/db-clean/tests/test_prepared_sql_live.py
       - name: به‌روزرسانی پایگاهِ پُرِ v8.2 (مهاجرت 031) به 033 — مسیرِ سرورِ گزارش ۱۳ آذر
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_upgrade_from_v82_live.py
+        run: python3 infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py
       - name: ابزار پشتیبان و وضعیت سرور (گزارش سرور ۱۳ آذر) — پیش‌نیازها
         run: |
           sudo apt-get update -q
@@ -181,15 +181,15 @@ jobs:
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/backup/tests/test_backup_live.py
+        run: python3 infra/scripts/backup/tests/test_backup_live.py
       - name: بازیابی از پشتیبان (restore.sh) — آزمون زنده روی PostgreSQL
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/backup/tests/test_restore_live.py
-      - name: healthcheck های beat و caddy در docker-compose.prod.yml — اجرای واقعی فرمان‌ها
+        run: python3 infra/scripts/backup/tests/test_restore_live.py
+      - name: healthcheck های beat و caddy در infra/compose/docker-compose.prod.yml — اجرای واقعی فرمان‌ها
         run: python3 tools/predeploy/healthchecks/test_healthchecks_live.py
 
   parity:

@@ -258,7 +258,7 @@ export interface RequestOptions {
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
-  /* API_BASE در استقرار نسبی است ('/api/v1' — docker-compose.prod.yml)؛ new URL بدون مبدأ
+  /* API_BASE در استقرار نسبی است ('/api/v1' — infra/compose/docker-compose.prod.yml)؛ new URL بدون مبدأ
      برای نشانی نسبی TypeError می‌دهد و هر درخواست «ارتباط برقرار نشد» می‌شد. */
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
   const url = new URL(

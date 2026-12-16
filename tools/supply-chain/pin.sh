@@ -7,7 +7,7 @@
 # برای همین روی سرور یا رایانهٔ خودتان اجرا می‌شود، نه در محیط ساخت این بسته.
 #
 #   bash tools/supply-chain/pin.sh            ← فقط پیش‌نمایش؛ هیچ فایلی عوض نمی‌شود
-#   bash tools/supply-chain/pin.sh --apply    ← نوشتن در docker-compose.prod.yml، Dockerfileها و .github/workflows
+#   bash tools/supply-chain/pin.sh --apply    ← نوشتن در infra/compose/docker-compose.prod.yml، Dockerfileها و .github/workflows
 #
 # اگر حتی یک مورد پیدا نشود، هیچ فایلی نوشته نمی‌شود. به‌روزرسانی بعدی: .github/dependabot.yml پیشنهادش را می‌دهد؛
 # یا همین ابزار را پس از برداشتن @sha256/SHA دوباره اجرا کنید.
@@ -21,7 +21,7 @@ from pathlib import Path
 
 apply = sys.argv[1] == "1"
 docker, git = shlex.split(os.environ["QX_DOCKER"]), shlex.split(os.environ["QX_GIT"])
-files = [Path("docker-compose.prod.yml"), *sorted(Path(".").glob("**/Dockerfile")), *sorted(Path(".github/workflows").glob("*.yml"))]
+files = [Path("infra/compose/docker-compose.prod.yml"), *sorted(Path(".").glob("**/Dockerfile")), *sorted(Path(".github/workflows").glob("*.yml"))]
 files = [f for f in files if "node_modules" not in f.parts and f.is_file()]
 IMG = re.compile(r"^(?P<pre>\s*(?:image:\s*|FROM\s+))(?P<ref>[\w./-]+:[\w.-]+)(?P<post>(?:\s+AS\s+\S+)?\s*)$", re.M | re.I)
 USE = re.compile(r"^(?P<pre>\s*-?\s*uses:\s*)(?P<repo>[\w.-]+/[\w.-]+)@(?P<tag>[\w.-]+)(?P<post>\s*(?:#.*)?)$", re.M)

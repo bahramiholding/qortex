@@ -266,7 +266,7 @@ def test_small_open_items_closed():
     main = source(APP / "main.py")
     assert '"X-2FA-Required", "X-Phone-OTP-Required"' in main                                              # R9
     assert "Proposal.is_deleted == False" in _fn_src("routers/analytics.py", "convert_proposal_kpis")      # R10
-    assert "DEPLOY.md" not in (ROOT / "tools/db/create_app_role.sql").read_text(encoding="utf-8")          # R11
+    assert "DEPLOY.md" not in (ROOT / "infra/scripts/db/create_app_role.sql").read_text(encoding="utf-8")          # R11
 
 
 # ═══ Z08 — پیام همگانیِ مدیر سازمان فقط به اعضای همان سازمان ════════════════════════════════════════════

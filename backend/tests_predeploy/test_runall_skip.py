@@ -100,7 +100,7 @@ def test_ci_db_tools_run_without_pytest():
     """v8.3.6: پایتونِ اجراکنندهٔ GitHub pytest ندارد. test_prepared_sql_live.py (گام CI) آزمون v8.2 را بار می‌کند
     که در سطح ماژول pytest می‌خواهد. بدون جایگزین، گام CI با ModuleNotFoundError می‌افتاد."""
     import sys
-    tool = ROOT / "tools/db-clean/tests/test_prepared_sql_live.py"
+    tool = ROOT / "infra/scripts/db-clean/tests/test_prepared_sql_live.py"
     code = ("import sys, importlib.util; sys.modules['pytest'] = None\n"
             f"spec = importlib.util.spec_from_file_location('t', {str(tool)!r}); m = importlib.util.module_from_spec(spec)\n"
             "sys.argv = ['t']; spec.loader.exec_module(m); v = m.load_static_extractor(); assert len(v.split_sql('SELECT 1; SELECT 2')) == 2\n")

@@ -5,8 +5,8 @@
   R2-03  beat و caddy فقط «Up»، بدون healthcheck                       ← healthcheck برای هر دو
   R2-04  پشتیبان ۱۷۲ ساعته و فقط یک نسخه                              ← زمان‌بندی روزانه (install.sh و update.sh نصب می‌کنند)
   R2-05  پشتیبانِ ۴ کیلوبایتی                                           ← شمارش محتوا، هشدارِ پایگاهِ خالی، verify-backup
-  R2-06  ۳ خطای api در یک ساعت، بی‌جزئیات                               ← tools/server-status.sh خطوط خطا را (پوشانده) نشان می‌دهد
-آزمون زندهٔ همین‌ها روی PostgreSQL و redis واقعی: tools/backup/tests/test_backup_live.py و
+  R2-06  ۳ خطای api در یک ساعت، بی‌جزئیات                               ← infra/scripts/server-status.sh خطوط خطا را (پوشانده) نشان می‌دهد
+آزمون زندهٔ همین‌ها روی PostgreSQL و redis واقعی: infra/scripts/backup/tests/test_backup_live.py و
 tools/predeploy/healthchecks/test_healthchecks_live.py.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ ROOT = Path(os.environ.get("QX_REPO_ROOT") or Path(__file__).resolve().parents[2
 
 def compose_services() -> dict:
     yaml = pytest.importorskip("yaml")   # CI و run-all آن را نصب می‌کنند؛ بقیهٔ آزمون‌های این فایل به آن نیاز ندارند
-    return yaml.safe_load(read("docker-compose.prod.yml"))["services"]
+    return yaml.safe_load(read("infra/compose/docker-compose.prod.yml"))["services"]
 
 
 def read(rel: str) -> str:
@@ -89,7 +89,7 @@ def test_core_ready_reports_migration_and_is_not_public():
     main = read("backend/app/main.py")
     ready = _route_body(main, "/health/ready")
     assert "SELECT version_num FROM alembic_version" in ready and '"migration"' in ready
-    caddy = read("Caddyfile")
+    caddy = read("infra/caddy/Caddyfile")
     assert "handle /health" not in caddy
     routed = re.findall(r"handle (/\S+)", caddy)
     assert all(r.startswith("/api/") for r in routed), routed   # /health/ready به web می‌رود (۴۰۴)، نه api
@@ -107,7 +107,7 @@ def test_code_head_matches_the_real_alembic_chain():
                 downs.add(m.group(1))
         heads = [r for r in revs if r not in downs]
         assert len(heads) == 1, (d, heads)
-        out = subprocess.run(["bash", "-c", f". tools/lib/qx-env.sh; qx_code_head {d}"], cwd=ROOT,
+        out = subprocess.run(["bash", "-c", f". infra/scripts/lib/qx-env.sh; qx_code_head {d}"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout.strip()
         assert out == heads[0], (d, out, heads)
 
@@ -127,7 +127,7 @@ def test_every_service_has_a_healthcheck():
     assert "/tmp/celerybeat-schedule" in " ".join(comp["beat"]["entrypoint"])
     caddy = comp["caddy"]["healthcheck"]["test"]
     assert caddy[:2] == ["CMD", "wget"] and caddy[-1].startswith("http://localhost:2019/")
-    assert "admin off" not in read("Caddyfile")
+    assert "admin off" not in read("infra/caddy/Caddyfile")
     # پورت مدیریتی Caddy منتشر نشده باشد
     assert not any("2019" in str(p) for p in comp["caddy"].get("ports", []))
 
@@ -140,30 +140,30 @@ def test_beat_schedule_file_is_refreshed_within_the_threshold():
 
 
 # ───────────────────────── R2-04/05: پشتیبان
-SCRIPTS = ["backup.sh", "update.sh", "install.sh", "tools/server-status.sh", "tools/backup/check-backup.sh",
-           "tools/backup/verify-backup.sh", "tools/backup/schedule.sh", "tools/db-clean/demo-data.sh"]
+SCRIPTS = ["infra/scripts/backup.sh", "infra/scripts/update.sh", "infra/scripts/install.sh", "infra/scripts/server-status.sh", "infra/scripts/backup/check-backup.sh",
+           "infra/scripts/backup/verify-backup.sh", "infra/scripts/backup/schedule.sh", "infra/scripts/db-clean/demo-data.sh"]
 
 
 @pytest.mark.parametrize("rel", SCRIPTS)
 def test_scripts_parse_and_use_shared_env(rel):
     subprocess.run(["bash", "-n", str(ROOT / rel)], check=True)
     src = read(rel)
-    assert "tools/lib/qx-env.sh" in src or "qx-env.sh" in src, rel
+    assert "infra/scripts/lib/qx-env.sh" in src or "qx-env.sh" in src, rel
     code = "\n".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("#"))
     assert "qortex_budget" not in code, f"{rel}: نام پایگاه بودجه باید از .env خوانده شود"
 
 
 def test_backup_keeps_root_env_separately():
-    src = read("backup.sh")
+    src = read("infra/scripts/backup.sh")
     assert 'cp .env "$OUT/root.env"' in src
     assert "cp .env backend/.env" not in src, "باگ قدیمی: .env ریشه زیر backend/.env جا می‌ماند"
     assert "core_tables" in src and "تقریباً خالی" in src and "flock" in src
 
 
 def test_install_and_update_schedule_daily_backup():
-    assert "tools/backup/schedule.sh" in read("install.sh")
-    up = read("update.sh")
-    assert "tools/backup/schedule.sh" in up and "qx_check_versions" in up and "qx_ready" in up
+    assert "infra/scripts/backup/schedule.sh" in read("infra/scripts/install.sh")
+    up = read("infra/scripts/update.sh")
+    assert "infra/scripts/backup/schedule.sh" in up and "qx_check_versions" in up and "qx_ready" in up
     assert not re.search(r"^sleep 20$", up, re.M), "صبرِ ثابت ۲۰ ثانیه‌ای جای بررسی آمادگی را گرفته بود"
     assert re.search(r'exit 1', up)
 
@@ -175,13 +175,13 @@ def test_runall_has_versions_and_backup_steps():
 
 
 def test_server_status_masks_personal_data():
-    src = read("tools/server-status.sh")
+    src = read("infra/scripts/server-status.sh")
     assert "mask()" in src and "| mask |" in src
     assert "budget_alembic_version" not in src or "QX_BUDGET_VERSION_TABLE" in src
 
 
 def test_ci_runs_the_live_ops_tests():
     ci = read(".github/workflows/ci.yml")
-    assert "tools/backup/tests/test_backup_live.py" in ci
+    assert "infra/scripts/backup/tests/test_backup_live.py" in ci
     assert "tools/predeploy/healthchecks/test_healthchecks_live.py" in ci
-    assert "tools/db-clean/tests/test_upgrade_from_v82_live.py" in ci
+    assert "infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py" in ci

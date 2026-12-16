@@ -1,4 +1,4 @@
-"""آزمون زندهٔ healthcheck های beat و caddy در docker-compose.prod.yml (v8.3.7، گزارش سرور ۲).
+"""آزمون زندهٔ healthcheck های beat و caddy در infra/compose/docker-compose.prod.yml (v8.3.7، گزارش سرور ۲).
 
 فرمانِ healthcheck همان‌طور که در compose نوشته شده اجرا می‌شود:
   beat : روی redis-server واقعی (پورت موقت) و فایل زمان‌بندیِ تازه/کهنه/نبود
@@ -57,7 +57,7 @@ def free_port() -> int:
 
 
 def compose() -> dict:
-    return yaml.safe_load((ROOT / "docker-compose.prod.yml").read_text(encoding="utf-8"))
+    return yaml.safe_load((ROOT / "infra/compose/docker-compose.prod.yml").read_text(encoding="utf-8"))
 
 
 def hc(service: str) -> list[str]:

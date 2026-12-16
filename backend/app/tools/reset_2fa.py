@@ -1,8 +1,8 @@
 """بازنشانی ورود دومرحله‌ای یک کاربر از خط فرمان سرور — راه نجات وقتی SECRET_KEY گم شده و کاربر (حتی خود
 سوپرادمین) کد بازیابی ندارد.
 
-    docker compose -f docker-compose.prod.yml exec api python -m app.tools.reset_2fa <ایمیل>
-    docker compose -f docker-compose.prod.yml exec api python -m app.tools.reset_2fa --all-unreadable
+    docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.reset_2fa <ایمیل>
+    docker compose --project-directory . -f infra/compose/docker-compose.prod.yml exec api python -m app.tools.reset_2fa --all-unreadable
 
 ‎--all-unreadable‎ فقط کاربرانی را بازنشانی می‌کند که رازشان با حلقهٔ کلید فعلی خوانده نمی‌شود."""
 from __future__ import annotations

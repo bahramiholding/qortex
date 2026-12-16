@@ -231,9 +231,9 @@ def test_web_image_binds_all_interfaces():
 
 
 def test_compose_web_hostname():
-    f = ROOT / "docker-compose.prod.yml"
+    f = ROOT / "infra/compose/docker-compose.prod.yml"
     if not f.exists():
-        pytest.skip("docker-compose.prod.yml در این محیط mount نشده")
+        pytest.skip("infra/compose/docker-compose.prod.yml در این محیط mount نشده")
     yml = f.read_text(encoding="utf-8")
     web = yml.split("\n  web:", 1)[1].split("\n  caddy:", 1)[0]
     assert re.search(r"^\s+HOSTNAME:\s*0\.0\.0\.0\s*$", web, re.M)

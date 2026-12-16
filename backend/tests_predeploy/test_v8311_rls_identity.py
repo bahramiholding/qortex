@@ -1,6 +1,6 @@
 """v8.3.11 — RLS مرحلهٔ ۳: users، user_profiles، organizations، org_hierarchy_links (مهاجرت 038).
 
-آزمون زنده روی PostgreSQL: tools/db-clean/tests/test_rls_live.py + rls_v8311_cases.py (دیدن، نوشتن، جریان ساخت سازمان،
+آزمون زنده روی PostgreSQL: infra/scripts/db-clean/tests/test_rls_live.py + rls_v8311_cases.py (دیدن، نوشتن، جریان ساخت سازمان،
 پروفایل، پیوند سازمان‌ها، برگشت، اجرای مهاجرت با نقش مالکِ غیر superuser). این فایل بخش ایستا را می‌سنجد.
 """
 from __future__ import annotations

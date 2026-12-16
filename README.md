@@ -37,16 +37,16 @@
 ```bash
 sudo bash install.sh example.com           # نصب نخست (پشتیبان روزانه را هم زمان‌بندی می‌کند)
 sudo bash update.sh                         # هر به‌روزرسانی: پشتیبان ← ساخت ← اجرا ← بررسی نسخه و مهاجرت‌ها
-sudo bash tools/server-status.sh            # گزارش وضعیت سرور (سرویس‌ها، نسخه، پایگاه‌داده، پشتیبان، گواهی، خطاها)
-sudo bash tools/backup/verify-backup.sh     # تازه‌ترین پشتیبان را روی پایگاه موقت بازیابی و شمارش می‌کند
-sudo bash tools/backup/restore.sh           # بازیابی در روز حادثه (بی گزینه فقط پیش‌نمایش؛ با --yes-replace-live-data واقعی)
+sudo bash infra/scripts/server-status.sh            # گزارش وضعیت سرور (سرویس‌ها، نسخه، پایگاه‌داده، پشتیبان، گواهی، خطاها)
+sudo bash infra/scripts/backup/verify-backup.sh     # تازه‌ترین پشتیبان را روی پایگاه موقت بازیابی و شمارش می‌کند
+sudo bash infra/scripts/backup/restore.sh           # بازیابی در روز حادثه (بی گزینه فقط پیش‌نمایش؛ با --yes-replace-live-data واقعی)
 sudo bash tools/predeploy/run-all.sh        # همهٔ آزمون‌ها روی سرور
-sudo bash tools/monitor/health-alert.sh --install   # هشدار خودکار سلامت هر ۱۵ دقیقه (فرمان ارسال: ALERT_CMD در .env)
-sudo bash tools/monitor/stack/up.sh         # اختیاری: نمودار و هشدار زنده (Prometheus، Grafana) — tools/monitor/stack/README-FA.md
+sudo bash infra/monitoring/health-alert.sh --install   # هشدار خودکار سلامت هر ۱۵ دقیقه (فرمان ارسال: ALERT_CMD در .env)
+sudo bash infra/monitoring/up.sh         # اختیاری: نمودار و هشدار زنده (Prometheus، Grafana) — infra/monitoring/README-FA.md
 ```
 
 پشتیبان هر روز ساعت ۳:۳۰ گرفته می‌شود (`BACKUP_SCHEDULE` در `.env`) و ۱۴ نسخهٔ آخر می‌ماند (`BACKUP_KEEP`).
-وضعیت زمان‌بندی: `sudo bash tools/backup/schedule.sh --status`.
+وضعیت زمان‌بندی: `sudo bash infra/scripts/backup/schedule.sh --status`.
 نسخهٔ بیرون از سرور: `BACKUP_OFFSITE_CMD` در `.env` (نمونه‌ها در `docs/changelog/CHANGES-v8.3.8-FA.md`).
 گزارش ممیزی امنیت و معماری (به‌روز تا v8.3.10): `docs/reports/AUDIT-v8.3.10-FA.md`؛ گزارش آزمون، دیباگ و تفکیک ماژول‌ها v8.4.0: `docs/reports/REPORT-v8.4.0-FA.md`؛ آزمون عملکردی جریان‌ها و قرارداد هسته و بودجه v8.4.1: `docs/reports/REPORT-v8.4.1-FA.md`. ممیزی دوم (پیامک، کپچا، ورود، عضویت، ماتریس مجوز، قواعد طرح، محاسبات، بودجه) v8.4.2: `docs/reports/REPORT-v8.4.2-FA.md`؛ تعریف شاخص‌های مالی: `docs/FINANCE-FORMULAS-FA.md`؛ قرارداد رویداد بودجه: `contracts/budget-event.v1.schema.json`.
 رمز Redis (`REDIS_PASSWORD`) را `update.sh` بار اول خودش می‌سازد. مدیر پلتفرم باید ورود دومرحله‌ای داشته باشد.

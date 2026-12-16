@@ -91,15 +91,15 @@ V82=""; V836=""
 [[ -n "$OLD" && -d "$OLD/v8.2/qortex-plus" ]] && V82="$OLD/v8.2/qortex-plus"
 [[ -n "$OLD" && -d "$OLD/v8.3.6/qortex-plus" ]] && V836="$OLD/v8.3.6/qortex-plus"
 if [[ $HAVE_PG == 1 ]]; then
-  step rlslive 1800 "$PY" tools/db-clean/tests/test_rls_live.py
-  step upgrade 1800 "$PY" tools/db-clean/tests/test_upgrade_from_v82_live.py ${V82:+"$V82"}
-  step prepared 1200 "$PY" tools/db-clean/tests/test_prepared_sql_live.py "$ROOT"
-  step democlean 900 "$PY" tools/db-clean/tests/test_demo_data.py
+  step rlslive 1800 "$PY" infra/scripts/db-clean/tests/test_rls_live.py
+  step upgrade 1800 "$PY" infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py ${V82:+"$V82"}
+  step prepared 1200 "$PY" infra/scripts/db-clean/tests/test_prepared_sql_live.py "$ROOT"
+  step democlean 900 "$PY" infra/scripts/db-clean/tests/test_demo_data.py
   if [[ $HAVE_REDIS == 1 ]]; then
-    step opslive 1800 "$PY" tools/backup/tests/test_backup_live.py ${V836:+"$V836"}
+    step opslive 1800 "$PY" infra/scripts/backup/tests/test_backup_live.py ${V836:+"$V836"}
   else skip opslive "Redis نیست"; fi
-  step restorelive 1200 "$PY" tools/backup/tests/test_restore_live.py
-  step monlive 900 "$PY" tools/monitor/tests/test_stack_live.py "$ROOT"
+  step restorelive 1200 "$PY" infra/scripts/backup/tests/test_restore_live.py
+  step monlive 900 "$PY" infra/monitoring/tests/test_stack_live.py "$ROOT"
 else for s in rlslive upgrade prepared democlean opslive restorelive monlive; do skip $s "PostgreSQL نیست"; done; fi
 if [[ $HAVE_REDIS == 1 ]]; then
   step healthlive 600 "$PY" tools/predeploy/healthchecks/test_healthchecks_live.py

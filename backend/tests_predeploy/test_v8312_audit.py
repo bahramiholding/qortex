@@ -95,7 +95,7 @@ def test_role_routes_sync_both_sides():
     assert "target.org_id == org_id" in upd[:j] and "target.role = new_account_role" in upd[j:]
     assert "mr.SELF_ROLE_FORBIDDEN" in upd and "user_id == user.user_id" in upd
     # داده‌ای که پیش از v8.3.12 ناهم‌خوان شده بود، در گزارش وضعیت سرور شمرده می‌شود (فقط هشدار)
-    st = read("tools/server-status.sh")
+    st = read("infra/scripts/server-status.sh")
     assert "organization_memberships m on m.user_id=u.id and m.org_id=u.org_id" in st and "(u.role='org_admin')<>(m.org_role='org_admin')" in st
 
 

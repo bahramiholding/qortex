@@ -9,8 +9,8 @@
   QX-SEC-06   کد ۲FA در بازهٔ اعتبار دوباره پذیرفته می‌شد       ← totp_replay
   QX-SEC-07   مقایسهٔ پیشوندیِ مسیر ذخیره‌سازی                   ← is_relative_to
   QX-DR-01/02 بازیابی و نسخهٔ بیرون از سرور                       ← restore.sh، BACKUP_OFFSITE_CMD
-آزمون‌های زندهٔ همین‌ها: tools/backup/tests/test_restore_live.py، test_backup_live.py و
-tools/db-clean/tests/test_upgrade_from_v82_live.py.
+آزمون‌های زندهٔ همین‌ها: infra/scripts/backup/tests/test_restore_live.py، test_backup_live.py و
+infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py.
 """
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ def test_gateway_writes_require_2fa_and_reads_do_not():
 
 # ───────────────────────── QX-PERF-03
 def test_migration_034_indexes_match_models_and_chain():
-    sys.path.insert(0, str(ROOT / "tools/db-clean/tests"))
+    sys.path.insert(0, str(ROOT / "infra/scripts/db-clean/tests"))
     import glob
 
     from schema_from_models import tables
@@ -235,8 +235,8 @@ def test_storage_rejects_sibling_prefix_paths(tmp_path, monkeypatch):
 
 # ───────────────────────── QX-DR-01 / 02
 def test_restore_is_preview_by_default_and_safe():
-    src = read("tools/backup/restore.sh")
-    subprocess.run(["bash", "-n", str(ROOT / "tools/backup/restore.sh")], check=True)
+    src = read("infra/scripts/backup/restore.sh")
+    subprocess.run(["bash", "-n", str(ROOT / "infra/scripts/backup/restore.sh")], check=True)
     gate = src.index('if [ "$CONFIRM" != 1 ]; then')
     for destructive in ("bash backup.sh", "qx_compose stop", "pg_restore -U", "RENAME TO"):
         assert src.index(destructive) > gate, f"«{destructive}» پیش از دروازهٔ تأیید آمده است"
@@ -245,14 +245,14 @@ def test_restore_is_preview_by_default_and_safe():
 
 
 def test_offsite_copy_hook_and_check():
-    bk = read("backup.sh")
+    bk = read("infra/scripts/backup.sh")
     assert "BACKUP_OFFSITE_CMD" in bk and 'echo "offsite=$OFFSITE"' in bk
-    ck = read("tools/backup/check-backup.sh")
+    ck = read("infra/scripts/backup/check-backup.sh")
     assert "نسخهٔ بیرون از سرور" in ck
 
 
 def test_server_status_flags_super_admin_without_2fa():
-    s = read("tools/server-status.sh")
+    s = read("infra/scripts/server-status.sh")
     assert "role='super_admin' and is_active and (totp_secret is null" in s
 
 
@@ -268,4 +268,4 @@ def test_frontend_build_does_not_silently_skip_lockfile():
 
 
 def test_ci_runs_restore_test():
-    assert "tools/backup/tests/test_restore_live.py" in read(".github/workflows/ci.yml")
+    assert "infra/scripts/backup/tests/test_restore_live.py" in read(".github/workflows/ci.yml")
