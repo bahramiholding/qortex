@@ -6,7 +6,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditAction, AuditService
@@ -32,14 +31,9 @@ class GenerateReportRequest(BaseModel):
 async def _get_ready_proposal(
     proposal_id: UUID, db: AsyncSession, org_id: UUID
 ) -> Proposal:
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id == proposal_id,
-            Proposal.org_id == org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    p = result.scalar_one_or_none()
+    from app.modules.reports.repositories import report_repository as repo
+
+    p = await repo.proposal_in_org(db, proposal_id, org_id)
     if not p:
         raise NotFoundError("پروپوزال")
     if not p.calculation_result:

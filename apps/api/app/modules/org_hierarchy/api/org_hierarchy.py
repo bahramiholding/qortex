@@ -10,7 +10,7 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError
 from app.core.security import CurrentUser, get_current_user
 from app.services.entitlement_guard import feature_gate
-from app.models.user import Organization
+from app.modules.org_hierarchy.repositories import org_hierarchy_repository as repo
 from app.schemas.org_hierarchy import (
     HierarchyLinkOut,
     HierarchyLinksGrouped,
@@ -28,9 +28,7 @@ router = APIRouter(prefix="/org-hierarchy", tags=["org-hierarchy"],
 async def _org_names(db: AsyncSession, org_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     if not org_ids:
         return {}
-    from sqlalchemy import select
-    result = await db.execute(select(Organization.id, Organization.name).where(Organization.id.in_(org_ids)))
-    return {row[0]: row[1] for row in result.all()}
+    return await repo.org_names(db, org_ids)
 
 
 async def _to_out(db: AsyncSession, link) -> HierarchyLinkOut:

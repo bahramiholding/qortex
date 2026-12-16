@@ -18,7 +18,6 @@ from app.services.excel_service import (
     parse_workbook,
     template_bytes,
 )
-from app.models.proposal import Proposal
 
 router = APIRouter(prefix="/exports", tags=["خروجی اکسل"])
 
@@ -47,16 +46,9 @@ async def export_proposal(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
-    from sqlalchemy import select
+    from app.modules.reports.repositories import report_repository as repo
 
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id == proposal_id,
-            Proposal.org_id == user.org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    proposal = result.scalar_one_or_none()
+    proposal = await repo.proposal_in_org(db, proposal_id, user.org_id)
     if proposal is None:
         raise NotFoundError("طرح")
 
