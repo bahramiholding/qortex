@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models.licensing import License, LicensePlan
 from app.models.proposal import Proposal
-from app.models.site_content import SiteContent
+from app.modules.site.models.site_content import SiteContent
 from app.models.user import Organization, User
 
 router = APIRouter(prefix="/public", tags=["عمومی"])

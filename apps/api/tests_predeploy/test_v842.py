@@ -587,12 +587,12 @@ PUBLIC_ROUTES = {
     ("routers/password_reset.py", "GET", "/reset-methods"): "روش‌های فعال بازیابی (ایمیل/پیامک)",
     ("routers/password_reset.py", "POST", "/email/request"): "کد بازیابی ایمیلی — کپچا، سقف درخواست و ایمیل",
     ("routers/password_reset.py", "POST", "/email/reset"): "تعویض رمز با کد — سقف درخواست و تلاش",
-    ("routers/public.py", "GET", "/stats"): "آمار شمارشی صفحهٔ اول (فقط چهار عدد)",
-    ("routers/public.py", "GET", "/plans"): "طرح‌ها برای صفحهٔ اول",
-    ("routers/public.py", "GET", "/rates"): "نرخ‌های عمومی",
-    ("routers/public.py", "GET", "/site-content"): "محتوای صفحهٔ اول",
-    ("routers/site_content.py", "GET", "/content"): "محتوای سایت",
-    ("routers/site_content.py", "GET", "/terms/current"): "متن قوانین (پیش از ثبت‌نام لازم است)",
+    ("modules/site/api/public.py", "GET", "/stats"): "آمار شمارشی صفحهٔ اول (فقط چهار عدد)",
+    ("modules/site/api/public.py", "GET", "/plans"): "طرح‌ها برای صفحهٔ اول",
+    ("modules/site/api/public.py", "GET", "/rates"): "نرخ‌های عمومی",
+    ("modules/site/api/public.py", "GET", "/site-content"): "محتوای صفحهٔ اول",
+    ("modules/site/api/site_content.py", "GET", "/content"): "محتوای سایت",
+    ("modules/site/api/site_content.py", "GET", "/terms/current"): "متن قوانین (پیش از ثبت‌نام لازم است)",
     ("routers/user_management/accounts.py", "POST", "/register"): "ثبت‌نام — کپچا، سقف درخواست، پذیرش قوانین",
 }
 SERVICE_ROUTES = {("routers/internal_budget.py", "POST", "/events")}

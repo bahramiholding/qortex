@@ -56,9 +56,12 @@ def test_order_matches_the_v842_source_when_git_history_is_available():
 def test_every_router_package_is_mounted():
     reg = _registry()
     mounted = {ref.split(".")[0] for _, ref in reg.MOUNTS}
-    on_disk = {p.stem for p in (APP / "routers").glob("*.py") if p.stem != "__init__"}
+    on_disk = {p.stem for p in (APP / "routers").glob("*.py") if p.stem not in ("__init__",)}
     on_disk |= {p.name for p in (APP / "routers").iterdir() if p.is_dir() and (p / "__init__.py").exists()}
+    on_disk |= {p.stem for p in (APP / "modules").glob("*/api/*.py") if p.stem != "__init__"}   # فاز ۴
     assert on_disk == mounted, (on_disk ^ mounted)
+    for pkg, mod in reg.LOCATIONS.items():   # هر روتر جابه‌جاشده واقعاً همان‌جاست
+        assert (APP.parent / (mod.replace(".", "/") + ".py")).exists(), (pkg, mod)
 
 
 def test_every_mount_belongs_to_a_known_module():

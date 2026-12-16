@@ -197,9 +197,10 @@ def _rx(path: str, wildcard: str) -> re.Pattern:
 def main() -> int:
     fe = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
-    schema_files = sorted((ROOT / "apps/api/app/schemas").glob("*.py")) + sorted((ROOT / "apps/api/app/routers").rglob("*.py"))
+    api_files = sorted((ROOT / "apps/api/app/routers").rglob("*.py")) + sorted((ROOT / "apps/api/app/modules").glob("*/api/**/*.py"))   # فاز ۴
+    schema_files = sorted((ROOT / "apps/api/app/schemas").glob("*.py")) + sorted((ROOT / "apps/api/app/modules").glob("*/schemas/**/*.py")) + api_files
     models = collect_models(schema_files)
-    routes = collect_routes(sorted((ROOT / "apps/api/app/routers").rglob("*.py")), "", models)
+    routes = collect_routes(api_files, "", models)
     bmodels = collect_models([ROOT / "apps/api/budget_svc/routers.py", ROOT / "apps/api/budget_svc/budget_schema.py"])
     for r in collect_routes([ROOT / "apps/api/budget_svc/routers.py"], "", bmodels):
         r["path"] = r["path"].removeprefix("/api/v1")

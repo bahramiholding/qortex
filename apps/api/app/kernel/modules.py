@@ -88,6 +88,17 @@ MOUNTS: tuple[tuple[str, str], ...] = (
 )
 
 
+# روترهایی که به ماژول خودشان رفته‌اند (فاز ۴): «بسته» ← مسیر import تازه. بقیه هنوز در app.routers.<بسته>‌اند.
+LOCATIONS: dict[str, str] = {
+    "site_content": "app.modules.site.api.site_content",
+    "public": "app.modules.site.api.public",
+}
+
+
+def router_module(pkg: str) -> str:
+    return LOCATIONS.get(pkg, f"app.routers.{pkg}")
+
+
 def disabled_modules(raw: str | None = None) -> frozenset[str]:
     raw = os.environ.get("QX_DISABLED_MODULES", "") if raw is None else raw
     names = frozenset(n.strip() for n in raw.split(",") if n.strip())
@@ -108,7 +119,7 @@ def mount_modules(app, disabled: frozenset[str] | None = None) -> list[str]:
         if module in off:
             continue
         pkg, attr = ref.rsplit(".", 1)
-        router = getattr(importlib.import_module(f"app.routers.{pkg}"), attr)
+        router = getattr(importlib.import_module(router_module(pkg)), attr)
         app.include_router(router, prefix=API_PREFIX)
         mounted.append(f"{module}:{ref}")
     return mounted

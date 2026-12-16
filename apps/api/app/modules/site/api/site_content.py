@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.models.site_content import SiteContent
+from app.modules.site.models.site_content import SiteContent
 
 router = APIRouter(prefix="/site", tags=["سایت معرفی"])
 
@@ -48,7 +48,7 @@ class CurrentTermsOut(BaseModel):
 @router.get("/terms/current", response_model=CurrentTermsOut)
 async def read_current_terms(db: AsyncSession = Depends(get_db)) -> CurrentTermsOut:
     """نسخه و متن جاری قوانین (عمومی) — همان چیزی که ثبت‌نام و پذیرش دوباره با آن سنجیده می‌شوند."""
-    from app.services.terms_source import load_current_terms
+    from app.modules.site.services.terms_service import load_current_terms
     return CurrentTermsOut(**await load_current_terms(db))
 
 
@@ -62,7 +62,7 @@ async def write_site_content(
     if user.role != "super_admin":
         raise ForbiddenError("فقط مدیر پلتفرم می‌تواند محتوای سایت را تغییر دهد.")
     from app.core.exceptions import ValidationError
-    from app.services.terms_source import current_terms, validate_terms_version
+    from app.modules.site.services.terms_service import current_terms, validate_terms_version
     if (err := validate_terms_version(payload.content)):
         raise ValidationError(err)
 

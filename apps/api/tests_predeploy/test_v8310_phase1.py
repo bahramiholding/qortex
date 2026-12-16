@@ -106,7 +106,7 @@ def test_platform_toggles_and_site_content_writes_stay_super_admin_only_in_code(
     """سیاست «نوشتن فقط مدیر پلتفرم» فقط وقتی بی‌خطر است که کد هم جز مدیر پلتفرم و کار سیستمی ننویسد."""
     plat = read("apps/api/app/routers/platform.py")
     assert 'if user.role != "super_admin":' in plat.split("async def write_toggles")[1].split("row = await _row(db)")[0]
-    site = read("apps/api/app/routers/site_content.py")
+    site = read("apps/api/app/modules/site/api/site_content.py")
     for fn in ("async def write_site_content", "async def rollback"):
         part = site.split(fn)[1][:900] if fn in site else ""
         if part:
@@ -244,8 +244,8 @@ def test_admin_actions_are_audited():
 def test_no_new_admin_write_endpoint_without_audit():
     """هر مسیر نوشتنیِ مدیر (super_admin یا مدیر سازمان) لاگ ممیزی دارد؛ licensing.py به خواست صاحب پروژه بیرون است."""
     missing = []
-    from _src import router_modules   # v8.4.0: فایل‌های درون بسته‌های روتر هم (licensing/، tickets/، …)
-    for name, p in router_modules(ROOT / "apps/api/app/routers"):
+    from _src import api_router_files   # v8.4.0: فایل‌های درون بسته‌های روتر هم؛ فاز ۴: و کنترلرهای app/modules/*/api
+    for name, p in api_router_files(ROOT / "apps/api/app"):
         if name == "licensing.py" or name.startswith("licensing/"):
             continue
         t = ast.parse(source(p))

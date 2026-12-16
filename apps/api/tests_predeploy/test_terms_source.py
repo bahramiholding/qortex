@@ -74,7 +74,7 @@ def test_server_side_routes_use_cms_version(path, fn):
 
 
 def test_public_endpoint_and_audit_on_publish():
-    src = source((BACK / "app/routers/site_content.py"))
+    src = source((BACK / "app/modules/site/api/site_content.py"))
     assert '@router.get("/terms/current"' in src and '"terms.published"' in src and "validate_terms_version" in src
 
 

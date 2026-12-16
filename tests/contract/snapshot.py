@@ -179,6 +179,15 @@ def probe(base_core: str, base_budget: str) -> dict:
     return out
 
 
+def _contract_view(d: dict) -> dict:
+    """قرارداد = متد، مسیر، نوع مجوز و وابستگی‌ها؛ این‌که مسیر در کدام فایل تعریف شده جزو قرارداد نیست
+    (پلن بازسازی، فاز ۴: کنترلرها از app/routers به app/modules/<ماژول>/api می‌روند)."""
+    def strip(rows):
+        return sorted((json.dumps({k: v for k, v in r.items() if k not in ("file", "line")}, sort_keys=True, ensure_ascii=False)
+                       for r in rows))
+    return {k: (strip(v) if isinstance(v, list) else v) for k, v in d.items()}
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "static"
     if cmd == "static":
@@ -197,8 +206,8 @@ def main() -> int:
         print(_dump("probe.anon.json", d), {k: len(v) for k, v in d.items()})
     elif cmd == "check":
         diffs = 0
-        cur = static_routes()
-        old = json.loads((SNAP / "routes.static.json").read_text(encoding="utf-8"))
+        cur = _contract_view(static_routes())
+        old = _contract_view(json.loads((SNAP / "routes.static.json").read_text(encoding="utf-8")))
         if cur != old:
             diffs += 1
             print("✗ routes.static.json تغییر کرده است")

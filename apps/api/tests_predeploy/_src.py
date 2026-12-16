@@ -34,3 +34,14 @@ def router_modules(routers_dir) -> list[tuple[str, Path]]:
     «licensing/payments.py» برای فایلِ درون بسته."""
     base = Path(routers_dir)
     return [(str(f.relative_to(base)), f) for f in sorted(base.rglob("*.py")) if "__pycache__" not in f.parts]
+
+
+def api_router_files(app_dir) -> list[tuple[str, Path]]:
+    """پلن بازسازی، فاز ۴: همهٔ فایل‌های کنترلر — app/routers (نام‌های قدیم، مثل «licensing/payments.py») و
+    app/modules/<ماژول>/api (نام «modules/<ماژول>/api/<فایل>»). روتری که به ماژولش برود از هیچ بررسی بیرون نمی‌افتد."""
+    app = Path(app_dir)
+    out = router_modules(app / "routers")
+    for f in sorted((app / "modules").glob("*/api/**/*.py")):
+        if "__pycache__" not in f.parts and f.name != "__init__.py":
+            out.append((f.relative_to(app).as_posix(), f))
+    return out
