@@ -48,6 +48,10 @@ def _open_totp(stored: str | None) -> str | None:
 
 
 class RegisterRequest(BaseModel):
+    # Restructure phase 4: two request models are named RegisterRequest, so OpenAPI names this one by its module
+    # path. Keep the v8.4.2 path (an alias of this module) so the component stays app__routers__auth__RegisterRequest.
+    __module__ = "app.routers.auth"
+
     email: EmailStr
     password: StrongPassword
     full_name: str = Field(min_length=2, max_length=100)
