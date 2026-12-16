@@ -2,7 +2,7 @@
 fastapi==0.141.1
 starlette==1.7.0        # گام ۱۳: ۷ آسیب‌پذیری در 0.38 (multipart DoS، Host header، مسیر)
 uvicorn[standard]==0.30.6
-orjson==3.12.0
+orjson==3.13.0
 python-multipart==0.0.32
 
 # ─── Database ───────────────────────────────────────────────
