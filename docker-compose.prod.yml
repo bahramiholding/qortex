@@ -18,7 +18,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     restart: unless-stopped
     # v8.3.10: هیچ فرایندی درون کانتینر با فایل setuid دسترسی بیشتر نمی‌گیرد (capabilityهای پیش‌فرض تصویر می‌ماند)
     security_opt: ["no-new-privileges:true"]
