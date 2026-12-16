@@ -98,7 +98,7 @@ def main() -> int:
             old_rel, new_rel = f"{old_dir}/{name}", f"modules/{mod}/{layer}/{name}"
             # مسیرهای متنی: app/routers/x.py، apps/api/app/routers/x/…، «routers/x.py» نسبی به app (فهرست مسیرهای عمومی)
             pairs += [(rf"(?<![\w/.-])(app/|apps/api/app/){re.escape(old_rel)}(?=\.py|/|\")", rf"\g<1>{new_rel}"),
-                      (rf'(?<=\(")({re.escape(old_rel)})(?=\.py"|/)', new_rel)]
+                      (rf'(?<=["\'])({re.escape(old_rel)})(?=\.py["\']|/)', new_rel)]
     # رجیستری
     reg = APP / "kernel/modules.py"
     s = reg.read_text(encoding="utf-8")
