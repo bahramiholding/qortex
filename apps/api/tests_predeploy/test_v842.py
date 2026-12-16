@@ -1178,7 +1178,7 @@ def test_legacy_engine_edge_cases_do_not_crash():
              "zero price": dict(price=0.0), "zero investment": dict(machinery=0.0, buildings=0.0),
              "huge": dict(price=4e14, capacity=1e9, machinery=1e12), "tiny": dict(price=1e-6, raw=1e-9),
              "zero loan rate": dict(loan=1e9, loan_rate=0.0, machinery=20_000.0)}
-    safe = _exec_fn("routers/proposals.py", "_json_safe", {"Any": object})
+    safe = _exec_fn("modules/proposals/api/proposals.py", "_json_safe", {"Any": object})
     for name, kw in cases.items():
         out = safe(_legacy(**kw).calculate())          # همان پاکسازی پیش از پاسخ API (inf/NaN ← null)
         for key, val in out["kpis"].items():
@@ -1198,18 +1198,18 @@ def test_irr_with_multiple_sign_changes_returns_a_real_root_or_none():
 
 # ═══ J14 — شناسنامهٔ محاسبه و یک موتور برای طرح ویزارد (D01 / D04) ════════════════════════════════════════
 def test_calculation_metadata_is_recorded_for_both_engines():
-    src = source(APP / "routers/proposals.py")
-    meta = _fn_src("routers/proposals.py", "calc_meta")
+    src = source(APP / "modules/proposals/api/proposals.py")
+    meta = _fn_src("modules/proposals/api/proposals.py", "calc_meta")
     for k in ("'engine'", "'app_version'", "'proposal_version'", "'calculated_at'", "'calculated_by'", "'assumptions'",
               "'input_sha256'", "'output_sha256'"):
         assert k in meta, k
-    sync = _fn_src("routers/proposals.py", "_sync_wizard_kpis")
+    sync = _fn_src("modules/proposals/api/proposals.py", "_sync_wizard_kpis")
     assert "calc_meta('wizard', proposal, wiz" in sync and "'taxRate'" in sync
-    calc = _fn_src("routers/proposals.py", "calculate_proposal")
+    calc = _fn_src("modules/proposals/api/proposals.py", "calculate_proposal")
     assert calc.index("_sync_wizard_kpis(proposal, by=user.user_id)") < calc.index("_build_engine(proposal)")
     assert "calc_meta('legacy', proposal, _snapshot_inputs(proposal)" in calc
     assert calc.count("await _audit_calculation(db, user, proposal)") == 2      # هر دو موتور در لاگ ممیزی
-    aud = _fn_src("routers/proposals.py", "_audit_calculation")
+    aud = _fn_src("modules/proposals/api/proposals.py", "_audit_calculation")
     assert "AuditAction.PROPOSAL_CALCULATED" in aud and "'input_sha256'" in aud and "'output_sha256'" in aud
     assert '"legacy": "app.services.financial_engine.FinancialEngine"' in src
 
@@ -1219,9 +1219,9 @@ def test_calc_meta_hashes_are_stable_and_sensitive():
     import hashlib  # noqa: F401
     env = {"Any": object, "Proposal": object, "datetime": __import__("datetime").datetime, "UTC": __import__("datetime").UTC,
            "CALC_ENGINES": {"wizard": "w", "legacy": "l"}}
-    sha = _exec_fn("routers/proposals.py", "_sha256", env)
+    sha = _exec_fn("modules/proposals/api/proposals.py", "_sha256", env)
     env["_sha256"] = sha
-    fn = _exec_fn("routers/proposals.py", "calc_meta", env)
+    fn = _exec_fn("modules/proposals/api/proposals.py", "calc_meta", env)
     p = types.SimpleNamespace(version=3)
     with _modules(**{"app.version": types.SimpleNamespace(__version__="9.9.9")}):
         a = fn("wizard", p, {"x": 1, "y": [1, 2]}, {"npv": 1.0}, {"inflation": 0.3}, "u1")
