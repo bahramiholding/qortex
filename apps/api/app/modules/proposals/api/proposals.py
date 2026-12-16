@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -18,6 +18,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.services import entitlement_guard
 from app.models.proposal import Proposal, ProposalComment, ProposalStatus, ProposalVersion
 from app.models.user import Organization
+from app.modules.proposals.repositories import proposal_repository as repo
 from app.services import excel_template_service
 from app.services.financial_engine import (
     Assumptions, FinancialEngine, FinancialInputs,
@@ -227,14 +228,7 @@ async def _get_proposal_or_404(
     db: AsyncSession,
     org_id: UUID,
 ) -> Proposal:
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id == proposal_id,
-            Proposal.org_id == org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    proposal = result.scalar_one_or_none()
+    proposal = await repo.get_in_org(db, proposal_id, org_id)
     if not proposal:
         raise NotFoundError("پروپوزال")
     return proposal
@@ -369,8 +363,7 @@ async def create_proposal(
     ent = await entitlement_guard.require_proposal_quota(db, user.org_id, user.role)
 
     if body.id is not None:
-        dup = (await db.execute(select(Proposal.id).where(Proposal.id == body.id))).scalar_one_or_none()
-        if dup is not None:
+        if await repo.id_exists(db, body.id):
             raise ConflictError("طرحی با این شناسه از قبل وجود دارد")
     proposal = Proposal(
         org_id=user.org_id,
@@ -380,7 +373,7 @@ async def create_proposal(
         proposal.id = body.id
     _apply_fields(proposal, body)
     _sync_wizard_kpis(proposal)
-    db.add(proposal)
+    repo.add(db, proposal)
     await db.flush()
 
     version = ProposalVersion(
@@ -390,7 +383,7 @@ async def create_proposal(
         changed_by=user.user_id,
         change_note="ایجاد اولیه",
     )
-    db.add(version)
+    repo.add(db, version)
     await entitlement_guard.consume_proposal_quota(db, ent)
     from app.core.audit import AuditAction, AuditService, AuditSeverity
     await AuditService(db).log(AuditAction.PROPOSAL_CREATED, user_id=user.user_id, org_id=user.org_id,
@@ -458,31 +451,12 @@ async def list_proposals(
     if not is_super and not user.org_id:
         return {"items": [], "total": 0}
 
-    query = select(Proposal, Organization.name).join(
-        Organization, Proposal.org_id == Organization.id, isouter=True,
-    ).where(Proposal.is_deleted == False)
-
     if is_super:
-        if org_id:
-            query = query.where(Proposal.org_id == org_id)
+        filter_org, scope_org = bool(org_id), org_id
     else:
-        query = query.where(Proposal.org_id == user.org_id)
-
-    if status:
-        query = query.where(Proposal.status == status)
-    if industry:
-        query = query.where(Proposal.industry == industry)
-    if q and q.strip():
-        like = "%" + q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        query = query.where(or_(Proposal.title.ilike(like, escape="\\"), Proposal.company_name.ilike(like, escape="\\"),
-                                Organization.name.ilike(like, escape="\\")))
-
-    total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar_one()
-
-    query = query.order_by(Proposal.updated_at.desc(), Proposal.id)
-    query = query.offset((page - 1) * page_size).limit(page_size)
-
-    rows = (await db.execute(query)).all()
+        filter_org, scope_org = True, user.org_id
+    total, rows = await repo.search(db, org_id=scope_org, filter_org=filter_org, status=status, industry=industry,
+                                    q=q, page=page, page_size=page_size)
 
     return {
         "items": [
@@ -522,10 +496,7 @@ async def get_proposal(
     except NotFoundError:
         from app.services.observer_service import has_active_observer_access
         if await has_active_observer_access(db, user_id=user.user_id, proposal_id=proposal_id):
-            result = await db.execute(
-                select(Proposal).where(Proposal.id == proposal_id, Proposal.is_deleted == False)
-            )
-            proposal = result.scalar_one_or_none()
+            proposal = await repo.get_not_deleted(db, proposal_id)
             if proposal is None:
                 raise
         else:
@@ -548,10 +519,7 @@ async def _can_comment_on_proposal(proposal_id: UUID, db: AsyncSession, user: Cu
     except NotFoundError:
         from app.services.observer_service import has_active_observer_access
         if await has_active_observer_access(db, user_id=user.user_id, proposal_id=proposal_id):
-            result = await db.execute(
-                select(Proposal).where(Proposal.id == proposal_id, Proposal.is_deleted == False)
-            )
-            proposal = result.scalar_one_or_none()
+            proposal = await repo.get_not_deleted(db, proposal_id)
             if proposal:
                 return proposal
         raise
@@ -564,11 +532,10 @@ async def add_comment(
 ) -> dict[str, Any]:
     await _can_comment_on_proposal(proposal_id, db, user)
     comment = ProposalComment(proposal_id=proposal_id, user_id=user.user_id, section=body.section, content=body.content)
-    db.add(comment)
+    repo.add(db, comment)
     await db.flush()
     await db.commit()
-    from app.models.user import User
-    author = (await db.execute(select(User.full_name).where(User.id == user.user_id))).scalar_one_or_none()
+    author = await repo.user_full_name(db, user.user_id)
     return {
         "id": str(comment.id), "proposal_id": str(proposal_id), "user_id": str(user.user_id),
         "author_name": author, "section": comment.section, "content": comment.content,
@@ -582,11 +549,7 @@ async def list_comments(
     user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ) -> list[dict[str, Any]]:
     await _can_comment_on_proposal(proposal_id, db, user)
-    from app.models.user import User
-    rows = (await db.execute(
-        select(ProposalComment, User.full_name).join(User, User.id == ProposalComment.user_id, isouter=True)
-        .where(ProposalComment.proposal_id == proposal_id).order_by(ProposalComment.created_at.asc())
-    )).all()
+    rows = await repo.comments_with_authors(db, proposal_id)
     return [
         {
             "id": str(c.id), "user_id": str(c.user_id), "author_name": name, "section": c.section,
@@ -622,7 +585,7 @@ async def update_proposal(
         changed_by=user.user_id,
         change_note=body.change_note,
     )
-    db.add(version)
+    repo.add(db, version)
     from app.core.audit import AuditAction, AuditService, AuditSeverity
     await AuditService(db).log(AuditAction.PROPOSAL_UPDATED, user_id=user.user_id, org_id=user.org_id,
                                resource_type="proposal", resource_id=str(proposal.id),
@@ -729,12 +692,7 @@ async def get_versions(
     db: AsyncSession = Depends(get_db),
 ) -> list[dict[str, Any]]:
     await _get_proposal_or_404(proposal_id, db, user.org_id)
-    result = await db.execute(
-        select(ProposalVersion)
-        .where(ProposalVersion.proposal_id == proposal_id)
-        .order_by(ProposalVersion.version_number.desc())
-    )
-    versions = result.scalars().all()
+    versions = await repo.versions(db, proposal_id)
     return [
         {
             "version_number": v.version_number,
