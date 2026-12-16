@@ -21,7 +21,7 @@ redis[hiredis]==5.1.0
 # ─── Security ───────────────────────────────────────────────
 bcrypt==5.0.0            # مستقیم؛ passlib با bcrypt ≥4.1 ناسازگار است (app/core/security.py)
 PyJWT==2.15.1           # گام ۱۳: جایگزین python-jose (دو آسیب‌پذیری بی‌وصله + ecdsa با حملهٔ زمان‌بندی)
-cryptography==50.0.1
+cryptography==51.0.1
 pyotp==2.9.0
 
 # ─── Settings ───────────────────────────────────────────────
