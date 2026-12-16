@@ -17,7 +17,7 @@ from app.services.entitlement_guard import feature_gate
 from app.models.entitlements import ApiAccessGrant
 from app.models.user import Organization
 from app.models.user_management import ApiKey
-from app.repositories.api_access_repository import get_grant   # پلن بازسازی، فاز ۲ (نام در همین ماژول هم می‌ماند)
+from app.repositories.api_access_repository import get_grant   # restructure phase 2 (the name stays available here too)
 
 router = APIRouter(prefix="/api-access", tags=["دسترسی API"], 
     dependencies=[Depends(feature_gate("teamTools"))],

@@ -99,8 +99,8 @@ if __name__ == "__main__":
 
 
 def model_files(root) -> list[str]:
-    """فایل‌های مدل هسته، در هر دو چیدمان: مونوریپو (apps/api/app؛ با مدل‌های ماژول‌ها در app/modules/*/models، فاز ۴)
-    و نسخه‌های پیش از آن (backend/app). نام مستعارهای مسیر قدیم کلاسی ندارند و چیزی نمی‌افزایند."""
+    """Core model files in both layouts: the monorepo (apps/api/app, plus module models in app/modules/*/models,
+    phase 4) and earlier versions (backend/app). Module aliases at old paths have no classes and add nothing."""
     import glob
     from pathlib import Path as _P
     root = _P(root)

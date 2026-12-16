@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول search، لایهٔ api."""
+"""Restructure phase 4 — module search, api (controllers) layer."""

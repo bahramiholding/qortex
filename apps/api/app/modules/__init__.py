@@ -1,7 +1,7 @@
-"""ماژول‌های دامنهٔ API (پلن بازسازی، فاز ۴؛ docs/restructure-plan.md بخش ۳).
+"""API domain modules (restructure phase 4; docs/restructure-plan.md section 3).
 
-هر ماژول: api/ (کنترلرها) ← services/ (منطق کسب‌وکار) ← repositories/ (فقط دسترسی به داده) ← models/؛ schemas/ برای
-ریسورس‌های درخواست و پاسخ، و contracts.py تنها چیزی است که ماژول‌های دیگر از آن import می‌کنند.
-مسیرهای import قدیمی (app/routers، app/services، app/models) پوشش یک‌خطی می‌مانند تا کد جابه‌جانشده — از جمله
-ماژول لایسنس که اثرانگشتش نگهبان است — دست نخورد.
+Each module: api/ (controllers) -> services/ (business logic) -> repositories/ (data access only) -> models/;
+schemas/ holds request and response resources, and contracts.py is the only thing other modules import.
+Old import paths (app/routers, app/services, app/models) remain as module aliases or re-exports so code that has not
+moved - including the licensing module, guarded by its AST fingerprints - stays untouched.
 """

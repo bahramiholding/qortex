@@ -105,7 +105,7 @@ def make_dbs(core_rows=True, budget=True):
 def project(src: Path, passphrase=PASS) -> Path:
     """پوشهٔ موقتِ شبیه سرور: اسکریپت‌های نسخهٔ src و فایل‌های .env"""
     d = Path(tempfile.mkdtemp(prefix="qx-bk-"))
-    if (src / "infra/scripts/backup.sh").exists():   # چیدمان مونوریپو (فاز ۱): اسکریپت‌ها در infra/، پوشش‌ها در ریشه
+    if (src / "infra/scripts/backup.sh").exists():   # monorepo layout (phase 1): scripts in infra/, wrappers at the root
         rels = ("backup.sh", "update.sh", "infra/scripts/backup.sh", "infra/scripts/update.sh", "VERSION", "infra/scripts/lib",
                 "infra/scripts/backup", "infra/scripts/server-status.sh", "apps/api/alembic/versions", "apps/api/budget_alembic/versions")
     else:                                            # نسخه‌های پیش از مونوریپو (مقایسه با ریشهٔ قدیمی)

@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول validation."""
+"""Restructure phase 4 — module validation."""

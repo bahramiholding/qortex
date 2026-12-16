@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول privacy، لایهٔ api."""
+"""Restructure phase 4 — module privacy, api (controllers) layer."""

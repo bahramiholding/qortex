@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول trash."""
+"""Restructure phase 4 — module trash."""

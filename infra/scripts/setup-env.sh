@@ -21,7 +21,7 @@ PY
 
 # shellcheck source=lib/qx-env.sh
 . infra/scripts/lib/qx-env.sh
-qx_migrate_env_layout          # پلن بازسازی، فاز ۱: پیش از ساختن فایل تازه، فایل مسیر قدیم جابه‌جا شود
+qx_migrate_env_layout          # restructure phase 1: move an old-path file before creating a new one
 [ -f apps/api/.env ] || { cp apps/api/.env.example apps/api/.env; echo "✓ apps/api/.env ساخته شد"; }
 [ -f apps/budget/.env ] || { cp apps/budget/.env.example apps/budget/.env; echo "✓ apps/budget/.env ساخته شد"; }
 [ -f .env ] || { cp .env.example .env; echo "✓ .env ریشه ساخته شد"; }

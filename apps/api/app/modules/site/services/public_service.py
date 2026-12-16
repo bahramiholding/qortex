@@ -1,4 +1,5 @@
-"""داده‌های صفحهٔ اول سایت (عمومی، بی ورود): آمار شمارشی، طرح‌های اشتراک، نرخ‌ها و محتوای سایت."""
+"""Landing-page data (public, no login): counts, subscription plans, rates and site content.
+The Persian feature labels below are user-facing data and must not change."""
 from __future__ import annotations
 
 from typing import Any
@@ -72,7 +73,7 @@ async def plans(db: AsyncSession, subject: str) -> list[dict[str, Any]]:
 async def rates() -> dict[str, Any]:
     from app.services.currency_service import currency_service
     info = await currency_service.get_rate_info()
-    alias = {"GOLD_18K": "GOLD18"}   # همان کدی که بخش ارز سایت (currencySection.codes) می‌شناسد
+    alias = {"GOLD_18K": "GOLD18"}   # the code the site currency section (currencySection.codes) expects
     out = [{"code": alias.get(code, code), "name": v.get("label") or code, "rialRate": round(float(v.get("rate") or 0)),
             "change": v.get("change"), "stale": bool(v.get("stale"))}
            for code, v in (info.get("rates") or {}).items() if v.get("rate")]

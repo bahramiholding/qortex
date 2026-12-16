@@ -1,9 +1,9 @@
-# هستهٔ مشترک پایتون (اسکلت). در فاز ۲ کد تکراری هسته و بودجه (blocking، subkeys، content_guard، i18n، jalali،
-# pdf، safe_xlsx، metrics_lite، branding) با سخت‌گیرانه‌ترین رفتار هر کدام این‌جا یکی می‌شود.
+# Shared Python package (skeleton). Code shared by apps that do not run in the api process goes here;
+# shared infrastructure inside the api lives in apps/api/app/kernel (restructure plan).
 [project]
 name = "qortex-core"
 version = "0.1.0"
-description = "کد مشترک کورتکس پلاس (هسته و ماژول‌ها)"
+description = "Qortex Plus shared code"
 requires-python = ">=3.13"
 dependencies = []
 

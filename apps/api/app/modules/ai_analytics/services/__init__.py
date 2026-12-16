@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول ai_analytics، لایهٔ services."""
+"""Restructure phase 4 — module ai_analytics, services layer."""

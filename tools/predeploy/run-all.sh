@@ -53,8 +53,8 @@ step "۲ جست‌وجوی رمز و فایل حساس (پوشه + تاریخچ�
 QX_SCAN_IGNORE=".env,apps/api/.env,apps/budget/.env,backups" python3 tools/predeploy/secret_scan.py . > "$OUT/secrets.log" 2>&1 && res secrets PASS || { tail -15 "$OUT/secrets.log"; res secrets FAIL; }
 
 step "۳ آزمون واحد، جریان اکسل طرح تجاری و بودجه، نگهبان محتوا (داخل کانتینر api)"
-# آزمون‌ها مسیرها را نسبت به ریشهٔ مخزن می‌سازند (parents[3])؛ کل مخزن در /srv/qx سوار می‌شود تا ریشه خود مخزن باشد
-# (پیش‌تر «/» کانتینر بود و پیمایش رازها در test_runall_skip به /proc می‌رسید). خروجی اکسل در tests_predeploy/out می‌ماند.
+# Tests build paths from the repo root (parents[3]); the whole repo is mounted at /srv/qx so that root is the repo
+# (before it was the container "/" and test_runall_skip's secret walk reached /proc). Excel outputs stay in tests_predeploy/out.
 mkdir -p apps/api/tests_predeploy/out
 $C run --rm --no-deps -T --entrypoint sh -w /srv/qx/apps/api \
   -v "$PWD:/srv/qx:ro" -v "$PWD/apps/api/tests_predeploy/out:/srv/qx/apps/api/tests_predeploy/out" \

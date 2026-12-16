@@ -1,7 +1,7 @@
-"""پلن بازسازی، فاز ۲ — رجیستری ماژول‌های API (آزمون تازه).
+"""Restructure phase 2 - the API module registry (new test).
 
-ترتیب سوار شدن روترها همان main.py نسخهٔ 8.4.2 است (ترتیب در تطبیق مسیر اثر دارد)، هیچ روتری جا نمی‌افتد،
-و خاموش کردن ماژول فقط با نام درست و فقط برای ماژول‌های غیرپایه ممکن است. پیش‌فرض: همه روشن (رفتار امروز).
+Routers mount in the v8.4.2 main.py order (order affects route matching), no router is left out, and a module can
+only be disabled by its exact name and only if it is not a core module. Default: everything on (today's behaviour).
 """
 from __future__ import annotations
 
@@ -21,12 +21,12 @@ ROOT = Path(os.environ.get("QX_REPO_ROOT") or Path(__file__).resolve().parents[3
 def _registry():
     spec = importlib.util.spec_from_file_location("qx_registry", APP / "kernel/modules.py")
     m = importlib.util.module_from_spec(spec)
-    sys.modules["qx_registry"] = m          # dataclass به ماژول ثبت‌شده نیاز دارد
+    sys.modules["qx_registry"] = m          # dataclass needs the module to be registered
     spec.loader.exec_module(m)   # type: ignore[union-attr]
     return m
 
 
-# ترتیب include_router در apps/api/app/main.py نسخهٔ 8.4.2 (fce3061) — ثابت، از روی خود آن کامیت
+# include_router order of the v8.4.2 main.py (fce3061) - fixed, taken from that commit
 V842_ORDER = [
     "auth.router", "proposals.router", "ai.router", "reports.router", "users.router", "workflow.router", "documents.router",
     "admin.router", "analytics.router", "licensing.router", "tickets.router", "user_management.router", "search.router",
@@ -44,10 +44,10 @@ def test_mount_order_is_exactly_v842():
 def test_order_matches_the_v842_source_when_git_history_is_available():
     import shutil
     if shutil.which("git") is None:
-        pytest.skip("git در این محیط نیست (ایمیج api)")
+        pytest.skip("git not available here (api image)")
     r = subprocess.run(["git", "-C", str(ROOT), "show", "fce3061:backend/app/main.py"], capture_output=True, text=True)
     if r.returncode != 0:
-        pytest.skip("تاریخچهٔ git در این محیط نیست")
+        pytest.skip("git history not available here")
     calls = [ast.unparse(n.args[0]) for n in ast.walk(ast.parse(r.stdout))
              if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "include_router"]
     assert calls == V842_ORDER
@@ -58,9 +58,9 @@ def test_every_router_package_is_mounted():
     mounted = {ref.split(".")[0] for _, ref in reg.MOUNTS}
     on_disk = {p.stem for p in (APP / "routers").glob("*.py") if p.stem not in ("__init__",)}
     on_disk |= {p.name for p in (APP / "routers").iterdir() if p.is_dir() and (p / "__init__.py").exists()}
-    on_disk |= {p.stem for p in (APP / "modules").glob("*/api/*.py") if p.stem != "__init__"}   # فاز ۴
+    on_disk |= {p.stem for p in (APP / "modules").glob("*/api/*.py") if p.stem != "__init__"}   # phase 4
     assert on_disk == mounted, (on_disk ^ mounted)
-    for pkg, mod in reg.LOCATIONS.items():   # هر روتر جابه‌جاشده واقعاً همان‌جاست
+    for pkg, mod in reg.LOCATIONS.items():   # every moved router really is there
         assert (APP.parent / (mod.replace(".", "/") + ".py")).exists(), (pkg, mod)
 
 
@@ -75,10 +75,10 @@ def test_default_disables_nothing():
 
 def test_unknown_or_core_module_cannot_be_disabled():
     reg = _registry()
-    with pytest.raises(RuntimeError, match="ناشناخته"):
+    with pytest.raises(RuntimeError, match="unknown"):
         reg.disabled_modules("budgett")
     for core in ("identity", "iam", "platform", "site"):
-        with pytest.raises(RuntimeError, match="پایه"):
+        with pytest.raises(RuntimeError, match="cannot be disabled"):
             reg.disabled_modules(core)
     assert reg.disabled_modules(" tickets , backup ") == {"tickets", "backup"}
 
@@ -110,7 +110,7 @@ def test_disabled_module_routers_are_not_mounted(monkeypatch):
 
 @pytest.mark.parametrize("layer", ["core", "services", "models", "middleware", "kernel", "repositories"])
 def test_lower_layers_never_import_routers(layer):
-    """جهت وابستگی: روتر (کنترلر) ← سرویس ← ریپازیتوری ← مدل. لایه‌های پایین هرگز روتر را import نمی‌کنند."""
+    """Dependency direction: router (controller) -> service -> repository -> model. Lower layers never import routers."""
     bad = []
     for py in sorted((APP / layer).rglob("*.py")):
         for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):

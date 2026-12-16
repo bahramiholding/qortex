@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول privacy، لایهٔ models."""
+"""Restructure phase 4 — module privacy, models layer."""

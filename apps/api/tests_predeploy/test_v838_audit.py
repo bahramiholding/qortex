@@ -143,7 +143,7 @@ def test_migration_034_indexes_match_models_and_chain():
     t = ast.parse(src)
     idx = next(ast.literal_eval(n.value) for n in t.body if isinstance(n, ast.Assign)
                and getattr(n.targets[0], "id", "") == "INDEXES")
-    schema = tables(model_files(ROOT))   # فاز ۴: مدل‌های ماژول‌ها هم
+    schema = tables(model_files(ROOT))   # phase 4: module models too
     cols = {(tb, c["name"]) for tb, cs in schema.items() for c in cs}
     names = [n for n, _, _ in idx]
     assert len(names) == len(set(names)) and all(len(n) <= 63 for n in names)

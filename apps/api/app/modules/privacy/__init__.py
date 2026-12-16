@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول privacy."""
+"""Restructure phase 4 — module privacy."""

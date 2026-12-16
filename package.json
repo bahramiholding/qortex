@@ -2,7 +2,7 @@
   "name": "qortex-mono",
   "version": "8.4.2",
   "private": true,
-  "description": "مونوریپوی کورتکس پلاس — دستورهای فرانت از ریشه. pnpm workspace در فاز ۵ (جدا شدن landing و panel) می‌آید؛ تا آن زمان apps/panel با npm و package-lock خودش ساخته می‌شود (ایمیج تولید بی‌تغییر).",
+  "description": "Qortex Plus monorepo - frontend commands from the root. A pnpm workspace arrives in phase 5 (landing/panel split); until then apps/panel builds with npm and its own package-lock (production image unchanged).",
   "scripts": {
     "panel:install": "npm --prefix apps/panel ci",
     "panel:build": "npm --prefix apps/panel run build",

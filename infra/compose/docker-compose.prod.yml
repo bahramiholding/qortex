@@ -47,7 +47,7 @@ services:
     # v8.3.10: سخت‌گیری کانتینر — فرایند با کاربر غیرroot اجرا می‌شود (USER در Dockerfile)، پس هیچ capability لازم ندارد
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
-    # پلن بازسازی، فاز ۳: ماژول بودجه درون همین فرایند (QX_BUDGET_INPROCESS)؛ پیکربندی بودجه از همان فایل همیشگی‌اش
+    # Restructure phase 3: the budget module runs in this process (QX_BUDGET_INPROCESS); budget config from its usual file
     env_file:
       - ./apps/api/.env
       - ./apps/budget/.env
@@ -138,9 +138,9 @@ services:
       start_period: 120s
 
   budget:
-    # پلن بازسازی، فاز ۳: از این نسخه Caddy مسیرهای /api/v1/budget را به api (بودجهٔ درون‌فرایندی) می‌فرستد.
-    # این سرویس (همان ایمیج api با فرمان بودجه، درگاه ۸۱۰۰) فقط برای بازگشت سریع می‌ماند: برگرداندن یک خط در Caddyfile.
-    # برداشتنش (توقف یک سرویس تولید) تصمیم جدای کارفرماست — docs/monorepo-report.md.
+    # Restructure phase 3: Caddy now sends /api/v1/budget to the api (in-process budget module).
+    # This service (the api image with the budget command, port 8100) only stays for fast rollback: one Caddyfile line.
+    # Removing it (stopping a production service) is a separate client decision - docs/monorepo-report.md.
     build:
       context: ./apps/api
       dockerfile: Dockerfile

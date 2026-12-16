@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول org_hierarchy، لایهٔ schemas."""
+"""Restructure phase 4 — module org_hierarchy, schemas layer."""

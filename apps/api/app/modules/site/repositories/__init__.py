@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — لایهٔ repositories ماژول سایت."""
+"""Restructure phase 4 — module site, repositories layer."""

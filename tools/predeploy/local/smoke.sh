@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# تصویرهای postgres:16-alpine و redis:7-alpine با برچسب qx-smoke-postgres:16-alpine و qx-smoke-redis:7-alpine (از public.ecr.aws/docker/library) لازم است.
+# Needs postgres:16-alpine and redis:7-alpine tagged qx-smoke-postgres:16-alpine and qx-smoke-redis:7-alpine (from public.ecr.aws/docker/library).
 # Local smoke start of the fixed api and budget images (development mode, throwaway containers, no host ports).
 # Proves the real entrypoints run: migrations on PostgreSQL 16 + uvicorn + health endpoints answer.
 set -u
 N=qx-smoke
-API_IMG="${1:-qx-api:fix}"; BUD_IMG="${2:-$API_IMG}"   # فاز ۳: بودجه از همان ایمیج api
+API_IMG="${1:-qx-api:fix}"; BUD_IMG="${2:-$API_IMG}"   # phase 3: the budget runs from the api image
 BUD_EP=()
-[ "$BUD_IMG" = "$API_IMG" ] && BUD_EP=(--entrypoint sh)   # فرمان سرویس بودجه در ایمیج api
+[ "$BUD_IMG" = "$API_IMG" ] && BUD_EP=(--entrypoint sh)   # budget service command in the api image
 PW=smoke-only-pw-$(date +%s)
 SK=$(python3 -c "print('s'*64)" 2>/dev/null || printf 's%.0s' $(seq 1 64))
 SVC=$(printf 'k%.0s' $(seq 1 48))

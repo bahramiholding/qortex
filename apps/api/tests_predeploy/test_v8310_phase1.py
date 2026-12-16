@@ -244,7 +244,7 @@ def test_admin_actions_are_audited():
 def test_no_new_admin_write_endpoint_without_audit():
     """هر مسیر نوشتنیِ مدیر (super_admin یا مدیر سازمان) لاگ ممیزی دارد؛ licensing.py به خواست صاحب پروژه بیرون است."""
     missing = []
-    from _src import api_router_files   # v8.4.0: فایل‌های درون بسته‌های روتر هم؛ فاز ۴: و کنترلرهای app/modules/*/api
+    from _src import api_router_files   # v8.4.0: files inside router packages too; phase 4: and controllers in app/modules/*/api
     for name, p in api_router_files(ROOT / "apps/api/app"):
         if name == "licensing.py" or name.startswith("licensing/"):
             continue

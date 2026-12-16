@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول observers، لایهٔ services."""
+"""Restructure phase 4 — module observers, services layer."""

@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول workflow."""
+"""Restructure phase 4 — module workflow."""

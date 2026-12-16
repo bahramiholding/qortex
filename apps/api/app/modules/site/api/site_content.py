@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""کنترلر محتوای سایت و قوانین (/api/v1/site). مجوز و ثبت ممیزی همین‌جاست؛ داده و نسخه‌گذاری در سرویس و ریپازیتوری."""
+"""Controller for site content and terms (/api/v1/site). Authorization and audit logging stay here; data and
+versioning live in the service and repository."""
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 

@@ -17,9 +17,9 @@ from .core_client import ACTING_PREFIX, CoreUnavailable, get_core
 from .db import get_db
 from .models import BudgetMember
 
-# پیشوند توکن «به‌جای کاربر» (هویت مالک گزارش زمان‌بندی‌شده) — همان core_client.ACTING_PREFIX.
-# پلن الف، فاز ۰: services/saved_report_service.py این نام را از همین ماژول می‌خواند و تعریف نشده بود؛
-# budget_svc.main در راه‌اندازی با ImportError می‌افتاد.
+# Prefix of the act-as-user token (the owner identity of scheduled reports) - same as core_client.ACTING_PREFIX.
+# Plan A phase 0: services/saved_report_service.py imports this name from here and it was undefined, so
+# budget_svc.main failed at startup with ImportError.
 ACTING_PREFIX_TOKEN = ACTING_PREFIX
 
 CAPABILITIES: dict[str, dict[str, bool | str]] = {

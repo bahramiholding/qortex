@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول ai_analytics، لایهٔ api."""
+"""Restructure phase 4 — module ai_analytics, api (controllers) layer."""

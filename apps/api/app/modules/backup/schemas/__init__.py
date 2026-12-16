@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول backup، لایهٔ schemas."""
+"""Restructure phase 4 — module backup, schemas layer."""

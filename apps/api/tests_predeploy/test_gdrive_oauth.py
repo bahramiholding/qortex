@@ -223,7 +223,7 @@ def test_router_keeps_callback_outside_license_gate():
     assert 'public_router = APIRouter(prefix="/backup"' in text and "@public_router.get(\"/google-drive/callback\"" in text
     assert "google_drive_refresh_token" not in text.split("def set_org_backup_config")[1].split("def get_org_backup_config")[0] \
         .replace("google_drive_refresh_token_encrypted", ""), "توکن از مرورگر پذیرفته نشود"
-    main = Path(src.replace("modules/backup/api/backup.py", "kernel/modules.py")).read_text(encoding="utf-8")   # رجیستری ماژول‌ها (فاز ۲)
+    main = Path(src.replace("modules/backup/api/backup.py", "kernel/modules.py")).read_text(encoding="utf-8")   # module registry (phase 2)
     assert "backup.public_router" in main
 
 

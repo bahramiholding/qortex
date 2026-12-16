@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول backup."""
+"""Restructure phase 4 — module backup."""

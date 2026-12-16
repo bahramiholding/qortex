@@ -1,5 +1,5 @@
 """اجرای کارهای سنگینِ هم‌گام (PDF، اکسل) بیرون از حلقهٔ رویداد — v8.3.8 (ممیزی: QX-PERF-01).
-پلن بازسازی، فاز ۳: یگانه پیاده‌سازی برای هسته و ماژول بودجه (یک _PDF_POOL در هر فرایند).
+Restructure phase 3: the single implementation for core and the budget module (one _PDF_POOL per process).
 
 پیش از این WeasyPrint و openpyxl مستقیم داخل مسیرهای async اجرا می‌شدند. ساخت یک PDF چندثانیه طول
 می‌کشد و در این مدت کل ورکر uvicorn هیچ درخواست دیگری (ورود، health، صفحه‌ها) را پاسخ نمی‌داد؛ با دو ورکر،

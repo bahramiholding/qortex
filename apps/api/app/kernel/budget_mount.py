@@ -1,11 +1,12 @@
-"""ماژول بودجه درون فرایند API (پلن بازسازی، فاز ۳؛ docs/restructure-plan.md بخش ۵).
+"""The budget module inside the API process (restructure phase 3; docs/restructure-plan.md section 5).
 
-برنامهٔ بودجه (budget_svc.main:app) با میان‌افزارها و handlerهای خطای خودش، بیرونی‌ترین لایهٔ ASGI برنامهٔ هسته است:
-درخواست‌های /api/v1/budget* مستقیم به آن می‌روند و از هیچ میان‌افزار هسته (throttle، TrustedHost، سرآیندها، i18n،
-ContentGuard هسته…) نمی‌گذرند — دقیقاً مثل وقتی که سرویس جدا پشت Caddy بود. پس بدنهٔ ۴۲۲ و ۴۰۲، سرآیندها، ETag و
-همهٔ پاسخ‌ها بایت‌به‌بایت همان می‌ماند (tests/contract/compare_probe.py).
+The budget app (budget_svc.main:app), with its own middleware and error handlers, is the outermost ASGI layer of
+the core app: /api/v1/budget* requests go straight to it and never pass through core middleware (throttle,
+TrustedHost, security headers, i18n, core ContentGuard, ...) - exactly as when it was a separate service behind
+Caddy. So 422/402 bodies, headers, ETag and every response stay byte-for-byte the same
+(tests/contract/compare_probe.py).
 
-روشن شدن: QX_BUDGET_INPROCESS=1 (پیش‌فرض خاموش؛ تا جابه‌جایی Caddy، سرویس compose «budget» پاسخ می‌دهد).
+Enabled by QX_BUDGET_INPROCESS=1 (the production compose file sets it; off by default elsewhere).
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ def inprocess_enabled() -> bool:
 
 
 class BudgetDispatch:
-    """ASGI: مسیرهای /api/v1/budget و زیرشاخه‌هایش ← برنامهٔ بودجه؛ بقیه (و lifespan) ← برنامهٔ هسته."""
+    """ASGI: /api/v1/budget and everything under it -> the budget app; everything else (and lifespan) -> core."""
 
     def __init__(self, app, budget_app, prefix: str = BUDGET_PREFIX) -> None:
         self.app = app
@@ -40,11 +41,11 @@ class BudgetDispatch:
 
 
 def attach_budget(app) -> bool:
-    """اگر روشن است، برنامهٔ بودجه را بیرونی‌ترین لایه می‌کند و برای lifespan در app.state نگه می‌دارد."""
+    """If enabled, make the budget app the outermost layer and keep it in app.state for the lifespan."""
     if not inprocess_enabled():
         return False
-    from budget_svc.main import app as budget_app   # ریشهٔ ترکیب (composition root): تنها جای import بودجه در هسته
+    from budget_svc.main import app as budget_app   # composition root: the only place core imports the budget app
 
     app.state.budget_app = budget_app
-    app.add_middleware(BudgetDispatch, budget_app=budget_app)   # آخرین افزوده = بیرونی‌ترین
+    app.add_middleware(BudgetDispatch, budget_app=budget_app)   # added last = outermost
     return True

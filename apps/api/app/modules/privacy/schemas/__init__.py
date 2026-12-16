@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول privacy، لایهٔ schemas."""
+"""Restructure phase 4 — module privacy, schemas layer."""

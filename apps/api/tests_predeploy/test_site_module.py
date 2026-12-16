@@ -1,5 +1,5 @@
-"""پلن بازسازی، فاز ۴ — ماژول سایت (آزمون تازه): رفتار نوشتن و بازگشت محتوای سایت پس از جدا شدن لایه‌ها همان است.
-با SQLAlchemy واقعی (ایمیج api / CI) اجرا می‌شود؛ در محیط جانشین‌ها رد می‌شود."""
+"""Restructure phase 4 - site module (new test): writing and rolling back site content behaves the same after the
+layer split. Runs with real SQLAlchemy (api image / CI); skipped in the stub environment."""
 from __future__ import annotations
 
 import asyncio

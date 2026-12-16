@@ -1,4 +1,4 @@
-"""دسترسی به سند یگانهٔ محتوای سایت (جدول site_contents، یک ردیف)."""
+"""Access to the single site-content document (table site_contents, one row)."""
 from __future__ import annotations
 
 from sqlalchemy import select

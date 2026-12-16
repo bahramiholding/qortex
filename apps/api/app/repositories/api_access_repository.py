@@ -1,7 +1,7 @@
-"""دسترسی به دادهٔ «حق اتصال API» سازمان‌ها (ApiAccessGrant).
+"""Data access for organizations' API access grants (ApiAccessGrant).
 
-پلن بازسازی، فاز ۲: get_grant پیش‌تر در routers/api_access.py بود و core/security.py آن را از روتر import می‌کرد
-(چرخهٔ هسته ← روتر ← هسته). حالا هر دو از همین‌جا می‌خوانند؛ کوئری عیناً همان است.
+Restructure phase 2: get_grant used to live in routers/api_access.py and core/security.py imported it from the router
+(a core -> router -> core cycle). Both now import it from here; the query is unchanged.
 """
 from __future__ import annotations
 

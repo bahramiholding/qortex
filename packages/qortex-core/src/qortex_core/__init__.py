@@ -1,3 +1,3 @@
-"""qortex_core — کد مشترک کورتکس پلاس. فعلاً اسکلت خالی است (پلن بازسازی، فاز ۲ پرش می‌کند)."""
+"""qortex_core - Qortex Plus shared code. Empty skeleton for now (restructure plan)."""
 
 __version__ = "0.1.0"

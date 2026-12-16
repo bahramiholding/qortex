@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول workflow، لایهٔ models."""
+"""Restructure phase 4 — module workflow, models layer."""

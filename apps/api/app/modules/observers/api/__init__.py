@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول observers، لایهٔ api."""
+"""Restructure phase 4 — module observers, api (controllers) layer."""

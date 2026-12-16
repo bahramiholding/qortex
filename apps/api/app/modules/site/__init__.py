@@ -1,4 +1,4 @@
-"""ماژول «سایت»: محتوای سایت معرفی (CMS سوپرادمین)، متن و نسخهٔ قوانین، و API عمومی صفحهٔ اول.
+"""Module "site": landing-site content (super-admin CMS), terms text and version, and the public landing-page API.
 
-مسیرها (بی‌تغییر): /api/v1/site/* و /api/v1/public/* — ۸ مسیر.
+Routes (unchanged): /api/v1/site/* and /api/v1/public/* - 8 routes.
 """

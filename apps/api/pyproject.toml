@@ -1,5 +1,5 @@
-# پلن بازسازی، فاز ۱: عضو uv workspace ریشه. وابستگی‌ها عیناً همان پین‌های requirements.txt هستند
-# (ایمیج تولید هنوز از requirements.txt ساخته می‌شود؛ آزمون test_monorepo_tooling برابری‌شان را می‌سنجد).
+# Restructure phase 1: member of the root uv workspace. Dependencies are exactly the requirements.txt pins
+# (the production image still builds from requirements.txt; test_monorepo_tooling checks they match).
 [project]
 name = "qortex-api"
 version = "8.4.2"

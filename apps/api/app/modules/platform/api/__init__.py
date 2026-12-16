@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول platform، لایهٔ api."""
+"""Restructure phase 4 — module platform, api (controllers) layer."""

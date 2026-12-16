@@ -1,9 +1,9 @@
-"""پلن بازسازی، فاز ۱ — نگهبان ابزار مونوریپو (آزمون تازه).
+"""Restructure phase 1 - guard of the monorepo tooling (new test).
 
-۱. پین‌های pyproject هر اپ (uv workspace) عیناً همان requirements.txt است که ایمیج تولید از آن ساخته می‌شود،
-   و uv.lock همان نسخه‌ها را قفل کرده است.
-۲. قانون وابستگی: هیچ اپی اپ دیگر را import نمی‌کند (apps/api ↛ budget_svc، apps/budget ↛ app)؛
-   packages/* هیچ اپی را import نمی‌کند. فقط apps/* → packages/* مجاز است.
+1. Each app's pyproject pins (uv workspace) equal the requirements.txt the production image is built from, and
+   uv.lock locks those same versions.
+2. Dependency rule: no app imports another app (core app and budget_svc never import each other, except through
+   app.kernel and the one composition root); packages/* never import apps. Only apps/* -> packages/* is allowed.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(os.environ.get("QX_REPO_ROOT") or Path(__file__).resolve().parents[3])
-pytestmark = pytest.mark.skipif(not (ROOT / "pyproject.toml").exists(), reason="ریشهٔ مونوریپو در دسترس نیست")
+pytestmark = pytest.mark.skipif(not (ROOT / "pyproject.toml").exists(), reason="monorepo root not available")
 
 
 def _pins(path: Path) -> list[str]:
@@ -32,11 +32,11 @@ def _project(path: Path) -> dict:
     return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("app", ["apps/api"])   # بودجه از فاز ۳ با پین‌های apps/api
+@pytest.mark.parametrize("app", ["apps/api"])   # since phase 3 the budget uses the apps/api pins
 def test_pyproject_pins_equal_requirements(app):
     proj = _project(ROOT / app / "pyproject.toml")["project"]
     assert proj["dependencies"] == _pins(ROOT / app / "requirements.txt")
-    assert all("==" in d for d in proj["dependencies"]), "همه پین دقیق"
+    assert all("==" in d for d in proj["dependencies"]), "every pin is exact"
 
 
 def test_dev_group_equals_requirements_dev():
@@ -52,12 +52,12 @@ def test_workspace_members_and_lock():
         for pin in _project(ROOT / app / "pyproject.toml")["project"]["dependencies"]:
             name, ver = re.split(r"\[[^\]]*\]==|==", pin)
             norm = re.sub(r"[-_.]+", "-", name).lower()
-            assert re.search(rf'name = "{re.escape(norm)}"\nversion = "{re.escape(ver)}"', lock), f"{app}: {pin} در uv.lock نیست"
-    assert lock.count('hash = "sha256:') > 100, "قفل با hash"
+            assert re.search(rf'name = "{re.escape(norm)}"\nversion = "{re.escape(ver)}"', lock), f"{app}: {pin} is not in uv.lock"
+    assert lock.count('hash = "sha256:') > 100, "lock carries hashes"
 
 
 def _imports(py: Path) -> set[str]:
-    """نام بستهٔ بالایی هر import؛ app.kernel (هستهٔ زیرساخت مشترک، فاز ۳) شمرده نمی‌شود — همهٔ ماژول‌ها مجازند از آن بخوانند."""
+    """Top-level package of every import; app.kernel (shared infrastructure, phase 3) is not counted - every module may use it."""
     tree = ast.parse(py.read_text(encoding="utf-8"))
     mods = set()
     names = []
@@ -84,7 +84,7 @@ def test_apps_do_not_import_each_other(src, forbidden):
         if "tests" in py.relative_to(ROOT).parts:
             continue
         if py.relative_to(ROOT).as_posix() == "apps/api/app/kernel/budget_mount.py":
-            continue   # ریشهٔ ترکیب (فاز ۳): تنها جایی که هسته برنامهٔ بودجه را سوار می‌کند
+            continue   # composition root (phase 3): the only place core mounts the budget app
 
         hit = _imports(py) & forbidden
         if hit:

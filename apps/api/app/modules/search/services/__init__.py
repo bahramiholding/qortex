@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول search، لایهٔ services."""
+"""Restructure phase 4 — module search, services layer."""

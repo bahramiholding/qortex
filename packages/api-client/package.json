@@ -2,7 +2,7 @@
   "name": "@qortex/api-client",
   "version": "0.1.0",
   "private": true,
-  "description": "انواع TypeScript تولیدشده از OpenAPI هسته و بودجه (اسکلت — پلن بازسازی، فاز ۱). کلاینت دست‌نویس apps/panel/src/lib/api دست نمی‌خورد.",
+  "description": "TypeScript types generated from the core and budget OpenAPI (skeleton - restructure phase 1). The hand-written client in apps/panel/src/lib/api is untouched.",
   "scripts": {
     "generate": "npx --yes openapi-typescript@7.4.4 ../../tests/contract/snapshots/openapi.core.json -o src/core.d.ts && npx --yes openapi-typescript@7.4.4 ../../tests/contract/snapshots/openapi.budget.json -o src/budget.d.ts"
   }

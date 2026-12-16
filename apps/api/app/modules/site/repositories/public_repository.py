@@ -1,4 +1,4 @@
-"""خواندنی‌های صفحهٔ اول سایت از جدول‌های ماژول‌های دیگر (فقط شمارش و فهرست طرح‌های فعال؛ بی‌نوشتن)."""
+"""Landing-page reads from other modules' tables (counts and the active plan list only; never writes)."""
 from __future__ import annotations
 
 from typing import Any

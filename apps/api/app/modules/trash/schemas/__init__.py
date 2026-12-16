@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول trash، لایهٔ schemas."""
+"""Restructure phase 4 — module trash, schemas layer."""

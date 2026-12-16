@@ -1,7 +1,8 @@
-"""پلن بازسازی، فاز ۳ — ماژول بودجه درون فرایند API (آزمون تازه).
+"""Restructure phase 3 - the budget module inside the API process (new test).
 
-لایهٔ ASGI بیرونی فقط /api/v1/budget و زیرشاخه‌هایش را به برنامهٔ بودجه می‌دهد، بقیه و lifespan را به هسته؛
-پیش‌فرض خاموش است. (برابری پاسخ‌ها با سرویس جدا را tests/contract/compare_probe.py روی سامانهٔ بالا می‌سنجد.)
+The outer ASGI layer hands only /api/v1/budget and its sub-paths to the budget app; everything else and the
+lifespan go to core; off by default. (Response parity with the separate service is checked on a running stack by
+tests/contract/compare_probe.py.)
 """
 from __future__ import annotations
 
@@ -45,7 +46,7 @@ def test_everything_else_stays_in_core():
     for p in ("/api/v1/budgets", "/api/v1/budgetx", "/api/v1/internal/budget/context", "/api/v1/auth/login", "/health",
               "/health/ready", "/metrics", "/", "/api/v1/budge"):
         assert _route(p) == "core", p
-    assert _route("/api/v1/budget/x", typ="lifespan") == "core", "lifespan همیشه به هسته (هسته lifespan بودجه را باز می‌کند)"
+    assert _route("/api/v1/budget/x", typ="lifespan") == "core", "lifespan always goes to core (core opens the budget lifespan)"
 
 
 def test_off_by_default(monkeypatch):
@@ -55,15 +56,15 @@ def test_off_by_default(monkeypatch):
 
     class FakeApp:
         def add_middleware(self, *a, **k):
-            raise AssertionError("نباید سوار شود")
+            raise AssertionError("must not be mounted")
     assert m.attach_budget(FakeApp()) is False
     monkeypatch.setenv("QX_BUDGET_INPROCESS", "1")
     assert m.inprocess_enabled() is True
 
 
 def test_core_and_budget_share_one_pdf_thread_and_one_key_derivation():
-    """در یک فرایند، WeasyPrint/Pango فقط در یک رشتهٔ اختصاصی اجرا می‌شود (app/kernel/blocking.py)؛ نسخهٔ جدای بودجه
-    یک رشتهٔ PDF دوم می‌ساخت. کلیدهای مشتق هم یک پیاده‌سازی دارند."""
+    """In one process WeasyPrint/Pango runs in one dedicated thread only (app/kernel/blocking.py); the budget's own
+    copy used to create a second PDF thread. Derived keys have a single implementation too."""
     import app.core.blocking as cb
     import app.core.subkeys as cs
     import app.kernel.blocking as kb

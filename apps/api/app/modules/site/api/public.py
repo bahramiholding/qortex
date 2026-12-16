@@ -1,4 +1,4 @@
-"""کنترلر API عمومی صفحهٔ اول (/api/v1/public، بی ورود). داده‌ها در public_service."""
+"""Controller of the public landing-page API (/api/v1/public, no login). Data comes from public_service."""
 from __future__ import annotations
 
 from typing import Any
@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.modules.site.services import public_service as svc
-from app.modules.site.services.public_service import PUBLIC_PLAN_FEATURES  # noqa: F401  (نام پیشین همین ماژول)
+from app.modules.site.services.public_service import PUBLIC_PLAN_FEATURES  # noqa: F401  (name this module used to define)
 
 router = APIRouter(prefix="/public", tags=["عمومی"])
 

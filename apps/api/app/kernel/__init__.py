@@ -1,1 +1,2 @@
-"""هستهٔ زیرساخت API (پلن بازسازی، فاز ۲): قرارداد ماژول و رجیستری. کد دامنه این‌جا نیست."""
+"""API infrastructure kernel (restructure phase 2+): module contract, registry and shared infrastructure.
+No domain code lives here; every module may import from app.kernel."""

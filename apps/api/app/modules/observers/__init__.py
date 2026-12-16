@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول observers."""
+"""Restructure phase 4 — module observers."""

@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول org_hierarchy."""
+"""Restructure phase 4 — module org_hierarchy."""

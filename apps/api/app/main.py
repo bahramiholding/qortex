@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
     from contextlib import AsyncExitStack
     async with AsyncExitStack() as stack:
         budget_app = getattr(app.state, "budget_app", None)
-        if budget_app is not None:   # پلن بازسازی، فاز ۳: ماژول بودجه درون‌فرایندی (زمان‌بند گزارش‌هایش)
+        if budget_app is not None:   # restructure phase 3: in-process budget module (its report scheduler)
             await stack.enter_async_context(budget_app.router.lifespan_context(budget_app))
         yield
     logger.info("Shutting down...")
@@ -59,7 +59,7 @@ def create_app() -> FastAPI:
     _register_middleware(app)
     _register_routers(app)
     _register_exception_handlers(app)
-    from app.kernel.budget_mount import attach_budget   # پلن بازسازی، فاز ۳ (QX_BUDGET_INPROCESS=1)؛ آخر، تا بیرونی‌ترین لایه باشد
+    from app.kernel.budget_mount import attach_budget   # restructure phase 3 (QX_BUDGET_INPROCESS=1); last, so it is the outermost layer
     attach_budget(app)
     return app
 
@@ -161,7 +161,7 @@ def _record_unsafe_input(scope, headers, exc) -> None:
 
 
 def _register_routers(app: FastAPI) -> None:
-    # پلن بازسازی، فاز ۲: روترها از رجیستری ماژول‌ها (app/kernel/modules.py) و به همان ترتیب نسخهٔ 8.4.2 سوار می‌شوند.
+    # Restructure phase 2: routers mount from the module registry (app/kernel/modules.py), in the v8.4.2 order.
     from app.kernel.modules import mount_modules
     mount_modules(app)
 

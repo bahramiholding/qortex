@@ -1,5 +1,5 @@
-"""نام مستعار (پلن بازسازی، فاز ۴): فایل اصلی app.modules.reports.services._xlsx_builder است. هر import یا monkeypatch روی این مسیر قدیم
-همان شیء ماژول تازه را می‌بیند."""
+"""Module alias (restructure phase 4): the real module is app.modules.reports.services._xlsx_builder. Any import or monkeypatch on this old path
+reaches that same module object."""
 import importlib
 import sys
 

@@ -197,7 +197,7 @@ def _rx(path: str, wildcard: str) -> re.Pattern:
 def main() -> int:
     fe = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
-    api_files = sorted((ROOT / "apps/api/app/routers").rglob("*.py")) + sorted((ROOT / "apps/api/app/modules").glob("*/api/**/*.py"))   # فاز ۴
+    api_files = sorted((ROOT / "apps/api/app/routers").rglob("*.py")) + sorted((ROOT / "apps/api/app/modules").glob("*/api/**/*.py"))   # phase 4
     schema_files = sorted((ROOT / "apps/api/app/schemas").glob("*.py")) + sorted((ROOT / "apps/api/app/modules").glob("*/schemas/**/*.py")) + api_files
     models = collect_models(schema_files)
     routes = collect_routes(api_files, "", models)
@@ -252,7 +252,7 @@ def main() -> int:
                 if missing:
                     issues.append(("MISSING_FIELD", where, f'{c["method"]} {c["path"]} → {r["body_model"]}: {missing}'))
         q = c.get("query") or {"keys": [], "open": False}
-        if r["file"].startswith("apps/api/"):   # مسیرهای هسته (پیش از فاز ۱: «backend»)
+        if r["file"].startswith("apps/api/"):   # core routes (before phase 1: "backend")
             unknown_q = [k for k in q["keys"] if k not in r["query"]]
             if unknown_q:
                 issues.append(("UNKNOWN_QUERY", where, f'{c["method"]} {c["path"]}: {unknown_q} (سرور: {sorted(r["query"])})'))

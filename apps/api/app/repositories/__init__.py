@@ -1,2 +1,2 @@
-"""لایهٔ ریپازیتوری (پلن بازسازی): فقط دسترسی به داده با SQLAlchemy async؛ بی HTTP و بی منطق کسب‌وکار.
-در فاز ۴ هر ریپازیتوری به ماژول دامنهٔ خودش (app/modules/<name>/repositories) می‌رود."""
+"""Repository layer (restructure plan): data access only, with SQLAlchemy async; no HTTP and no business logic.
+In phase 4 each repository moves into its domain module (app/modules/<name>/repositories)."""

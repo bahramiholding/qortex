@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول search، لایهٔ schemas."""
+"""Restructure phase 4 — module search, schemas layer."""

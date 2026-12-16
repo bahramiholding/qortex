@@ -1,2 +1,2 @@
-"""پوشش یک‌خطی (پلن بازسازی، فاز ۴): مدل در app/modules/site/models/site_content.py است."""
+"""Re-export (restructure phase 4): the model lives in app/modules/site/models/site_content.py."""
 from app.modules.site.models.site_content import SiteContent  # noqa: F401

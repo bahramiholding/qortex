@@ -3,7 +3,7 @@ name = "qortex-budget"
 version = "0.1.0"
 description = "میکروسرویس بودجهٔ سالانهٔ کورتکس"
 requires-python = ">=3.13"
-# پلن بازسازی، فاز ۱: عضو uv workspace ریشه؛ عیناً پین‌های requirements.txt (ایمیج هنوز از آن ساخته می‌شود)
+# Restructure phase 1: pins mirrored from requirements.txt (since phase 3 unused: the budget runs from the api image)
 dependencies = [
     "fastapi==0.141.1",
     "starlette==1.7.0",

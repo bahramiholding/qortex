@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# پوشش دورهٔ گذار: اسکریپت اصلی در infra/monitoring/health-alert.sh است. خط cron هشدار سلامت که پیش‌تر
-# با --install نصب شده، به همین مسیر اشاره می‌کند.
+# Transition wrapper: the real script is infra/monitoring/health-alert.sh. A health-alert cron line installed
+# earlier with --install points at this path.
 exec bash "$(dirname "$0")/../../infra/monitoring/health-alert.sh" "$@"

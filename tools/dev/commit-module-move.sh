@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# پلن بازسازی، فاز ۴ — دو کامیت برای حفظ تاریخچه: (۱) جابه‌جایی خالص (git mv، بی نام مستعار) و (۲) نام‌های مستعار مسیر قدیم.
-#   bash tools/dev/commit-module-move.sh <ماژول> "<پیام کامیت جابه‌جایی>"
-# پیش‌فرض: tools/dev/modularize.py اجرا شده و همه‌چیز stage شده است. نام‌های مستعار = فایل‌هایی که هم در HEAD هستند و هم
-# حالا فقط «نام مستعار (پلن بازسازی، فاز ۴)» را دارند.
+# Restructure phase 4 - two commits so git keeps file history:
+#   (1) the pure move (git mv, old paths absent), (2) the module aliases at the old paths.
+#   bash tools/dev/commit-module-move.sh <module> "<message of the move commit>"
+# Expects tools/dev/modularize.py to have run and everything to be staged. Aliases are the staged files that
+# existed in HEAD and now only carry the module-alias marker.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 MOD="$1"; MSG="$2"
+MARK="Module alias (restructure phase 4)"
 TMP="$(mktemp -d)"
 mapfile -t ALIASES < <(git diff --cached --name-only --diff-filter=M | while read -r f; do
-  grep -q 'نام مستعار (پلن بازسازی، فاز ۴)' "$f" 2>/dev/null && echo "$f"; done)
+  grep -q "$MARK" "$f" 2>/dev/null && [ "$(wc -c < "$f")" -lt 1200 ] && echo "$f"; done)
 for f in "${ALIASES[@]}"; do mkdir -p "$TMP/$(dirname "$f")"; cp "$f" "$TMP/$f"; git rm -q --cached "$f"; rm "$f"; done
 find apps/api/app/routers apps/api/app/services apps/api/app/models apps/api/app/schemas -type d -empty -delete 2>/dev/null || true
 git commit -q -m "$MSG"

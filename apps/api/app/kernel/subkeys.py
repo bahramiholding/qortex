@@ -11,7 +11,7 @@
 نشده است: تغییر کلید آن یعنی اگر روزی به نسخهٔ پیشین برگردید، داده‌هایی که در این فاصله نوشته شده‌اند خوانده
 نمی‌شوند. کلید داده‌ها همان مشتقِ SHA-256 از SECRET_KEY می‌ماند (خودش کلیدی جدا از کلید JWT است).
 
-پلن بازسازی، فاز ۳: یگانه پیاده‌سازی؛ app/core/subkeys.py و budget_svc/subkeys.py فقط همین نام‌ها را می‌دهند.
+Restructure phase 3: the single implementation; app/core/subkeys.py and budget_svc/subkeys.py only re-export these names.
 """
 from __future__ import annotations
 

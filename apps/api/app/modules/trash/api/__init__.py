@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول trash، لایهٔ api."""
+"""Restructure phase 4 — module trash, api (controllers) layer."""

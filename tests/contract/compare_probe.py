@@ -1,14 +1,14 @@
-"""مقایسهٔ دو probe بی‌توکن (tests/contract/snapshots/probe.anon.json) — معیار پذیرش هر گام پلن بازسازی.
+"""Compare two tokenless probes (tests/contract/snapshots/probe.anon.json) - acceptance check of every restructure step.
 
-  python tests/contract/compare_probe.py <قبلی.json> <تازه.json>
+  python tests/contract/compare_probe.py <before.json> <after.json>
 
-هر مسیر: کد وضعیت باید برابر باشد. بدنه هم باید عیناً برابر باشد، جز چند مسیر که ذاتاً در هر درخواست عوض می‌شوند؛
-برای آن‌ها فقط شکل JSON (کلیدها، تودرتو) سنجیده می‌شود:
-  GET /api/v1/auth/captcha   ← توکن و تصویر تصادفی
-  GET /api/v1/public/rates   ← نرخ‌های پشتیبان بر پایهٔ زمان
-  GET /api/v1/site/content   ← updated_at زمان ساخت ردیف
-  GET /metrics               ← سنجه‌های زمان اجرا
-خروجی ۰ یعنی بی‌اختلاف.
+Every route: the status code must match. The body must match exactly too, except for a few routes that change on
+every request by nature; for those only the JSON shape (keys, nesting) is compared:
+  GET /api/v1/auth/captcha   <- random token and image
+  GET /api/v1/public/rates   <- time-based fallback rates
+  GET /api/v1/site/content   <- updated_at of the row
+  GET /metrics               <- runtime metrics
+Exit code 0 means no differences.
 """
 from __future__ import annotations
 
@@ -31,9 +31,9 @@ def body_shape(text: str):
     try:
         return shape(json.loads(text))
     except ValueError:
-        if text.lstrip().startswith("{"):        # JSON بریده‌شده (probe فقط ۶۰۰ بایت نگه می‌دارد): ترتیب کلیدها
+        if text.lstrip().startswith("{"):        # truncated JSON (the probe keeps 600 bytes): compare key order
             return re.findall(r'"([A-Za-z_][\w]*)":', text)
-        return text.split("\n", 1)[0][:40]   # متن غیر JSON (مثلاً /metrics): فقط خط اول
+        return text.split("\n", 1)[0][:40]   # non-JSON text (e.g. /metrics): first line only
 
 
 def compare(a: dict, b: dict) -> list[str]:
@@ -44,14 +44,14 @@ def compare(a: dict, b: dict) -> list[str]:
         for k in sorted(set(ka) | set(kb)):
             x, y = ka.get(k), kb.get(k)
             if x is None or y is None:
-                out.append(f"{svc} {k}: فقط در {'تازه' if x is None else 'قبلی'}")
+                out.append(f"{svc} {k}: only in {'after' if x is None else 'before'}")
             elif x["status"] != y["status"]:
-                out.append(f"{svc} {k}: وضعیت {x['status']} ← {y['status']}")
+                out.append(f"{svc} {k}: status {x['status']} -> {y['status']}")
             elif k in VOLATILE:
                 if body_shape(x["body"]) != body_shape(y["body"]):
-                    out.append(f"{svc} {k}: شکل بدنه عوض شد")
+                    out.append(f"{svc} {k}: body shape changed")
             elif x["body"] != y["body"]:
-                out.append(f"{svc} {k}: بدنه عوض شد")
+                out.append(f"{svc} {k}: body changed")
     return out
 
 
@@ -59,5 +59,5 @@ if __name__ == "__main__":
     a, b = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:3])
     diffs = compare(a, b)
     print("\n".join(diffs))
-    print(f"probe: {sum(len(v) for v in b.values())} مسیر · {len(diffs)} اختلاف")
+    print(f"probe: {sum(len(v) for v in b.values())} routes, {len(diffs)} difference(s)")
     sys.exit(1 if diffs else 0)

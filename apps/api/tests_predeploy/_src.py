@@ -12,14 +12,14 @@ import re
 from pathlib import Path
 
 
-_ALIAS = "نام مستعار (پلن بازسازی، فاز ۴)"
+_ALIAS = "Module alias (restructure phase 4)"
 _ALIAS_MOD = re.compile(r"importlib\.import_module\('([\w.]+)'\)")
 
 
 def resolve(path) -> Path:
-    """پلن بازسازی، فاز ۴: اگر path (یا بستهٔ همنامش) فقط «نام مستعار» یک ماژول جابه‌جاشده است، مسیر فایل یا بستهٔ
-    اصلی را برمی‌گرداند؛ وگرنه خود path. آزمونی که مسیر قدیم را می‌خواند، همان کد واقعی پیشین را می‌خواند —
-    نه فایل خالی نام مستعار، و نه «بی‌صدا هیچ»."""
+    """Restructure phase 4: if path (or the package of the same name) is only a module alias of moved code,
+    return the real file or package; otherwise path itself. A test that reads an old path keeps reading exactly
+    the code it read before the move - never the empty alias file, and never silently nothing."""
     p = Path(path)
     pkg_init = (p.with_suffix("") if p.suffix == ".py" else p) / "__init__.py"
     for cand, is_pkg in ((p, False), (pkg_init, True)):
@@ -60,8 +60,9 @@ def router_modules(routers_dir) -> list[tuple[str, Path]]:
 
 
 def api_router_files(app_dir) -> list[tuple[str, Path]]:
-    """پلن بازسازی، فاز ۴: همهٔ فایل‌های کنترلر — app/routers (نام‌های قدیم، مثل «licensing/payments.py») و
-    app/modules/<ماژول>/api (نام «modules/<ماژول>/api/<فایل>»). روتری که به ماژولش برود از هیچ بررسی بیرون نمی‌افتد."""
+    """Restructure phase 4: every controller file - app/routers (old names such as "licensing/payments.py") and
+    app/modules/<module>/api (named "modules/<module>/api/<file>"). A router that moves into its module never
+    drops out of a check."""
     app = Path(app_dir)
     out = router_modules(app / "routers")
     for f in sorted((app / "modules").glob("*/api/**/*.py")):

@@ -1,5 +1,5 @@
-"""منطق محتوای سایت: نسخه‌گذاری، نسخهٔ قبلی برای بازگشت، و نسخهٔ قوانین پیش و پس از انتشار.
-ثبت ممیزی و commit با کنترلر است (هر مسیر نوشتنیِ مدیر، ممیزی‌اش در خود کنترلر دیده می‌شود)."""
+"""Site-content logic: versioning, the previous copy for rollback, and the terms version before and after publishing.
+Audit logging and commit belong to the controller (every admin write path shows its audit in the controller)."""
 from __future__ import annotations
 
 import uuid
@@ -23,7 +23,7 @@ def empty_out() -> SiteContentOut:
 
 
 async def save_new_version(db: AsyncSession, content: dict[str, Any], user_id: uuid.UUID) -> tuple[SiteContent, str]:
-    """نسخهٔ تازه را می‌نویسد (هنوز commit نشده) و نسخهٔ قوانینِ پیش از این تغییر را برمی‌گرداند."""
+    """Write the new version (not committed yet) and return the terms version from before this change."""
     row = await repo.get(db)
     before_terms = current_terms(row.content if row else None)["version"]
     now = datetime.now(timezone.utc)

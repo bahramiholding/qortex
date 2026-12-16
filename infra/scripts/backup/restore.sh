@@ -146,7 +146,7 @@ if [ "$HAS_STORAGE" = 1 ]; then
 fi
 
 echo "▶ ۶. کلید رمزنگاری"
-AENV="$(qx_env_path apps/api/.env)"   # پیش از update.sh هنوز ممکن است در مسیر قدیم (backend/.env) باشد
+AENV="$(qx_env_path apps/api/.env)"   # before update.sh it may still be at the old path (backend/.env)
 OLD_SK="$(qx_get "$DIR/backend.env" SECRET_KEY)"; CUR_SK="$(qx_get "$AENV" SECRET_KEY)"
 if [ -n "$OLD_SK" ] && [ -n "$CUR_SK" ] && [ "$OLD_SK" != "$CUR_SK" ]; then
   PREV="$(qx_get "$AENV" PREVIOUS_SECRET_KEYS)"

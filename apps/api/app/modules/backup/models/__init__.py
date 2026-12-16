@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول backup، لایهٔ models."""
+"""Restructure phase 4 — module backup, models layer."""

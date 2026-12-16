@@ -29,7 +29,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 BACK = ROOT / "apps" / "api"
-BUDGET = ROOT / "apps" / "api"   # پلن بازسازی، فاز ۳: کد و مهاجرت بودجه درون ایمیج api
+BUDGET = ROOT / "apps" / "api"   # restructure phase 3: budget code and migrations live in the api image
 FRONT = ROOT / "apps/panel"
 
 # ─────────────────────────────────────────── ۱: یک فرمان در هر رشتهٔ SQL

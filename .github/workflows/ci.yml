@@ -38,8 +38,8 @@ jobs:
         run: docker build -t qortex-api:ci apps/api
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
-          # مونوریپو (فاز ۱): کل مخزن در /srv/qx سوار می‌شود تا parents[3] آزمون‌ها خود مخزن باشد.
-          # پیش‌تر ریشهٔ آزمون‌ها «/» کانتینر بود و test_secret_scan… کل /proc را پیمایش می‌کرد و تا مهلت ۳۰ دقیقه گیر می‌کرد.
+          # Monorepo (phase 1): the whole repo is mounted at /srv/qx so the tests' parents[3] is the repository.
+          # Before, the tests' root was the container "/" and test_secret_scan... walked /proc until the 30 min timeout.
           docker run --rm --entrypoint sh -w /srv/qx/apps/api -v "$PWD:/srv/qx:ro" \
             -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/srv/qx -e PYTHONDONTWRITEBYTECODE=1 qortex-api:ci -c \
             'pip install -q -r /srv/qx/apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
@@ -69,7 +69,7 @@ jobs:
       PG: postgresql+asyncpg://qortex:ci-only-password@127.0.0.1:5432
     steps:
       - uses: actions/checkout@v4
-      - name: ساخت تصویر api (هسته و بودجه — پلن بازسازی، فاز ۳)
+      - name: build the api image (core and budget - restructure phase 3)
         run: |
           docker build -t qortex-api:ci apps/api
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)

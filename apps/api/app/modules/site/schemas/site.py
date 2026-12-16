@@ -1,4 +1,4 @@
-"""ریسورس‌های درخواست و پاسخ ماژول سایت (همان کلاس‌ها و همان نام‌ها؛ OpenAPI بی‌تغییر)."""
+"""Request and response resources of the site module (same classes, same names; the OpenAPI document is unchanged)."""
 from __future__ import annotations
 
 from datetime import datetime

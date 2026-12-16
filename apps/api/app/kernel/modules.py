@@ -1,13 +1,14 @@
-"""رجیستری ماژول‌های API (پلن بازسازی، فاز ۲؛ docs/restructure-plan.md بخش ۳ و ۴).
+"""API module registry (restructure phases 2 and 4; docs/restructure-plan.md sections 3 and 4).
 
-هر روتر به یک ماژول دامنه تعلق دارد. ترتیب سوار شدن **دقیقاً** همان ترتیب include_router در main.py نسخهٔ 8.4.2 است؛
-ترتیب در تطبیق مسیرها اثر دارد و قرارداد ۳۶۸ مسیر (tests/contract) باید عیناً بماند.
+Every router belongs to one domain module. Routers are mounted in **exactly** the include_router order of the
+v8.4.2 main.py: order affects route matching and the 368-route contract (tests/contract) must not change.
 
-روشن/خاموش:
-  - QX_DISABLED_MODULES=«نام۱,نام۲» ماژول‌های نصب‌نشده را سوار نمی‌کند. پیش‌فرض: خالی، یعنی همه، که همان رفتار امروز است.
-  - ماژول‌های پایه (always_on) هرگز خاموش نمی‌شوند؛ نام نادرست هم خطای راه‌اندازی می‌دهد، نه خاموشی بی‌صدا.
-  - gateهای زمان اجرا (FEATURE_CATALOG، platform_toggles، feature_gate) همان‌جا که امروز هستند می‌مانند؛ feature_key این‌جا
-    فقط برای نقشهٔ ماژول به کلید ویژگی است.
+Enabling and disabling:
+  - QX_DISABLED_MODULES="name1,name2" leaves non-installed modules unmounted. Default: empty, i.e. everything is
+    mounted - today's behaviour.
+  - Core modules (always_on) can never be disabled; an unknown name fails startup instead of silently disabling.
+  - Runtime gates (FEATURE_CATALOG, platform_toggles, feature_gate) stay where they are today; feature_key here only
+    maps a module to its feature key.
 """
 from __future__ import annotations
 
@@ -22,35 +23,35 @@ API_PREFIX = "/api/v1"
 class ModuleManifest:
     name: str
     title: str
-    feature_key: str | None = None     # کلید FEATURE_CATALOG / platform_toggles، اگر ماژول پولی یا قابل‌خاموشی است
+    feature_key: str | None = None     # FEATURE_CATALOG / platform_toggles key, if the module is paid or switchable
     always_on: bool = False
 
 
 MODULES: dict[str, ModuleManifest] = {m.name: m for m in (
-    ModuleManifest("identity", "ورود، رمز، کپچا و ورود پیامکی", always_on=True),
-    ModuleManifest("iam", "کاربر، سازمان، نقش و ساختار سازمانی", always_on=True),
-    ModuleManifest("api_access", "دسترسی API و کلیدهای API", "teamTools"),
-    ModuleManifest("proposals", "طرح تجاری و محاسبهٔ مالی"),
-    ModuleManifest("workflow", "گردش کار و بررسی طرح"),
-    ModuleManifest("validation", "قوانین اعتبارسنجی ویزارد"),
-    ModuleManifest("search", "جست‌وجو، فیلتر ذخیره‌شده و اشتراک"),
-    ModuleManifest("trash", "سطل زباله و بایگانی", "trash"),
-    ModuleManifest("documents", "اسناد و پیوست‌ها"),
-    ModuleManifest("observers", "ناظران طرح"),
-    ModuleManifest("ai_analytics", "تحلیل هوشمند، تحلیل‌ها و نرخ ارز"),
-    ModuleManifest("reports", "گزارش، گزارش‌ساز و خروجی اکسل", "reports"),
-    ModuleManifest("licensing", "لایسنس، پرداخت و درگاه پیامک"),
-    ModuleManifest("entitlements", "ویژگی‌های پولی و افزونه‌ها"),
-    ModuleManifest("tickets", "تیکت پشتیبانی"),
-    ModuleManifest("backup", "پشتیبان سازمان و گوگل‌درایو", "backup"),
-    ModuleManifest("privacy", "حریم خصوصی، حذف داده و بازبینی دسترسی"),
-    ModuleManifest("platform", "مدیریت پلتفرم، کلیدها و فضای کار", always_on=True),
-    ModuleManifest("site", "محتوای سایت و API عمومی", always_on=True),
-    ModuleManifest("org_hierarchy", "سلسله‌مراتب سازمان‌ها", "orgHierarchy"),
-    ModuleManifest("budget_bridge", "پل داخلی سرویس بودجه (/internal/budget)", "budget"),
+    ModuleManifest("identity", "Login, passwords, captcha and SMS login", always_on=True),
+    ModuleManifest("iam", "Users, organizations, roles and org structure", always_on=True),
+    ModuleManifest("api_access", "API access grants and API keys", "teamTools"),
+    ModuleManifest("proposals", "Business plans and financial calculation"),
+    ModuleManifest("workflow", "Approval workflow and plan review"),
+    ModuleManifest("validation", "Wizard validation rules"),
+    ModuleManifest("search", "Search, saved filters and sharing"),
+    ModuleManifest("trash", "Trash and archive", "trash"),
+    ModuleManifest("documents", "Documents and attachments"),
+    ModuleManifest("observers", "Plan observers"),
+    ModuleManifest("ai_analytics", "AI analysis, analytics and exchange rates"),
+    ModuleManifest("reports", "Reports, report builder and Excel exports", "reports"),
+    ModuleManifest("licensing", "Licenses, payments and SMS gateways"),
+    ModuleManifest("entitlements", "Paid features and add-ons"),
+    ModuleManifest("tickets", "Support tickets"),
+    ModuleManifest("backup", "Organization backup and Google Drive", "backup"),
+    ModuleManifest("privacy", "Privacy, data erasure and access review"),
+    ModuleManifest("platform", "Platform administration, toggles and workspace", always_on=True),
+    ModuleManifest("site", "Site content and public API", always_on=True),
+    ModuleManifest("org_hierarchy", "Organization hierarchy", "orgHierarchy"),
+    ModuleManifest("budget_bridge", "Internal budget bridge (/internal/budget)", "budget"),
 )}
 
-# (ماژول، «روتر») — ترتیب عین main.py نسخهٔ 8.4.2. «روتر» = app.routers.<بسته>.<نام شیء روتر>
+# (module, "router") in the exact v8.4.2 main.py order. "router" = <package>.<router object name>
 MOUNTS: tuple[tuple[str, str], ...] = (
     ("identity", "auth.router"),
     ("proposals", "proposals.router"),
@@ -70,7 +71,7 @@ MOUNTS: tuple[tuple[str, str], ...] = (
     ("org_hierarchy", "org_hierarchy.router"),
     ("observers", "observers.router"),
     ("backup", "backup.router"),
-    ("backup", "backup.public_router"),      # بازگشت OAuth گوگل‌درایو (بدون Bearer)
+    ("backup", "backup.public_router"),      # Google Drive OAuth callback (no Bearer)
     ("api_access", "api_access.router"),
     ("reports", "exports.router"),
     ("identity", "auth_security.router"),
@@ -88,7 +89,7 @@ MOUNTS: tuple[tuple[str, str], ...] = (
 )
 
 
-# روترهایی که به ماژول خودشان رفته‌اند (فاز ۴): «بسته» ← مسیر import تازه. بقیه هنوز در app.routers.<بسته>‌اند.
+# Routers that moved into their module (phase 4): package -> new import path. The rest still live in app.routers.
 LOCATIONS: dict[str, str] = {
     "workspace": "app.modules.platform.api.workspace",
     "platform": "app.modules.platform.api.platform",
@@ -122,15 +123,15 @@ def disabled_modules(raw: str | None = None) -> frozenset[str]:
     names = frozenset(n.strip() for n in raw.split(",") if n.strip())
     unknown = sorted(names - MODULES.keys())
     if unknown:
-        raise RuntimeError(f"QX_DISABLED_MODULES: ماژول ناشناخته {unknown}")
+        raise RuntimeError(f"QX_DISABLED_MODULES: unknown module(s) {unknown}")
     locked = sorted(n for n in names if MODULES[n].always_on)
     if locked:
-        raise RuntimeError(f"QX_DISABLED_MODULES: ماژول پایه خاموش‌شدنی نیست {locked}")
+        raise RuntimeError(f"QX_DISABLED_MODULES: core module(s) cannot be disabled {locked}")
     return names
 
 
 def mount_modules(app, disabled: frozenset[str] | None = None) -> list[str]:
-    """روترهای ماژول‌های نصب‌شده را به همان ترتیب سوار می‌کند؛ فهرست «ماژول:روتر»های سوارشده را برمی‌گرداند."""
+    """Mount the routers of installed modules in registry order; return the mounted "module:router" entries."""
     off = disabled_modules() if disabled is None else disabled
     mounted = []
     for module, ref in MOUNTS:

@@ -1,5 +1,5 @@
-"""نام مستعار (پلن بازسازی، فاز ۴): فایل اصلی app.modules.backup.services.gdrive_oauth است. هر import یا monkeypatch روی این مسیر قدیم
-همان شیء ماژول تازه را می‌بیند."""
+"""Module alias (restructure phase 4): the real module is app.modules.backup.services.gdrive_oauth. Any import or monkeypatch on this old path
+reaches that same module object."""
 import importlib
 import sys
 

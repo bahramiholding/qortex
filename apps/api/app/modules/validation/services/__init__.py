@@ -1,1 +1,1 @@
-"""پلن بازسازی، فاز ۴ — ماژول validation، لایهٔ services."""
+"""Restructure phase 4 — module validation, services layer."""
