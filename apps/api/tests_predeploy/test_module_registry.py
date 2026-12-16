@@ -100,3 +100,16 @@ def test_disabled_module_routers_are_not_mounted(monkeypatch):
     assert not any(m.startswith(("tickets:", "backup:")) for m in mounted)
     assert len(mounted) == len(reg.MOUNTS) - 3
     assert all(prefix == "/api/v1" for _, prefix in app.routers)
+
+
+@pytest.mark.parametrize("layer", ["core", "services", "models", "middleware", "kernel", "repositories"])
+def test_lower_layers_never_import_routers(layer):
+    """جهت وابستگی: روتر (کنترلر) ← سرویس ← ریپازیتوری ← مدل. لایه‌های پایین هرگز روتر را import نمی‌کنند."""
+    bad = []
+    for py in sorted((APP / layer).rglob("*.py")):
+        for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
+            mod = node.module if isinstance(node, ast.ImportFrom) else None
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else []
+            if (mod and mod.startswith("app.routers")) or any(n.startswith("app.routers") for n in names):
+                bad.append(f"{py.relative_to(APP).as_posix()}:{node.lineno}")
+    assert bad == []

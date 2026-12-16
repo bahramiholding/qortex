@@ -17,6 +17,7 @@ from app.services.entitlement_guard import feature_gate
 from app.models.entitlements import ApiAccessGrant
 from app.models.user import Organization
 from app.models.user_management import ApiKey
+from app.repositories.api_access_repository import get_grant   # پلن بازسازی، فاز ۲ (نام در همین ماژول هم می‌ماند)
 
 router = APIRouter(prefix="/api-access", tags=["دسترسی API"], 
     dependencies=[Depends(feature_gate("teamTools"))],
@@ -66,11 +67,6 @@ async def _to_out(db: AsyncSession, grant: ApiAccessGrant, org_name: str | None 
         rate_limit_per_min=grant.rate_limit_per_min, expires_at=grant.expires_at,
         note=grant.note, is_effective=grant.is_effective(datetime.now(UTC)),
     )
-
-
-async def get_grant(db: AsyncSession, org_id: uuid.UUID) -> ApiAccessGrant | None:
-    result = await db.execute(select(ApiAccessGrant).where(ApiAccessGrant.org_id == org_id))
-    return result.scalar_one_or_none()
 
 
 async def require_api_entitlement(db: AsyncSession, org_id: uuid.UUID | None) -> ApiAccessGrant:

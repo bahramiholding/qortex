@@ -174,7 +174,7 @@ async def _user_from_api_key(request: Request, db: AsyncSession, plain: str) -> 
     from app.services.membership_rules import ensure_primary_access   # v8.4.0
     await ensure_primary_access(db, user_row)
     if key.org_id is not None:
-        from app.routers.api_access import get_grant
+        from app.repositories.api_access_repository import get_grant   # پلن بازسازی، فاز ۲: نه از روتر
         grant = await get_grant(db, key.org_id)
         if grant is None or not grant.is_effective(datetime.now(UTC)):
             raise _deny("حق اتصال API این سازمان فعال نیست", status.HTTP_403_FORBIDDEN)
