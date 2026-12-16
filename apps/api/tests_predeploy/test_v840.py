@@ -259,7 +259,7 @@ def test_ticket_attachment_uses_ticket_profile():
 
 # ═══ Z07 — موارد کوچکِ گزارش v8.3.12 (R1، R5، R9، R10، R11) ════════════════════════════════════════════
 def test_small_open_items_closed():
-    ba = _fn_src("routers/entitlements.py", "buy_addons")
+    ba = _fn_src("modules/entitlements/api/entitlements.py", "buy_addons")
     guard = "user.role not in ('org_admin', 'super_admin')"
     assert guard in ba and ba.index(guard) < ba.index("PurchaseRequest(")                                  # R1
     assert 'testpaths = ["tests_predeploy"]' in (BACK / "pyproject.toml").read_text(encoding="utf-8")      # R5
