@@ -140,8 +140,19 @@ def _fill(path: str) -> str:
     return _PARAM.sub(rep, path)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):   # 3xx خودش ثبت شود، نه مقصدش
+        return None
+
+
 def probe(base_core: str, base_budget: str) -> dict:
-    """هر مسیر یک بار بی توکن: کد وضعیت و بدنهٔ پاسخ (کوتاه‌شده). فقط محیط محلی/staging؛ هرگز تولید."""
+    """هر مسیر یک بار بی توکن: کد وضعیت و بدنهٔ پاسخ (کوتاه‌شده). فقط محیط محلی/staging؛ هرگز تولید.
+
+    سقف سراسری هسته (GlobalThrottleMiddleware: ۶۰ نوشتن و ۳۰۰ خواندن در دقیقه برای هر IP) دست نمی‌خورد؛
+    به‌جایش میان درخواست‌ها QX_PROBE_DELAY ثانیه (پیش‌فرض ۱٫۱) صبر می‌شود تا پاسخ ۴۲۹ جای پاسخ واقعی را نگیرد."""
+    import time  # noqa: PLC0415
+    delay = float(os.environ.get("QX_PROBE_DELAY", "1.1"))
+    opener = urllib.request.build_opener(_NoRedirect)
     rows = json.loads((SNAP / "routes.runtime.json").read_text(encoding="utf-8"))
     out = {}
     for svc, base in (("core", base_core), ("budget", base_budget)):
@@ -152,11 +163,14 @@ def probe(base_core: str, base_budget: str) -> dict:
             req = urllib.request.Request(url, data=body, method=r["method"],
                                          headers={"Content-Type": "application/json", "Accept": "application/json",
                                                   "Accept-Language": "fa"})
+            time.sleep(delay)
             try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
+                with opener.open(req, timeout=20) as resp:
                     code, text = resp.status, resp.read(600)
             except urllib.error.HTTPError as e:
                 code, text = e.code, e.read(600)
+                if 300 <= code < 400:
+                    text = ("Location: " + (e.headers.get("Location") or "")).encode()
             except Exception as e:  # noqa: BLE001
                 code, text = None, repr(e).encode()
             res.append({"method": r["method"], "path": r["path"], "status": code,
