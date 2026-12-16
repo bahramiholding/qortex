@@ -771,10 +771,10 @@ def _gate_env(errors_doc=None, override=None, forced=False):
             return _Res()
 
     env = {"HTTPException": HTTPException, "status": status, "select": lambda *a: _Q(), "Proposal": object}
-    pe = _exec_fn("routers/workflow.py", "_plan_errors", env)
-    fs = _exec_fn("routers/workflow.py", "_force_submitted", env)
+    pe = _exec_fn("modules/workflow/api/workflow.py", "_plan_errors", env)
+    fs = _exec_fn("modules/workflow/api/workflow.py", "_force_submitted", env)
     env.update(_plan_errors=pe, _force_submitted=fs)
-    gate = _exec_fn("routers/workflow.py", "_require_complete_plan", env)
+    gate = _exec_fn("modules/workflow/api/workflow.py", "_require_complete_plan", env)
     mods = {"app.routers.workspace": types.SimpleNamespace(load_doc=load_doc),
             "app.services.validation_engine": types.SimpleNamespace(get_active_org_override=lambda db, o: _aw(None)),
             "app.models.validation": types.SimpleNamespace(ProposalForceSubmit=_FS)}
@@ -839,10 +839,10 @@ def test_submit_gate_uses_platform_rules_and_org_overrides():
 
 
 def test_submit_and_resubmit_both_check_the_plan():
-    start = _fn_src("routers/workflow.py", "start_workflow")
+    start = _fn_src("modules/workflow/api/workflow.py", "start_workflow")
     assert start.index("ابتدا محاسبات مالی را کامل کنید") < start.index("await _require_complete_plan(db, proposal)") \
         < start.index("proposal.status = ProposalStatus.UNDER_REVIEW")
-    res = _fn_src("routers/workflow.py", "resubmit")
+    res = _fn_src("modules/workflow/api/workflow.py", "resubmit")
     assert res.index("await _require_complete_plan(") < res.index("rf.resubmit(")
 
 
