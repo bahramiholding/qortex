@@ -1,4 +1,6 @@
 
+"""Controller for search, saved filters and proposal sharing. Authorization stays here; search in
+services/search_service.py, queries in repositories/search_repository.py."""
 from __future__ import annotations
 
 import uuid
@@ -7,20 +9,19 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.models.proposal import Proposal
-from app.models.user import User
-from app.models.search import ProposalShare, SavedFilter
-from app.schemas.search import (
+from app.modules.proposals.models.proposal import Proposal
+from app.modules.search.models.search import ProposalShare, SavedFilter
+from app.modules.search.repositories import search_repository as repo
+from app.modules.search.schemas.search import (
     ProposalSearchParams, ProposalSearchResponse, SavedFilterCreate, SavedFilterOut,
     ShareCreate, ShareOut,
 )
-from app.services import search_service as svc
+from app.modules.search.services import search_service as svc
 
 router = APIRouter(prefix="/proposals", tags=["جستجوی پیشرفتهٔ طرح‌ها"])
 
@@ -64,14 +65,10 @@ async def create_saved_filter(
     body: SavedFilterCreate, user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
     if body.set_as_default:
-        existing = await db.execute(
-            select(SavedFilter).where(SavedFilter.user_id == user.user_id, SavedFilter.is_default == True)
-        )
-        for row in existing.scalars().all():
+        for row in await repo.default_filters(db, user.user_id):
             row.is_default = False
 
-    dup = await db.execute(select(SavedFilter.id).where(SavedFilter.user_id == user.user_id, SavedFilter.name == body.name))
-    if dup.first() is not None:
+    if await repo.filter_name_taken(db, user.user_id, body.name):
         raise ConflictError("فیلتری با همین نام از قبل دارید؛ نام دیگری بگذارید")
     saved = SavedFilter(
         user_id=user.user_id, org_id=user.org_id, name=body.name,
@@ -80,7 +77,7 @@ async def create_saved_filter(
     from sqlalchemy.exc import IntegrityError
     try:
         async with db.begin_nested():
-            db.add(saved)
+            repo.add(db, saved)
             await db.flush()
     except IntegrityError:
         raise ConflictError("فیلتری با همین نام از قبل دارید؛ نام دیگری بگذارید") from None
@@ -89,30 +86,22 @@ async def create_saved_filter(
 
 @router.get("/saved-filters", response_model=list[SavedFilterOut])
 async def list_saved_filters(user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    result = await db.execute(
-        select(SavedFilter).where(SavedFilter.user_id == user.user_id).order_by(SavedFilter.created_at.desc())
-    )
-    return list(result.scalars().all())
+    return await repo.list_filters(db, user.user_id)
 
 
 @router.delete("/saved-filters/{filter_id}", status_code=204)
 async def delete_saved_filter(
     filter_id: uuid.UUID, user: CurrentUser = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(SavedFilter).where(SavedFilter.id == filter_id, SavedFilter.user_id == user.user_id))
-    row = result.scalar_one_or_none()
+    row = await repo.get_filter(db, filter_id, user.user_id)
     if not row:
         raise NotFoundError("فیلتر ذخیره‌شده")
-    await db.delete(row)
+    await repo.delete(db, row)
     await db.flush()
 
 
 async def _get_proposal_or_404(db: AsyncSession, proposal_id: uuid.UUID, user: CurrentUser) -> Proposal:
-    q = select(Proposal).where(Proposal.id == proposal_id, Proposal.is_deleted == False)
-    if user.role != "super_admin":
-        q = q.where(Proposal.org_id == user.org_id)
-    result = await db.execute(q)
-    p = result.scalar_one_or_none()
+    p = await repo.get_visible_proposal(db, proposal_id, any_org=user.role == "super_admin", org_id=user.org_id)
     if not p:
         raise NotFoundError("طرح")
     return p
@@ -135,20 +124,10 @@ async def share_proposal(
     if not _can_share(user, proposal):
         raise ForbiddenError("شما اجازهٔ اشتراک‌گذاری این طرح را ندارید")
 
-    target = await db.execute(
-        select(User.id).where(
-            User.id == body.user_id, User.org_id == proposal.org_id, User.is_active == True
-        )
-    )
-    if target.scalar_one_or_none() is None:
+    if not await repo.active_user_in_org(db, body.user_id, proposal.org_id):
         raise NotFoundError("کاربر در این سازمان")
 
-    existing = await db.execute(
-        select(ProposalShare).where(
-            ProposalShare.proposal_id == proposal_id, ProposalShare.shared_with_user_id == body.user_id
-        )
-    )
-    row = existing.scalar_one_or_none()
+    row = await repo.get_share(db, proposal_id, body.user_id)
     if row:
         row.revoked_at = None
         row.can_download = body.can_download
@@ -159,7 +138,7 @@ async def share_proposal(
         proposal_id=proposal_id, shared_with_user_id=body.user_id, shared_by=user.user_id,
         can_download=body.can_download,
     )
-    db.add(share)
+    repo.add(db, share)
     await db.flush()
     return share
 
@@ -171,10 +150,7 @@ async def list_shares(
     proposal = await _get_proposal_or_404(db, proposal_id, user)
     if not _can_share(user, proposal):
         raise ForbiddenError("دسترسی ندارید")
-    result = await db.execute(
-        select(ProposalShare).where(ProposalShare.proposal_id == proposal_id, ProposalShare.revoked_at.is_(None))
-    )
-    return list(result.scalars().all())
+    return await repo.active_shares(db, proposal_id)
 
 
 @router.delete("/{proposal_id}/share/{user_id}", status_code=204)
@@ -185,12 +161,7 @@ async def revoke_share(
     proposal = await _get_proposal_or_404(db, proposal_id, user)
     if not _can_share(user, proposal):
         raise ForbiddenError("دسترسی ندارید")
-    result = await db.execute(
-        select(ProposalShare).where(
-            ProposalShare.proposal_id == proposal_id, ProposalShare.shared_with_user_id == user_id
-        )
-    )
-    row = result.scalar_one_or_none()
+    row = await repo.get_share(db, proposal_id, user_id)
     if row:
         row.revoked_at = datetime.now(UTC)
         await db.flush()
