@@ -336,7 +336,7 @@ docker run --rm --shm-size=1g -v <پوشه‌ای که zip و run-baseline.sh د
 | قرارداد API، **بدون هیچ شیم** (`snapshot.py check`) | **۰ اختلاف** با اسنپ‌شات خط پایه |
 | golden گزارش، PDF و اکسل | **۰ اختلاف** |
 | مرجع مالی | موتورهای پایتون ۰ اختلاف؛ TypeScript فقط تفاوت رقم آخر Node (بند ۷) |
-| `full-run.sh` کامل | **برابر خط پایه:** ۵۶۲/۱، RLS ۱۹۴، چک‌لیست ۱۹۰/۱۹۰، پوشش ۶۶٫۲٪، همهٔ ۳۲ گام PASS. شواهد در `docs/baseline-evidence/2026-12-16-linux-fixes/` |
+| `full-run.sh` کامل | **برابر خط پایه:** ۵۶۲/۱، RLS ۱۹۴، چک‌لیست ۱۹۰/۱۹۰، پوشش ۶۶٫۲٪، همهٔ ۲۹ گام PASS. شواهد در `docs/baseline-evidence/2026-12-16-linux-fixes/` |
 
 ### گام بعدی (پس از تأیید)
 
