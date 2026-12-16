@@ -9,7 +9,6 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditAction, AuditService
@@ -18,8 +17,9 @@ from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError, ValidationError
 from app.core.security import CurrentUser, get_current_user
 from app.services.entitlement_guard import feature_gate
-from app.models.platform_toggles import PlatformToggles, feature_enabled
+from app.models.platform_toggles import feature_enabled
 from app.models.reporting import ReportRun, SavedReport
+from app.modules.reports.repositories import report_repository as repo
 from app.services import reporting_service as rs
 from app.services.storage_service import LocalStorageBackend
 
@@ -35,7 +35,7 @@ _STORE_PREFIX = "reports"
 
 async def _guard(db: AsyncSession, user: CurrentUser) -> rs.Scope:
     if user.role != "super_admin":
-        row = (await db.execute(select(PlatformToggles).limit(1))).scalar_one_or_none()
+        row = await repo.platform_toggles(db)
         if not feature_enabled(row, rs.FEATURE_KEY):
             raise ForbiddenError("قابلیت گزارش‌گیری در این سامانه خاموش است.")
     return rs.resolve_scope(user.role, user.org_id, user.user_id)
@@ -183,7 +183,7 @@ async def export(
     )
     run_row.storage_key = _key_for(run_row)
     await LocalStorageBackend().upload(run_row.storage_key, content, media)
-    db.add(run_row)
+    repo.add(db, run_row)
 
     if body.savedReportId:
         saved = await _own_saved(db, user, body.savedReportId)
@@ -232,7 +232,7 @@ def _saved_out(r: SavedReport) -> dict[str, Any]:
 
 
 async def _own_saved(db: AsyncSession, user: CurrentUser, report_id: uuid.UUID) -> SavedReport:
-    row = (await db.execute(select(SavedReport).where(SavedReport.id == report_id))).scalar_one_or_none()
+    row = await repo.get_saved(db, report_id)
     if row is None or row.owner_id != user.user_id:
         raise NotFoundError("گزارش ذخیره‌شده")
     scope = rs.resolve_scope(user.role, user.org_id, user.user_id)
@@ -247,13 +247,7 @@ async def list_saved(
     user: CurrentUser = Depends(get_current_user),
 ) -> dict[str, Any]:
     scope = await _guard(db, user)
-    rows = (
-        await db.execute(
-            select(SavedReport)
-            .where(SavedReport.owner_id == user.user_id, SavedReport.scope_level == scope.level)
-            .order_by(SavedReport.created_at.desc())
-        )
-    ).scalars().all()
+    rows = await repo.list_saved(db, user.user_id, scope.level)
     return {"items": [_saved_out(r) for r in rows], "total": len(rows)}
 
 
@@ -279,7 +273,7 @@ async def create_saved(
         schedule=body.schedule,
         next_run_at=_next_run(body.schedule),
     )
-    db.add(row)
+    repo.add(db, row)
     await db.commit()
     await db.refresh(row)
     return _saved_out(row)
@@ -321,7 +315,7 @@ async def delete_saved(
 ):
     await _guard(db, user)
     await _own_saved(db, user, report_id)
-    await db.execute(delete(SavedReport).where(SavedReport.id == report_id))
+    await repo.delete_saved(db, report_id)
     await db.commit()
 
 
@@ -362,14 +356,7 @@ async def list_runs(
     user: CurrentUser = Depends(get_current_user),
 ) -> dict[str, Any]:
     scope = await _guard(db, user)
-    rows = (
-        await db.execute(
-            select(ReportRun)
-            .where(ReportRun.requested_by == user.user_id, ReportRun.scope_level == scope.level)
-            .order_by(ReportRun.created_at.desc())
-            .limit(min(200, max(1, limit)))
-        )
-    ).scalars().all()
+    rows = await repo.list_runs(db, user.user_id, scope.level, min(200, max(1, limit)))
     return {
         "items": [
             {
@@ -397,7 +384,7 @@ async def download_run(
     user: CurrentUser = Depends(get_current_user),
 ) -> StreamingResponse:
     await _guard(db, user)
-    row = (await db.execute(select(ReportRun).where(ReportRun.id == run_id))).scalar_one_or_none()
+    row = await repo.get_run(db, run_id)
     if row is None or row.requested_by != user.user_id:
         raise NotFoundError("خروجی گزارش")
     try:
