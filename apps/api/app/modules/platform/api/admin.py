@@ -6,17 +6,14 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
-from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.sqlsafe import like_pattern
-from app.core.audit import AuditLog, AuditService, AuditSeverity
+from app.core.audit import AuditService, AuditSeverity
 from app.core.database import engine, get_db
 from app.core.exceptions import NotFoundError
 from app.core.redis import get_redis
 from app.core.security import CurrentUser, get_current_user, require_roles
-from app.models.proposal import Proposal
-from app.models.user import Organization, User
+from app.modules.platform.repositories import admin_repository as repo
 
 router = APIRouter(prefix="/admin", tags=["مدیریت سیستم"])
 
@@ -26,6 +23,25 @@ VALID_LICENSES = {"trial", "basic", "pro", "enterprise"}
 class LicenseUpdateRequest(BaseModel):
     license_type: str
     expires_days: int = 365
+
+
+def _uuid_or_none(v: str | None) -> uuid.UUID | None:
+    """Parsed id, or None when absent or invalid (an invalid filter is ignored, as before)."""
+    if not v:
+        return None
+    try:
+        return uuid.UUID(v)
+    except ValueError:
+        return None
+
+
+def _dt_or_none(v: str | None) -> datetime | None:
+    if not v:
+        return None
+    try:
+        return datetime.fromisoformat(v)
+    except ValueError:
+        return None
 
 
 @router.get("/audit-logs")
@@ -41,38 +57,10 @@ async def get_audit_logs(
     user: CurrentUser = Depends(require_roles("super_admin")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    q = select(AuditLog).order_by(AuditLog.created_at.desc())
-
-    if action:
-        q = q.where(AuditLog.action.ilike(like_pattern(action), escape="\\"))
-    if user_id:
-        try:
-            q = q.where(AuditLog.user_id == uuid.UUID(user_id))
-        except ValueError:
-            pass
-    if severity:
-        q = q.where(AuditLog.severity == severity)
-    if org_id:
-        try:
-            q = q.where(AuditLog.org_id == uuid.UUID(org_id))
-        except ValueError:
-            pass
-    if from_date:
-        try:
-            q = q.where(AuditLog.created_at >= datetime.fromisoformat(from_date))
-        except ValueError:
-            pass
-    if to_date:
-        try:
-            q = q.where(AuditLog.created_at <= datetime.fromisoformat(to_date))
-        except ValueError:
-            pass
-
-    total_q = select(func.count()).select_from(q.subquery())
-    total = (await db.execute(total_q)).scalar_one()
-
-    q = q.offset((page - 1) * page_size).limit(page_size)
-    logs = (await db.execute(q)).scalars().all()
+    total, logs = await repo.search_audit_logs(
+        db, page=page, page_size=page_size, org_id=_uuid_or_none(org_id), action=action,
+        user_id=_uuid_or_none(user_id), severity=severity, from_dt=_dt_or_none(from_date), to_dt=_dt_or_none(to_date),
+    )
 
     return {
         "items": [
@@ -114,29 +102,10 @@ async def get_org_member_activity(
     from app.services.user_management_service import require_org_admin_or_super
     await require_org_admin_or_super(db, user, org_id)
 
-    q = select(AuditLog).where(AuditLog.org_id == org_id).order_by(AuditLog.created_at.desc())
-    if action:
-        q = q.where(AuditLog.action.ilike(like_pattern(action), escape="\\"))
-    if user_id:
-        try:
-            q = q.where(AuditLog.user_id == uuid.UUID(user_id))
-        except ValueError:
-            pass
-    if from_date:
-        try:
-            q = q.where(AuditLog.created_at >= datetime.fromisoformat(from_date))
-        except ValueError:
-            pass
-    if to_date:
-        try:
-            q = q.where(AuditLog.created_at <= datetime.fromisoformat(to_date))
-        except ValueError:
-            pass
-
-    total_q = select(func.count()).select_from(q.subquery())
-    total = (await db.execute(total_q)).scalar_one()
-    q = q.offset((page - 1) * page_size).limit(page_size)
-    logs = (await db.execute(q)).scalars().all()
+    total, logs = await repo.search_audit_logs(
+        db, page=page, page_size=page_size, org_id=org_id, action=action,
+        user_id=_uuid_or_none(user_id), from_dt=_dt_or_none(from_date), to_dt=_dt_or_none(to_date),
+    )
 
     return {
         "items": [
@@ -158,16 +127,7 @@ async def crisis_lockdown_org(
     user: CurrentUser = Depends(require_roles("super_admin")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    from app.models.ticket import OrganizationMembership
-    from app.models.user import User
-
-    members_result = await db.execute(
-        select(User).join(OrganizationMembership, OrganizationMembership.user_id == User.id).where(
-            OrganizationMembership.org_id == org_id, OrganizationMembership.status == "active",
-            User.is_active == True,
-        )
-    )
-    members = members_result.scalars().all()
+    members = await repo.active_org_members(db, org_id)
     for m in members:
         m.is_active = False
 
@@ -190,7 +150,7 @@ async def full_health(
     checks: dict[str, dict] = {}
 
     try:
-        await db.execute(text("SELECT 1"))
+        await repo.ping(db)
         pool = engine.pool
         checks["database"] = {
             "status": "healthy",
@@ -236,38 +196,14 @@ async def system_stats(
     user: CurrentUser = Depends(require_roles("super_admin")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    total_orgs = (await db.execute(
-        select(func.count()).where(Organization.is_active == True)
-    )).scalar_one()
-
-    total_users = (await db.execute(
-        select(func.count()).where(User.is_active == True)
-    )).scalar_one()
-
-    total_proposals = (await db.execute(
-        select(func.count()).where(Proposal.is_deleted == False)
-    )).scalar_one()
-
+    total_orgs = await repo.count_active_orgs(db)
+    total_users = await repo.count_active_users(db)
+    total_proposals = await repo.count_proposals(db)
     thirty_days_ago = datetime.now(UTC) - timedelta(days=30)
-    recent_proposals = (await db.execute(
-        select(func.count()).where(
-            Proposal.created_at >= thirty_days_ago,
-            Proposal.is_deleted == False,
-        )
-    )).scalar_one()
-
-    license_dist = (await db.execute(
-        select(Organization.license_type, func.count().label("cnt"))
-        .where(Organization.is_active == True)
-        .group_by(Organization.license_type)
-    )).all()
-
+    recent_proposals = await repo.count_proposals(db, since=thirty_days_ago)
+    license_dist = await repo.license_distribution(db)
     yesterday = datetime.now(UTC) - timedelta(hours=24)
-    audit_24h = (await db.execute(
-        select(AuditLog.severity, func.count().label("cnt"))
-        .where(AuditLog.created_at >= yesterday)
-        .group_by(AuditLog.severity)
-    )).all()
+    audit_24h = await repo.audit_severity_since(db, yesterday)
 
     return {
         "organizations": {
@@ -293,13 +229,7 @@ async def list_all_orgs(
     user: CurrentUser = Depends(require_roles("super_admin")),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    q = (
-        select(Organization)
-        .order_by(Organization.created_at.desc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    )
-    orgs = (await db.execute(q)).scalars().all()
+    orgs = await repo.list_orgs(db, page, page_size)
 
     return {
         "items": [
@@ -330,8 +260,7 @@ async def update_org_license(
         from app.core.exceptions import ValidationError
         raise ValidationError(f"لایسنس نامعتبر. مجاز: {VALID_LICENSES}")
 
-    result = await db.execute(select(Organization).where(Organization.id == org_id))
-    org = result.scalar_one_or_none()
+    org = await repo.get_org(db, org_id)
     if not org:
         raise NotFoundError("سازمان")
 
