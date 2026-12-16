@@ -106,7 +106,7 @@ def test_auth_resolution_runs_before_any_query_and_get_db_marks_the_route():
 
 
 def test_observer_redeem_uses_elevated_lookup_and_longer_codes():
-    src = read("apps/api/app/services/observer_service.py")
+    src = read("apps/api/app/modules/observers/services/observer_service.py")
     fn = _fn(src, "redeem_invite")
     assert any(isinstance(n, ast.AsyncWith) for n in ast.walk(fn)), "جست‌وجوی کد دعوت باید درون elevated باشد"
     assert "secrets.token_hex(8)" in src

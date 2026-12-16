@@ -164,7 +164,7 @@ def test_ticket_emails_escape_user_text(fn, extra):
 
 
 def test_observer_invite_email_escapes_plan_title():
-    s = _fn_src("services/observer_service.py", "_send_invite")
+    s = _fn_src("modules/observers/services/observer_service.py", "_send_invite")
     assert "_html.escape(message)" in s
 
 
