@@ -13,9 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .config import settings
-from .core_client import CoreUnavailable, get_core
+from .core_client import ACTING_PREFIX, CoreUnavailable, get_core
 from .db import get_db
 from .models import BudgetMember
+
+# پیشوند توکن «به‌جای کاربر» (هویت مالک گزارش زمان‌بندی‌شده) — همان core_client.ACTING_PREFIX.
+# پلن الف، فاز ۰: services/saved_report_service.py این نام را از همین ماژول می‌خواند و تعریف نشده بود؛
+# budget_svc.main در راه‌اندازی با ImportError می‌افتاد.
+ACTING_PREFIX_TOKEN = ACTING_PREFIX
 
 CAPABILITIES: dict[str, dict[str, bool | str]] = {
     "budget.edit_draft":     {"budget_expert": True, "finance_manager": True, "council_member": False, "unit_owner": "unit", "viewer": False},
