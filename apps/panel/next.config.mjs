@@ -11,6 +11,8 @@ const nextConfig = {
   // /_next/image را به پراکسیِ باز تصویر بدل می‌کرد (درخواست از سرور به هر نشانی + بار CPU تغییر اندازه).
   // بدون remotePatterns، نشانی بیرونی با ۴۰۰ رد می‌شود.
   images: { remotePatterns: [] },
+  // Restructure phase 5: shared code lives in packages/ (outside this app); compile it like the app's own files.
+  experimental: { externalDir: true },
   async headers() {
     return [
       {

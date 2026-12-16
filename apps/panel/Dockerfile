@@ -12,6 +12,8 @@ COPY apps/panel/package.json apps/panel/package-lock.json* ./
 # بی‌صدا npm install اجرا می‌شد و نسخه‌های قفل‌نشده نصب می‌شد؛ حالا دست‌کم با هشدارِ آشکار در خروجی ساخت.
 RUN npm ci || { echo "⚠ npm ci ناموفق — npm install (نسخه‌ها از package-lock.json قفل نیستند)" >&2; npm install; }
 COPY apps/panel/ ./
+# Restructure phase 5: shared frontend packages (same relative path as in the repo: /repo/packages)
+COPY packages/ /repo/packages/
 
 ARG NEXT_PUBLIC_API_BASE=/api/v1
 ARG NEXT_PUBLIC_DATA_MODE=api

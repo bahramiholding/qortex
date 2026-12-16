@@ -1,0 +1,8 @@
+{
+  "name": "@qortex/finance-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript finance engine (NPV, IRR, break-even, sensitivity) shared by apps/panel and apps/landing. Must match apps/api/app/modules/proposals/services/finance_engine.py; guarded by tests/golden/finance and the engine parity tests.",
+  "main": "src/finance.ts",
+  "types": "src/finance.ts"
+}
