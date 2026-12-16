@@ -5,7 +5,6 @@ import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import Response
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import AuditAction, AuditService
@@ -13,7 +12,8 @@ from app.core.database import get_db
 from app.core.http import content_disposition
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.models.document import Document
+from app.modules.documents.models.document import Document
+from app.modules.documents.repositories import document_repository as repo
 from app.services.storage_service import ALLOWED_TYPES, storage_service
 
 router = APIRouter(prefix="/documents", tags=["اسناد و فایل‌ها"])
@@ -22,14 +22,7 @@ ALLOWED_CATEGORIES = {"general", "proposal_attachment", "license", "contract", "
 
 
 async def _get_doc(doc_id: uuid.UUID, db: AsyncSession, org_id: uuid.UUID) -> Document:
-    result = await db.execute(
-        select(Document).where(
-            Document.id == doc_id,
-            Document.org_id == org_id,
-            Document.is_deleted == False,
-        )
-    )
-    doc = result.scalar_one_or_none()
+    doc = await repo.get_in_org(db, doc_id, org_id)
     if not doc:
         raise NotFoundError("سند")
     return doc
@@ -67,9 +60,7 @@ async def upload_document(
             proposal_uuid = uuid.UUID(proposal_id)
         except ValueError:
             raise HTTPException(status_code=400, detail="proposal_id نامعتبر است")
-        from app.models.proposal import Proposal
-        owner = (await db.execute(select(Proposal.org_id).where(
-            Proposal.id == proposal_uuid, Proposal.is_deleted == False))).scalar_one_or_none()
+        owner = await repo.proposal_org(db, proposal_uuid)
         if owner != user.org_id:
             raise NotFoundError("طرح")
 
@@ -92,7 +83,7 @@ async def upload_document(
         category=category,
         **upload_result,
     )
-    db.add(doc)
+    repo.add(db, doc)
     await db.flush()
 
     audit = AuditService(db)
@@ -129,23 +120,15 @@ async def list_documents(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    q = select(Document).where(
-        Document.org_id == user.org_id,
-        Document.is_deleted == False,
-    )
+    proposal_uuid = None
     if proposal_id:
         try:
-            q = q.where(Document.proposal_id == uuid.UUID(proposal_id))
+            proposal_uuid = uuid.UUID(proposal_id)
         except ValueError:
-            pass
-    if category:
-        q = q.where(Document.category == category)
-
-    q = q.order_by(Document.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
-    docs = (await db.execute(q)).scalars().all()
-    from app.models.user import User
+            pass   # an invalid proposal_id is ignored, as before
+    docs = await repo.list_in_org(db, user.org_id, proposal_id=proposal_uuid, category=category, page=page, page_size=page_size)
     ids = {d.uploaded_by for d in docs if d.uploaded_by}
-    names = dict((await db.execute(select(User.id, User.full_name).where(User.id.in_(ids)))).all()) if ids else {}
+    names = await repo.user_names(db, ids)
 
     return {
         "items": [
