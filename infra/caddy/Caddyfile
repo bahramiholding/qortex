@@ -24,8 +24,9 @@
 
 	# lb_try_duration: هنگام ری‌استارت/به‌روزرسانی سرویس، Caddy تا چند ثانیه صبر و دوباره تلاش می‌کند
 	# به‌جای اینکه فوراً ۵۰۲ برگرداند.
+	# پلن بازسازی، فاز ۳: بودجه ماژول درون‌فرایندی api است. بازگشت فوری: «api:8000» ← «budget:8100».
 	handle /api/v1/budget/* {
-		reverse_proxy budget:8100 {
+		reverse_proxy api:8000 {
 			lb_try_duration 15s
 			lb_try_interval 500ms
 		}

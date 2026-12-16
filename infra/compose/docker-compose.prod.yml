@@ -47,11 +47,15 @@ services:
     # v8.3.10: سخت‌گیری کانتینر — فرایند با کاربر غیرroot اجرا می‌شود (USER در Dockerfile)، پس هیچ capability لازم ندارد
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
-    env_file: ./apps/api/.env
+    # پلن بازسازی، فاز ۳: ماژول بودجه درون همین فرایند (QX_BUDGET_INPROCESS)؛ پیکربندی بودجه از همان فایل همیشگی‌اش
+    env_file:
+      - ./apps/api/.env
+      - ./apps/budget/.env
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:?رمز Redis در .env تعریف نشده}@redis:6379/0
       # هر ورکر numpy/scipy/weasyprint را جدا بار می‌کند (~۲۰۰MB). روی VPS کم‌حافظه ۴ ورکر = کشته‌شدن با OOM و ۵۰۲.
       API_WORKERS: ${API_WORKERS:-2}
+      QX_BUDGET_INPROCESS: "1"
     depends_on:
       db:
         condition: service_healthy
@@ -134,8 +138,9 @@ services:
       start_period: 120s
 
   budget:
-    # پلن بازسازی، فاز ۳: همان ایمیج api با فرمان سرویس بودجه (همان درگاه ۸۱۰۰، همان مهاجرت و همان env).
-    # Caddy هنوز /api/v1/budget را این‌جا می‌فرستد؛ جابه‌جایی به اجرای درون‌فرایندی در api کامیت جداست.
+    # پلن بازسازی، فاز ۳: از این نسخه Caddy مسیرهای /api/v1/budget را به api (بودجهٔ درون‌فرایندی) می‌فرستد.
+    # این سرویس (همان ایمیج api با فرمان بودجه، درگاه ۸۱۰۰) فقط برای بازگشت سریع می‌ماند: برگرداندن یک خط در Caddyfile.
+    # برداشتنش (توقف یک سرویس تولید) تصمیم جدای کارفرماست — docs/monorepo-report.md.
     build:
       context: ./apps/api
       dockerfile: Dockerfile
