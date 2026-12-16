@@ -119,8 +119,8 @@ async def register(body: RegisterRequest, request: Request, response: Response, 
     from app.core.config import settings as _s
     if _s.is_production:
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="ثبت‌نام از /api/v1/user-mgmt/register انجام می‌شود")
-    existing = await db.execute(select(User).where(User.email == body.email))
-    if existing.scalar_one_or_none():
+    from app.modules.identity.repositories import identity_repository as repo
+    if await repo.find_by_email(db, body.email):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="این ایمیل قبلاً ثبت شده است",
@@ -131,7 +131,7 @@ async def register(body: RegisterRequest, request: Request, response: Response, 
         hashed_password=hash_password(body.password),
         full_name=body.full_name,
     )
-    db.add(user)
+    repo.add(db, user)
     await db.flush()
 
     access_token = create_access_token(user.id, role=user.role)
@@ -336,8 +336,8 @@ async def me(
     current_user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(User).where(User.id == current_user.user_id))
-    user: User = result.scalar_one()
+    from app.modules.identity.repositories import identity_repository as repo
+    user: User = await repo.get_user(db, current_user.user_id)
     return MeResponse(
         user_id=str(user.id),
         email=user.email,

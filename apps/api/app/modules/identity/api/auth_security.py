@@ -258,17 +258,10 @@ async def security_status(
     db: AsyncSession = Depends(get_db),
     _admin=Depends(require_roles("super_admin")),
 ) -> SecurityStatus:
-    from sqlalchemy import func, select
-
-    from app.core.audit import AuditLog
+    from app.modules.identity.repositories import identity_repository as repo
 
     since = time.time() - 86400
-    failed = await db.execute(
-        select(func.count()).select_from(AuditLog).where(
-            AuditLog.action == AuditAction.LOGIN_FAILED,
-            AuditLog.created_at >= func.to_timestamp(since),
-        )
-    )
+    failed_24h = await repo.count_audit_since(db, AuditAction.LOGIN_FAILED, since)
     return SecurityStatus(
         headers_enabled=True,
         input_sanitization=True,
@@ -280,7 +273,7 @@ async def security_status(
         sensitive_encryption=bool(settings.SECRET_KEY),
         https_enforced=settings.is_production,
         locked_identifiers=await _lockout.locked_count(),
-        failed_logins_24h=failed.scalar() or 0,
+        failed_logins_24h=failed_24h,
     )
 
 
