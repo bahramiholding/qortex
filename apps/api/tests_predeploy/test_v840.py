@@ -331,7 +331,7 @@ def test_cross_module_imports_still_resolve():
     init = (ROUTERS / "licensing/__init__.py").read_text(encoding="utf-8")
     for n in ("_consume_verified_ticket", "SMSOTPRequestIn", "request_sms_otp", "normalize_ir_mobile"):
         assert f'"{n}"' in init
-    main = source(APP / "main.py")
+    main = source(APP / "kernel/modules.py")   # پلن بازسازی، فاز ۲: روترها از رجیستری ماژول‌ها سوار می‌شوند
     for n in SPLIT:
         assert f"app.include_router({n}.router" in main.replace("  ", " ").replace("licensing.router,", "licensing.router") \
             or f"{n}.router" in main
