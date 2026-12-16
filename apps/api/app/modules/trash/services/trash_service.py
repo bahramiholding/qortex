@@ -4,23 +4,22 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import ConflictError, ForbiddenError, ValidationError, ensure_org_exists
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, ValidationError, ensure_org_exists
 from app.core.security import CurrentUser
-from app.models.proposal import Proposal, ProposalStatus
-from app.models.trash import OrgTrashSettings, TrashPurgeRequest
+from app.modules.proposals.models.proposal import Proposal, ProposalStatus
+from app.modules.trash.models.trash import OrgTrashSettings, TrashPurgeRequest
+from app.modules.trash.repositories import trash_repository as repo
 
 
 async def get_or_create_org_settings(db: AsyncSession, org_id: uuid.UUID) -> OrgTrashSettings:
-    result = await db.execute(select(OrgTrashSettings).where(OrgTrashSettings.org_id == org_id))
-    row = result.scalar_one_or_none()
+    row = await repo.get_org_settings(db, org_id)
     if row is None:
         await ensure_org_exists(db, org_id)
 
         row = OrgTrashSettings(org_id=org_id)
-        db.add(row)
+        repo.add(db, row)
         await db.flush()
     return row
 
@@ -133,16 +132,11 @@ async def create_purge_request(db: AsyncSession, proposal: Proposal, user: Curre
     if not proposal.is_deleted:
         raise ValidationError("فقط طرح‌های داخل سطل زباله قابل درخواست پاک‌سازی هستند")
 
-    existing = await db.execute(
-        select(TrashPurgeRequest).where(
-            TrashPurgeRequest.proposal_id == proposal.id, TrashPurgeRequest.status == "pending"
-        )
-    )
-    if existing.scalar_one_or_none():
+    if await repo.get_pending_purge_request(db, proposal.id):
         raise ConflictError("درخواست پاک‌سازی این طرح قبلاً ثبت شده و در انتظار بررسی است")
 
     req = TrashPurgeRequest(proposal_id=proposal.id, org_id=proposal.org_id, requested_by=user.user_id, reason=reason)
-    db.add(req)
+    repo.add(db, req)
     await db.flush()
     return req
 
@@ -163,3 +157,70 @@ async def review_purge_request(
 
     if approve:
         await purge_proposal(db, proposal, approver)
+
+
+# ── Used by the controller (restructure phase 4: no queries in the controller) ──
+def _visible_to(p: Proposal, user: CurrentUser) -> bool:
+    if user.role == "super_admin":
+        return True
+    if p.org_id is not None:
+        return user.org_id is not None and p.org_id == user.org_id
+    return p.created_by == user.user_id
+
+
+async def get_proposal_for(db: AsyncSession, proposal_id: uuid.UUID, allow_deleted: bool = False,
+                           user: CurrentUser | None = None) -> Proposal:
+    p = await repo.get_proposal(db, proposal_id, allow_deleted=allow_deleted)
+    if not p or (user is not None and not _visible_to(p, user)):
+        raise NotFoundError("طرح")
+    return p
+
+
+async def list_trash_items(db: AsyncSession, *, filter_org: bool, org_id: uuid.UUID | None, with_deadline: bool) -> list[dict]:
+    """Rows of the trash list, newest deletion first; with_deadline adds days until automatic purge."""
+    proposals = await repo.list_deleted_proposals(db, filter_org=filter_org, org_id=org_id)
+
+    org_ids = {p.org_id for p in proposals}
+    user_ids = {p.deleted_by for p in proposals if p.deleted_by}
+    orgs = await repo.org_names(db, org_ids)
+    users = await repo.user_names(db, user_ids)
+
+    settings_cache: dict[uuid.UUID, int] = {}
+    items = []
+    for p in proposals:
+        days_remaining = None
+        if with_deadline:
+            if p.org_id not in settings_cache:
+                s = await get_or_create_org_settings(db, p.org_id)
+                settings_cache[p.org_id] = s.retention_days
+            deadline = retention_deadline(p, settings_cache[p.org_id])
+            days_remaining = max(0, (deadline - datetime.now(UTC)).days)
+        items.append(dict(
+            id=p.id, proposal_code=p.proposal_code, title=p.title, org_id=p.org_id, org_name=orgs.get(p.org_id),
+            deleted_at=p.deleted_at, delete_reason=p.delete_reason, deleted_by=p.deleted_by,
+            deleted_by_name=users.get(p.deleted_by) if p.deleted_by else None, days_remaining=days_remaining,
+        ))
+    return items
+
+
+async def get_purge_request(db: AsyncSession, request_id: uuid.UUID) -> TrashPurgeRequest:
+    req = await repo.get_purge_request(db, request_id)
+    if not req:
+        raise NotFoundError("درخواست پاک‌سازی")
+    return req
+
+
+async def list_purge_requests(db: AsyncSession, status: str) -> list[TrashPurgeRequest]:
+    return await repo.list_purge_requests(db, status)
+
+
+async def update_org_settings(db: AsyncSession, org_id: uuid.UUID, *, retention_days: int | None,
+                              purge_requires_super_admin_approval: bool | None, user_id: uuid.UUID) -> OrgTrashSettings:
+    """Apply the given fields (not flushed; the controller audits, then flushes)."""
+    settings_row = await get_or_create_org_settings(db, org_id)
+    if retention_days is not None:
+        settings_row.retention_days = retention_days
+    if purge_requires_super_admin_approval is not None:
+        settings_row.purge_requires_super_admin_approval = purge_requires_super_admin_approval
+    settings_row.updated_by = user_id
+    return settings_row
