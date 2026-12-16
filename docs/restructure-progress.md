@@ -153,7 +153,7 @@ docker run --rm --shm-size=1g -v <_work>:/host -v <repo>/tools/predeploy/local/r
 2. **تقسیم درون بسته‌ها طبق جدول بخش ۴ پلن** انجام نشد: `licensing/sms_auth` به identity، `user_management/api_keys` به api_access و `user_management/accounts` به identity. بسته‌ها یکجا جابه‌جا شدند. `sms_auth` جزو لایسنس است و طبق قانون ۱۰ دست نمی‌خورد.
 3. ~~فاز ۳C~~ انجام شد (بخش ۳ج).
 4. **`app/repositories/api_access_repository.py`** هنوز در `app/repositories` است و به ماژول api_access نرفته.
-5. **فاز ۵ (landing و panel) و فاز ۶ (CI/CD و staging)** آغاز نشده‌اند.
+5. **فاز ۵:** گام ۰ و ۱ انجام شد و گام ۲ منتظر تصمیم است (`docs/phase5-move-map.md` بخش ۸). یافتهٔ مهم: ایمیج وب v8.4.2 ساخته نمی‌شد (`ff3d762`). **فاز ۶ (CI/CD و staging)** مخزن گیت‌هاب و دسترسی سرور را لازم دارد.
 6. **اجرا روی CI گیت‌هاب و staging** نشده است، چون مخزن remote و محیط staging ندارد.
 
 ## ۸. تصمیم‌های منتظر کارفرما
