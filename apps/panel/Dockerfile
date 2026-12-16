@@ -1,15 +1,17 @@
 
 # v8.3.9 (ممیزی QX-INFO-01): مرحلهٔ «deps» که هیچ مرحله‌ای از آن کپی نمی‌کرد برداشته شد (با سازندهٔ قدیمی Docker
 # بی‌دلیل یک بار دیگر همهٔ بسته‌ها را دانلود می‌کرد). خروجی ساخت عوض نمی‌شود.
+# Restructure phase 5: built from the repo root (docker build -f apps/panel/Dockerfile .) so shared code in packages/
+# can be part of the build; apps/panel/Dockerfile.dockerignore keeps the context to apps/panel and packages/.
 FROM node:22-alpine AS builder
-WORKDIR /app
+WORKDIR /repo/apps/panel
 ARG NPM_REGISTRY=
 RUN if [ -n "$NPM_REGISTRY" ]; then npm config set registry "$NPM_REGISTRY"; fi
-COPY package.json package-lock.json* ./
+COPY apps/panel/package.json apps/panel/package-lock.json* ./
 # v8.3.8 (ممیزی QX-SC-02): npm ci نسخه‌های قفل‌شده را نصب می‌کند. اگر نشد (آینهٔ داخلی ناقص)، پیش‌تر
 # بی‌صدا npm install اجرا می‌شد و نسخه‌های قفل‌نشده نصب می‌شد؛ حالا دست‌کم با هشدارِ آشکار در خروجی ساخت.
 RUN npm ci || { echo "⚠ npm ci ناموفق — npm install (نسخه‌ها از package-lock.json قفل نیستند)" >&2; npm install; }
-COPY . .
+COPY apps/panel/ ./
 
 ARG NEXT_PUBLIC_API_BASE=/api/v1
 ARG NEXT_PUBLIC_DATA_MODE=api
@@ -33,9 +35,9 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 
 RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
 
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder /repo/apps/panel/public ./public
+COPY --from=builder --chown=nextjs:nodejs /repo/apps/panel/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /repo/apps/panel/.next/static ./.next/static
 
 USER nextjs
 EXPOSE 3000

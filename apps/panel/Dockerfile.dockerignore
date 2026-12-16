@@ -1,0 +1,14 @@
+# Restructure phase 5: ignore rules for apps/panel/Dockerfile, whose build context is the repo root.
+# Only the panel and the shared packages are sent; the rest of the old apps/panel/.dockerignore applies inside them.
+*
+!apps/panel/
+!packages/
+apps/panel/node_modules
+apps/panel/.next
+apps/panel/tests
+apps/panel/tests_predeploy
+apps/panel/**/*.md
+apps/panel/.env*
+!apps/panel/.env.example
+packages/**/node_modules
+packages/**/*.md
