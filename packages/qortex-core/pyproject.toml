@@ -1,0 +1,15 @@
+# هستهٔ مشترک پایتون (اسکلت). در فاز ۲ کد تکراری هسته و بودجه (blocking، subkeys، content_guard، i18n، jalali،
+# pdf، safe_xlsx، metrics_lite، branding) با سخت‌گیرانه‌ترین رفتار هر کدام این‌جا یکی می‌شود.
+[project]
+name = "qortex-core"
+version = "0.1.0"
+description = "کد مشترک کورتکس پلاس (هسته و ماژول‌ها)"
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qortex_core"]

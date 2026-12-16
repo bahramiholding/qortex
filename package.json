@@ -1,0 +1,13 @@
+{
+  "name": "qortex-mono",
+  "version": "8.4.2",
+  "private": true,
+  "description": "مونوریپوی کورتکس پلاس — دستورهای فرانت از ریشه. pnpm workspace در فاز ۵ (جدا شدن landing و panel) می‌آید؛ تا آن زمان apps/panel با npm و package-lock خودش ساخته می‌شود (ایمیج تولید بی‌تغییر).",
+  "scripts": {
+    "panel:install": "npm --prefix apps/panel ci",
+    "panel:build": "npm --prefix apps/panel run build",
+    "panel:typecheck": "npm --prefix apps/panel run typecheck",
+    "panel:test": "npm --prefix apps/panel test",
+    "api-client:generate": "npm --prefix packages/api-client run generate"
+  }
+}

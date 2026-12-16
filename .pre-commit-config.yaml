@@ -1,0 +1,16 @@
+# پلن بازسازی، فاز ۱: فقط قاعده‌هایی که امروز سبزند اجباری‌اند (ruff قاعده‌های F، پویشگر رازها).
+# سخت‌گیری بیشتر (ruff کامل، mypy) مرحلهٔ بعد است — docs/backlog.md.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        args: ["--select", "F", "--no-cache"]
+        files: ^(apps/api/(app|alembic|tests_predeploy)|apps/budget|tools|infra|packages)/
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: پویشگر رازها (tools/predeploy/secret_scan.py)
+        entry: python tools/predeploy/secret_scan.py .
+        language: system
+        pass_filenames: false
