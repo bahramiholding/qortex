@@ -250,7 +250,7 @@ modules/<name>/
 
 | فاز | کار | PRها (تقریبی) | ریسک |
 |---|---|---|---|
-| **۱. چیدمان و ابزار** | `git mv`: `backend` به `apps/api`، `services/budget` به `apps/api/_budget_service` (موقت)، `frontend` به `apps/panel`، و compose، Caddy و اسکریپت‌ها به `infra/`. همچنین uv و pnpm workspace، Makefile، pre-commit و CI با فیلتر مسیر | ۶–۸ | **سرور:** نام پروژهٔ compose و volumeها، جای فایل‌های `.env`، و cron پشتیبان (بخش ۸) |
+| **۱. چیدمان و ابزار** | `git mv`: `backend` به `apps/api`، `services/budget` به `apps/budget` (موقت، تا فاز ۳)، `frontend` به `apps/panel`، و compose، Caddy و اسکریپت‌ها به `infra/`. همچنین uv و pnpm workspace، Makefile، pre-commit و CI با فیلتر مسیر | ۶–۸ | **سرور:** نام پروژهٔ compose و volumeها، جای فایل‌های `.env`، و cron پشتیبان (بخش ۸) |
 | **۲. هستهٔ مشترک (`kernel`)** | یکی کردن ۹ ماژول تکراری؛ پایهٔ ریپازیتوری و واحد کار؛ رجیستری و مانیفست ماژول؛ شکستن چرخهٔ `core/security → routers` | ۴–۶ | content_guard: ترکیب سخت‌گیرانه |
 | **۳. بودجه به‌عنوان ماژول** | بخش ۵: دو engine، دروازهٔ درون‌فرایندی، handlerهای با دامنهٔ مسیر، زمان‌بند، مهاجرت، Caddy و compose | ۵–۷ | MFA، بدنهٔ خطا، throttle، RLS |
 | **۴. ماژولار کردن دامنه‌های هسته** | هر ماژول یک PR: جدا کردن روتر، سرویس، ریپازیتوری و شِما، `contracts.py`، و قاعدهٔ import-linter. ترتیب از کم‌خطر به پرخطر: site، workspace و platform، observers، trash، search، documents، org_hierarchy، validation، workflow، reports، ai_analytics، backup، privacy، api_access، entitlements، tickets، iam، identity، proposals. آخر از همه licensing، فقط جابه‌جا | ۲۰–۲۲ | proposals و iam (fan-in بالا) |
