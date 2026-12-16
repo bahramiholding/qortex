@@ -8,12 +8,35 @@
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
+
+
+_ALIAS = "نام مستعار (پلن بازسازی، فاز ۴)"
+_ALIAS_MOD = re.compile(r"importlib\.import_module\('([\w.]+)'\)")
+
+
+def resolve(path) -> Path:
+    """پلن بازسازی، فاز ۴: اگر path (یا بستهٔ همنامش) فقط «نام مستعار» یک ماژول جابه‌جاشده است، مسیر فایل یا بستهٔ
+    اصلی را برمی‌گرداند؛ وگرنه خود path. آزمونی که مسیر قدیم را می‌خواند، همان کد واقعی پیشین را می‌خواند —
+    نه فایل خالی نام مستعار، و نه «بی‌صدا هیچ»."""
+    p = Path(path)
+    pkg_init = (p.with_suffix("") if p.suffix == ".py" else p) / "__init__.py"
+    for cand, is_pkg in ((p, False), (pkg_init, True)):
+        if cand.is_file():
+            txt = cand.read_text(encoding="utf-8")
+            m = _ALIAS_MOD.search(txt) if _ALIAS in txt else None
+            if m is None:
+                return p
+            base = next(a for a in cand.parents if a.name == "app").parent
+            target = base.joinpath(*m.group(1).split("."))
+            return target if is_pkg else target.with_suffix(".py")
+    return p
 
 
 def package_files(path) -> list[Path]:
     """فایل‌های پایتونِ «ماژول» path: خودش اگر فایل است، وگرنه همهٔ فایل‌های بستهٔ همنامش."""
-    p = Path(path)
+    p = resolve(path)
     if p.is_file():
         return [p]
     pkg = p.with_suffix("") if p.suffix == ".py" else p
