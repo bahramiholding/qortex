@@ -11,8 +11,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models.licensing import SMSProviderConfig
-from app.models.observer import ProposalObserver
-from app.models.proposal import Proposal
+from app.modules.observers.models.observer import ProposalObserver
+from app.modules.observers.repositories import observer_repository as repo
+from app.modules.proposals.models.proposal import Proposal
 
 
 def _gen_invite_code() -> str:
@@ -28,18 +29,11 @@ async def invite_observer(
     if not contact_email and not contact_phone:
         raise ValidationError("ایمیل یا شماره موبایل ناظر را وارد کنید")
 
-    proposal = await db.get(Proposal, proposal_id)
+    proposal = await repo.get_proposal(db, proposal_id)
     if proposal is None or proposal.org_id != org_id:
         raise NotFoundError("پروپوزال یافت نشد")
 
-    existing = await db.execute(
-        select(ProposalObserver).where(
-            ProposalObserver.proposal_id == proposal_id,
-            ProposalObserver.status.in_(["pending", "active"]),
-            (ProposalObserver.contact_email == contact_email) if contact_email else (ProposalObserver.contact_phone == contact_phone),
-        )
-    )
-    if existing.scalar_one_or_none():
+    if await repo.find_open_invite(db, proposal_id=proposal_id, contact_email=contact_email, contact_phone=contact_phone):
         raise ConflictError("یک دعوتِ فعال/معلق برای همین مخاطب روی این پروپوزال از قبل هست")
 
     invite = ProposalObserver(
@@ -47,7 +41,7 @@ async def invite_observer(
         contact_email=contact_email, contact_phone=contact_phone,
         invite_code=_gen_invite_code(), status="pending",
     )
-    db.add(invite)
+    repo.add(db, invite)
     await db.flush()
 
     await _send_invite(db, invite, proposal_title=proposal.title)
@@ -89,8 +83,7 @@ async def redeem_invite(db: AsyncSession, *, code: str, user_id: uuid.UUID) -> P
     # با دسترسی بالاتر انجام می‌شود و پس از آن زمینهٔ کاربر برمی‌گردد.
     from app.core.rls import elevated
     async with elevated(db):
-        result = await db.execute(select(ProposalObserver).where(ProposalObserver.invite_code == code))
-        invite = result.scalar_one_or_none()
+        invite = await repo.get_by_code(db, code)
         if invite is None:
             raise NotFoundError("کدِ دعوت نامعتبر است")
         if invite.status != "pending":
@@ -104,7 +97,7 @@ async def redeem_invite(db: AsyncSession, *, code: str, user_id: uuid.UUID) -> P
 
 
 async def revoke_observer(db: AsyncSession, *, observer_id: uuid.UUID, actor_user_id: uuid.UUID) -> ProposalObserver:
-    observer = await db.get(ProposalObserver, observer_id)
+    observer = await repo.get(db, observer_id)
     if observer is None:
         raise NotFoundError("ناظر یافت نشد")
     if observer.status == "revoked":
@@ -118,18 +111,24 @@ async def revoke_observer(db: AsyncSession, *, observer_id: uuid.UUID, actor_use
 
 
 async def has_active_observer_access(db: AsyncSession, *, user_id: uuid.UUID, proposal_id: uuid.UUID) -> bool:
-    result = await db.execute(
-        select(ProposalObserver.id).where(
-            ProposalObserver.proposal_id == proposal_id,
-            ProposalObserver.user_id == user_id,
-            ProposalObserver.status == "active",
-        )
-    )
-    return result.scalar_one_or_none() is not None
+    return await repo.has_active(db, user_id=user_id, proposal_id=proposal_id)
 
 
 async def list_observers_for_proposal(db: AsyncSession, proposal_id: uuid.UUID) -> list[ProposalObserver]:
-    result = await db.execute(
-        select(ProposalObserver).where(ProposalObserver.proposal_id == proposal_id).order_by(ProposalObserver.created_at.desc())
-    )
-    return list(result.scalars().all())
+    return await repo.list_for_proposal(db, proposal_id)
+
+
+# ── Used by the controller (restructure phase 4: no queries in the controller) ──
+async def get_proposal_for(db: AsyncSession, proposal_id: uuid.UUID, *, is_super_admin: bool, org_id: uuid.UUID | None) -> Proposal:
+    """The proposal if it exists and is in the caller's organization (super admin: any); otherwise NotFoundError."""
+    proposal = await repo.get_proposal(db, proposal_id)
+    if proposal is None or not (is_super_admin or (proposal.org_id is not None and proposal.org_id == org_id)):
+        raise NotFoundError("پروپوزال یافت نشد")
+    return proposal
+
+
+async def get_observer(db: AsyncSession, observer_id: uuid.UUID) -> ProposalObserver:
+    row = await repo.get(db, observer_id)
+    if row is None:
+        raise NotFoundError("ناظر یافت نشد")
+    return row
