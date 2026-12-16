@@ -6,12 +6,24 @@ from urllib.parse import unquote, urlparse
 
 FONT_DIR = (Path(__file__).resolve().parent.parent / "assets" / "fonts").resolve()
 
-FONT_FACE_CSS = f"""
+# Restructure phase 3C: one renderer for core and the budget module. These name each side's own modules;
+# budget_svc/pdf.py runs this source and sets its own values (and its own FONT_DIR / FONT_FACE_CSS).
+SERVICE = "core"
+I18N_MODULE = "app.core.i18n"
+BRANDING_MODULE = "app.core.branding"
+METRICS_MODULE = "app.core.metrics_lite"
+
+
+def font_face_css(font_dir: Path) -> str:
+    return f"""
 @font-face {{ font-family: 'Vazirmatn'; font-weight: 400; font-style: normal;
-             src: url('{(FONT_DIR / "Vazirmatn-Regular.ttf").as_uri()}') format('truetype'); }}
+             src: url('{(font_dir / "Vazirmatn-Regular.ttf").as_uri()}') format('truetype'); }}
 @font-face {{ font-family: 'Vazirmatn'; font-weight: 700; font-style: normal;
-             src: url('{(FONT_DIR / "Vazirmatn-Bold.ttf").as_uri()}') format('truetype'); }}
+             src: url('{(font_dir / "Vazirmatn-Bold.ttf").as_uri()}') format('truetype'); }}
 """
+
+
+FONT_FACE_CSS = font_face_css(FONT_DIR)
 
 
 class BlockedResource(ValueError):
@@ -55,14 +67,14 @@ def render_pdf(html: str, css: str = "") -> bytes:
 
     font_config = FontConfiguration()
     fetcher = _make_fetcher()
-    from app.core.branding import PDF_FOOTER_CSS, PDF_FOOTER_CSS_EN
-    from app.core.i18n import localize_css, localize_html, get_lang
-    html = localize_html(html)
-    css = localize_css(css)
-    footer = PDF_FOOTER_CSS_EN if get_lang() == "en" else PDF_FOOTER_CSS
+    import importlib
+    branding = importlib.import_module(BRANDING_MODULE)
+    i18n = importlib.import_module(I18N_MODULE)
+    html = i18n.localize_html(html)
+    css = i18n.localize_css(css)
+    footer = branding.PDF_FOOTER_CSS_EN if i18n.get_lang() == "en" else branding.PDF_FOOTER_CSS
     sheet = CSS(string=FONT_FACE_CSS + css + footer, font_config=font_config, url_fetcher=fetcher)
-    from app.core.metrics_lite import timed
-    with timed("core", "pdf"):
+    with importlib.import_module(METRICS_MODULE).timed(SERVICE, "pdf"):
         out = HTML(string=html, url_fetcher=fetcher, base_url=FONT_DIR.as_uri() + "/").write_pdf(
             stylesheets=[sheet], font_config=font_config,
         )
