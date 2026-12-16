@@ -18,7 +18,7 @@ import pytest
 
 from _fingerprint import fingerprint, frozen
 from _routes import route_table
-from _src import package_files, source
+from _src import package_files, resolve, source
 
 BACK = Path(__file__).resolve().parents[1]
 APP = BACK / "app"
@@ -297,7 +297,7 @@ def test_router_split_keeps_every_function_and_route(name):
 
 @pytest.mark.parametrize("name", SPLIT)
 def test_router_packages_are_small_and_complete(name):
-    pkg = ROUTERS / name
+    pkg = resolve(ROUTERS / name)   # restructure phase 4: the real package once it moved into its module
     assert (pkg / "__init__.py").is_file() and not (ROUTERS / f"{name}.py").exists(), "فایل یکپارچه و بسته با هم"
     files = [f for f in package_files(ROUTERS / f"{name}.py") if f.name != "__init__.py"]
     assert len(files) >= 5
@@ -328,7 +328,7 @@ def test_static_routes_registered_before_ticket_id():
 
 def test_cross_module_imports_still_resolve():
     """user_management از ماژول لایسنس می‌خواند؛ نام‌ها باید از خود بسته صادر شوند."""
-    init = (ROUTERS / "licensing/__init__.py").read_text(encoding="utf-8")
+    init = (resolve(ROUTERS / "licensing") / "__init__.py").read_text(encoding="utf-8")   # restructure phase 4: follow the alias
     for n in ("_consume_verified_ticket", "SMSOTPRequestIn", "request_sms_otp", "normalize_ir_mobile"):
         assert f'"{n}"' in init
     main = source(APP / "kernel/modules.py")   # restructure phase 2: routers mount from the module registry

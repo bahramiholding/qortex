@@ -59,9 +59,11 @@ def test_every_router_package_is_mounted():
     on_disk = {p.stem for p in (APP / "routers").glob("*.py") if p.stem not in ("__init__",)}
     on_disk |= {p.name for p in (APP / "routers").iterdir() if p.is_dir() and (p / "__init__.py").exists()}
     on_disk |= {p.stem for p in (APP / "modules").glob("*/api/*.py") if p.stem != "__init__"}   # phase 4
+    on_disk |= {p.name for p in (APP / "modules").glob("*/api/*") if p.is_dir() and (p / "__init__.py").exists()}
     assert on_disk == mounted, (on_disk ^ mounted)
     for pkg, mod in reg.LOCATIONS.items():   # every moved router really is there
-        assert (APP.parent / (mod.replace(".", "/") + ".py")).exists(), (pkg, mod)
+        target = APP.parent / mod.replace(".", "/")   # a module file or a router package
+        assert target.with_suffix(".py").exists() or (target / "__init__.py").exists(), (pkg, mod)
 
 
 def test_every_mount_belongs_to_a_known_module():

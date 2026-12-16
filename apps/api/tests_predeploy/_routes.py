@@ -7,7 +7,8 @@
 from __future__ import annotations
 
 import ast
-from pathlib import Path
+
+from _src import resolve
 
 METHODS = ("get", "post", "put", "patch", "delete")
 
@@ -25,7 +26,7 @@ def _routes_in(tree) -> list[tuple[str, str, str]]:
 
 
 def route_table(module_py) -> list[list[str]]:
-    p = Path(module_py)
+    p = resolve(module_py)   # restructure phase 4: follow a module alias to the moved file or package
     if p.is_file():
         return [list(r) for r in _routes_in(ast.parse(p.read_text(encoding="utf-8")))]
     pkg = p.with_suffix("")

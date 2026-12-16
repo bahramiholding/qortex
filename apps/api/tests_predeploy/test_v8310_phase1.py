@@ -246,7 +246,7 @@ def test_no_new_admin_write_endpoint_without_audit():
     missing = []
     from _src import api_router_files   # v8.4.0: files inside router packages too; phase 4: and controllers in app/modules/*/api
     for name, p in api_router_files(ROOT / "apps/api/app"):
-        if name == "licensing.py" or name.startswith("licensing/"):
+        if name == "licensing.py" or name.startswith(("licensing/", "modules/licensing/api/")):   # phase 4: same exclusion after the move
             continue
         t = ast.parse(source(p))
         for d in t.body:
