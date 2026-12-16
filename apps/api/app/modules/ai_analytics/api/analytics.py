@@ -24,14 +24,8 @@ async def predict_proposal(
     user: CurrentUser = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id == proposal_id,
-            Proposal.org_id == user.org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    proposal = result.scalar_one_or_none()
+    from app.modules.ai_analytics.repositories import ai_repository as repo
+    proposal = await repo.proposal_in_org(db, proposal_id, user.org_id)
     if not proposal:
         raise NotFoundError("پروپوزال")
 
@@ -146,14 +140,8 @@ async def compare_proposals(
         from fastapi import HTTPException
         raise HTTPException(400, "حداکثر ۵ پروپوزال قابل مقایسه است")
 
-    result = await db.execute(
-        select(Proposal).where(
-            Proposal.id.in_(proposal_ids),
-            Proposal.org_id == user.org_id,
-            Proposal.is_deleted == False,
-        )
-    )
-    proposals = result.scalars().all()
+    from app.modules.ai_analytics.repositories import ai_repository as repo
+    proposals = await repo.proposals_in_org(db, proposal_ids, user.org_id)
 
     items = []
     for p in proposals:
