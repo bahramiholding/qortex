@@ -1,48 +1,25 @@
 # -*- coding: utf-8 -*-
-from datetime import datetime, timezone
-from typing import Any
-
+"""کنترلر محتوای سایت و قوانین (/api/v1/site). مجوز و ثبت ممیزی همین‌جاست؛ داده و نسخه‌گذاری در سرویس و ریپازیتوری."""
 from fastapi import APIRouter, Depends, Request
-
-from app.core.audit import AuditService, AuditSeverity
-from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import AuditService, AuditSeverity
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.security import CurrentUser, get_current_user
-from app.modules.site.models.site_content import SiteContent
+from app.modules.site.repositories import site_content_repository as repo
+from app.modules.site.schemas.site import CurrentTermsOut, SiteContentIn, SiteContentOut
+from app.modules.site.services import site_content_service as svc
 
 router = APIRouter(prefix="/site", tags=["سایت معرفی"])
 
 
-class SiteContentIn(BaseModel):
-
-    content: dict[str, Any] = Field(..., description="سند کامل محتوای سایت")
-
-
-class SiteContentOut(BaseModel):
-    content: dict[str, Any]
-    version: int
-    updated_at: datetime
-
-
 @router.get("/content", response_model=SiteContentOut)
 async def read_site_content(db: AsyncSession = Depends(get_db)) -> SiteContentOut:
-    row = (await db.execute(select(SiteContent).limit(1))).scalar_one_or_none()
+    row = await repo.get(db)
     if row is None:
-        return SiteContentOut(content={}, version=0, updated_at=datetime.now(timezone.utc))
-    return SiteContentOut(content=row.content, version=row.version, updated_at=row.updated_at)
-
-
-class CurrentTermsOut(BaseModel):
-    version: str
-    title: str | None = None
-    sections: list[dict[str, str]] | None = None
-    requires_reaccept: bool = False
-    updated_at: datetime | None = None
-    source: str = "default"
+        return svc.empty_out()
+    return svc.to_out(row)
 
 
 @router.get("/terms/current", response_model=CurrentTermsOut)
@@ -66,19 +43,7 @@ async def write_site_content(
     if (err := validate_terms_version(payload.content)):
         raise ValidationError(err)
 
-    row = (await db.execute(select(SiteContent).limit(1))).scalar_one_or_none()
-    before_terms = current_terms(row.content if row else None)["version"]
-    now = datetime.now(timezone.utc)
-    if row is None:
-        row = SiteContent(content=payload.content, version=1, updated_at=now, updated_by=user.user_id)
-        db.add(row)
-    else:
-        row.previous_content = row.content
-        row.content = payload.content
-        row.version += 1
-        row.updated_at = now
-        row.updated_by = user.user_id
-    await db.flush()
+    row, before_terms = await svc.save_new_version(db, payload.content, user.user_id)
     await AuditService(db, request).log("site.content.updated", user_id=user.user_id, resource_type="site_content",
                                         resource_id=str(row.version), severity=AuditSeverity.MEDIUM,
                                         details={"version": row.version, "sections": sorted(map(str, payload.content.keys()))[:50]})
@@ -90,7 +55,7 @@ async def write_site_content(
                                                      "requires_reaccept": after["requires_reaccept"]})
     await db.commit()
     await db.refresh(row)
-    return SiteContentOut(content=row.content, version=row.version, updated_at=row.updated_at)
+    return svc.to_out(row)
 
 
 @router.post("/content/rollback", response_model=SiteContentOut)
@@ -101,14 +66,12 @@ async def rollback_site_content(
 ) -> SiteContentOut:
     if user.role != "super_admin":
         raise ForbiddenError("دسترسی ندارید.")
-    row = (await db.execute(select(SiteContent).limit(1))).scalar_one_or_none()
+    row = await repo.get(db)
     if row is None or not row.previous_content:
         raise NotFoundError("نسخهٔ قبلی برای بازگشت وجود ندارد.")
-    row.content, row.previous_content = row.previous_content, row.content
-    row.version += 1
-    row.updated_at = datetime.now(timezone.utc)
+    svc.swap_to_previous(row)
     await AuditService(db, request).log("site.content.rolled_back", user_id=user.user_id, resource_type="site_content",
                                         resource_id=str(row.version), severity=AuditSeverity.HIGH)
     await db.commit()
     await db.refresh(row)
-    return SiteContentOut(content=row.content, version=row.version, updated_at=row.updated_at)
+    return svc.to_out(row)
