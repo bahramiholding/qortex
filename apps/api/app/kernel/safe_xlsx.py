@@ -68,6 +68,15 @@ _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 def clean_text(v):
     if isinstance(v, str):
         v = _CTRL.sub("", v).strip()
+        # همان قواعد نگهبان JSON برای سلول‌های اکسل/CSV: کد اجرایی، فرمول و بازنویسی جهت
+        # وگرنه داده‌ای که از فرم رد می‌شد، از راه آپلود اکسل در پایگاه داده می‌نشست
+        # Restructure phase 3C: the budget module's version (only the budget calls clean_text); the cell check keeps
+        # the budget's strict string limit, exactly as with its former own content guard.
+        from app.kernel.content_guard import Rejected, check_text
+        try:
+            check_text(v, "سلول", allow_data_urls=False)
+        except Rejected as exc:
+            raise UnsafeFile(f"سلول «{v[:30]}»: {exc.reason}") from None
         return v[:MAX_CELL_TEXT] or None
     return v
 
