@@ -1,5 +1,7 @@
 /* ⚠️ فایل تولیدشده — دستی ویرایش نکنید.
    منبع: apps/budget/tools/make_frontend_fixture.py (اجرای واقعی سرویس بودجه)
+   (Restructure 2026-12-17: that generator was removed - it imported the budget service's old tests/ folder, merged
+   into apps/api/tests_predeploy, so it could no longer run. This fixture is kept as is.)
    کاربرد: حالت mock فرانت و پیش‌نمایش. */
 /* eslint-disable */
 export const BUDGET_FIXTURE: any = {

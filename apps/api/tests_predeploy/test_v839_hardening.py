@@ -546,8 +546,9 @@ def test_pin_tool_resolves_and_writes_only_when_everything_resolves(tmp_path):
     import shutil
     import subprocess
 
+    # apps/budget/Dockerfile was removed (restructure: the budget runs from the api image); it was only copied in as input
     for rel in ("tools/supply-chain/pin.sh", "infra/compose/docker-compose.prod.yml", "apps/api/Dockerfile", "apps/panel/Dockerfile",
-                "apps/budget/Dockerfile", ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
+                ".github/workflows/ci.yml", ".github/workflows/deploy.yml"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
     fd = tmp_path / "fake_docker"
