@@ -216,6 +216,17 @@ jobs:
             tests_predeploy/test_engine_parity.py tests_predeploy/test_irr_bep_edges.py \
             tests_predeploy/test_round8.py tests_predeploy/test_bundle_budget.py
 
+  web-image:
+    # Restructure phase 6: build the production web image exactly as update.sh does (repo-root context, shared
+    # packages/). npm run build alone did not catch build breaks of the image itself.
+    name: web image (docker build, repo root)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build -f apps/panel/Dockerfile .
+        run: docker build -t qortex-web:ci -f apps/panel/Dockerfile .
+
   frontend:
     name: فرانت (نوع‌ها، ساخت، آزمون)
     runs-on: ubuntu-latest

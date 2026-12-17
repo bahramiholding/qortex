@@ -1,0 +1,73 @@
+# Restructure phase 6 - deploy a branch to the STAGING server (manual only).
+# Same steps as deploy.yml (git checkout of the chosen ref + update.sh, then a health check), but with separate
+# secret names so it can never fall back to the production server's secrets:
+#   STAGING_SSH_HOST, STAGING_SSH_USER, STAGING_SSH_KEY, STAGING_SSH_PORT (default 22), STAGING_SSH_FINGERPRINT,
+#   STAGING_DEPLOY_PATH          variable: STAGING_SITE_URL
+# Until those are set the job ends with a notice, not a failure.
+name: Deploy (staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: branch or tag to deploy on staging
+        required: true
+        default: staging
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy to staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 40
+    steps:
+      - name: are the staging secrets set?
+        id: ready
+        env:
+          HOST: ${{ secrets.STAGING_SSH_HOST }}
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+          DEPLOY_PATH: ${{ secrets.STAGING_DEPLOY_PATH }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$KEY" ] && [ -n "$DEPLOY_PATH" ]; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+            echo "::notice::STAGING_SSH_HOST, STAGING_SSH_KEY and STAGING_DEPLOY_PATH are not set; nothing was deployed."
+          fi
+
+      - name: update the staging server
+        if: steps.ready.outputs.ok == '1'
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          REF: ${{ inputs.ref }}
+        with:
+          host: ${{ secrets.STAGING_SSH_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          port: ${{ secrets.STAGING_SSH_PORT || 22 }}
+          fingerprint: ${{ secrets.STAGING_SSH_FINGERPRINT }}
+          envs: REF
+          command_timeout: 35m
+          script: |
+            set -e
+            cd "${{ secrets.STAGING_DEPLOY_PATH }}"
+            git fetch --prune origin "$REF"
+            git checkout -q --detach FETCH_HEAD
+            echo "code: $(git log -1 --format='%h %s')"
+            bash update.sh
+
+      - name: health check
+        if: ${{ steps.ready.outputs.ok == '1' && vars.STAGING_SITE_URL != '' }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 10 "${{ vars.STAGING_SITE_URL }}/api/v1/health"; then echo; echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "staging did not answer healthy after the deploy"; exit 1
