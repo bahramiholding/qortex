@@ -1,0 +1,8 @@
+{
+  "name": "@qortex/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend i18n shared by apps/panel and apps/landing: translation engine, dictionaries (generated and hand-written), language provider and number/date formatting.",
+  "main": "src/index.tsx",
+  "types": "src/index.tsx"
+}

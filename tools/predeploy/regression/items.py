@@ -253,7 +253,7 @@ ITEMS: list[dict] = [
 
     # ───────────────────────────── E: v8.3.3
     dict(id="E01", title="«نرخ ارز و طلا» در رابط انگلیسی نیمه‌فارسی بود", origin="v8", fixed="v8.3.3", sev="پایین",
-         checks=[("has", f"{FE}/lib/i18n/catalog.ts", r'"تغییر ۲۴ ساعته": "24-hour change"'),
+         checks=[("has", "packages/i18n/src/catalog.ts", r'"تغییر ۲۴ ساعته": "24-hour change"'),
                  ("has", f"{FE}/components/live/CurrencyLive.tsx", r"lang === 'en' \? 'en-GB' : 'fa-IR'"),
                  ("e2e~", "ensweep", r"0 متن یکتا در 0 صفحه")]),
     dict(id="E02", title="اسکلت بارگذاری به پهلو سُر می‌خورد (دو انیمیشن هم‌نام)؛ اسکرول افقی روی گوشی", origin="v8", fixed="v8.3.3", sev="پایین",

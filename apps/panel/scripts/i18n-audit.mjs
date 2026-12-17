@@ -47,8 +47,8 @@ for (const f of files) {
 }
 const bare = new Map([...kit, ...raw]);
 
-const dict = { ...(await import('../src/lib/generated/i18n-en.ts')).I18N_EN,
-               ...(await import('../src/lib/generated/i18n-extra.ts')).I18N_EN_EXTRA };
+const dict = { ...(await import('../../../packages/i18n/src/generated/i18n-en.ts')).I18N_EN,
+               ...(await import('../../../packages/i18n/src/generated/i18n-extra.ts')).I18N_EN_EXTRA };
 
 const bareList = [...bare.keys()];
 const untranslated = bareList.filter((s) => !dict[s]);

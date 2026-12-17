@@ -10,8 +10,8 @@
    تکهٔ JSX) پیش از نقاشی صفحه ترجمه می‌کند. پیمایش انگلیسی (tools/e2e/ensweep.cjs) هر متن فارسیِ
    باقی‌مانده را گزارش می‌کند. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { buildCatalog, translateWith, latinize, hasFa } from '@/lib/i18n/engine';
-import { setFormatLang, toFaDigits } from '@/lib/format';
+import { buildCatalog, translateWith, latinize, hasFa } from './engine';
+import { setFormatLang, toFaDigits } from './format';
 
 export type Lang = 'fa' | 'en';
 export const LANGS: Record<Lang, { label: string; dir: 'rtl' | 'ltr'; locale: string }> = {
@@ -34,8 +34,8 @@ export function ensureEnCatalog(): Promise<void> {
   if (CATALOG) return Promise.resolve();
   if (!loading) {
     loading = Promise.all([
-      import('@/lib/generated/i18n-en'), import('@/lib/generated/i18n-extra'),
-      import('@/lib/budget/i18n-en'), import('@/lib/i18n/catalog'),
+      import('./generated/i18n-en'), import('./generated/i18n-extra'),
+      import('./budget-i18n-en'), import('./catalog'),
     ]).then(([a, b, c, d]) => {
       CATALOG = buildCatalog({ ...a.I18N_EN, ...b.I18N_EN_EXTRA, ...c.I18N_EN_BUDGET, ...d.I18N_CATALOG });
       listeners.forEach((f) => f());

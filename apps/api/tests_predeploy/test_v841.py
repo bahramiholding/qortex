@@ -471,7 +471,7 @@ def test_new_messages_have_english():
     for m in (tr.PLATFORM_TARGET_USER_FORBIDDEN, tr.ORG_RECIPIENT_FORBIDDEN, ohr.CYCLE_FORBIDDEN,
               mr.INVITE_JOIN_BLOCKED, mr.INVITE_ALREADY_MEMBER):
         assert m in cat and cat[m] and not any("؀" <= ch <= "ۿ" for ch in cat[m]), m
-    fe = (FE / "lib/i18n/catalog.ts").read_text(encoding="utf-8")
+    fe = (ROOT / "packages/i18n/src/catalog.ts").read_text(encoding="utf-8")   # phase 5 path
     for m in ("پیوستن به سازمان با لینک دعوت", "لینک یا کد دعوت", "پیوستن به سازمان", "به سازمان پیوستید.",
               "کد یا لینک دعوت معتبر نیست.", "وارد شوید تا با همین لینک عضو شوید", "از قبل حساب دارید؟"):
         assert f'"{m}":' in fe, m

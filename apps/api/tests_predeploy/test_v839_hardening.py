@@ -191,7 +191,7 @@ def test_super_admin_mfa_gate_is_wired_and_translated():
         or "router.push(`/app/profile?tab=security&mfa=${reason === 'org' ? 'org' : 'required'}`)" in shell)
     assert "startsWith('/app/profile')" in shell     # بی حلقه
     profile = read("apps/panel/src/app/(console)/app/profile/page.tsx")
-    assert MFA_REQUIRED_MSG in profile and MFA_REQUIRED_MSG in read("apps/panel/src/lib/generated/i18n-extra.ts")
+    assert MFA_REQUIRED_MSG in profile and MFA_REQUIRED_MSG in read("packages/i18n/src/generated/i18n-extra.ts")
 
 
 # ───────────────────────── QX-SEC-10 — Redis با رمز
@@ -373,7 +373,7 @@ def test_common_passwords_frontend_matches_backend(tmp_path):
     assert words == set(COMMON_BASES)
     assert f"COMMON_PASSWORD_MESSAGE = '{MESSAGE}'" in ts
     assert "isCommonPassword(pw)) out.push(COMMON_PASSWORD_MESSAGE)" in read("apps/panel/src/lib/auth.ts")
-    extra = read("apps/panel/src/lib/generated/i18n-extra.ts")
+    extra = read("packages/i18n/src/generated/i18n-extra.ts")   # phase 5 path
     assert MESSAGE in extra
     # پیام درون «رمز عبور: …» شکسته و تکه‌تکه ترجمه می‌شود؛ هر تکه باید ترجمه داشته باشد (آزمون مرورگر i18n)
     for seg in ("'رمز بسیار رایج یا قابل حدس است'", "'مثل Password@123'", "'ترکیب دیگری بسازید'"):

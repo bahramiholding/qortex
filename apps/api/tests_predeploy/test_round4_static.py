@@ -88,6 +88,6 @@ def test_tokens_never_written_to_localstorage():
     client = _src(FRONT / "lib/api/client.ts")
     assert "localStorage.setItem" not in client
     assert re.search(r"access\(\): string \| null \{ return memAccess; \}", client)
-    for f in FRONT.rglob("*.ts*"):
+    for f in [*FRONT.rglob("*.ts*"), *(ROOT / "packages").glob("*/src/**/*.ts*")]:   # phase 5: shared frontend code too
         t = _src(f)
         assert not re.search(r"localStorage\.setItem\([^)]*(access|refresh)_token", t), f

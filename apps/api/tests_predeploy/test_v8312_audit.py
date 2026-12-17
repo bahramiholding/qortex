@@ -57,7 +57,7 @@ def test_add_member_route_enforces_consent_before_seat_and_insert():
     assert "select(User.org_id).where(User.id == body.user_id)" in body[:i_rule]
     assert i_rule < body.index("require_user_seat") < body.index("OrganizationMembership(")
     # رابط کاربری این مسیر را صدا نمی‌زند؛ پس تنگ‌تر شدنش هیچ صفحه‌ای را نمی‌شکند
-    callers = [p for p in FRONT.rglob("*.ts*") if "ticketsApi.addMember" in source(p)]
+    callers = [p for p in [*FRONT.rglob("*.ts*"), *(ROOT / "packages").glob("*/src/**/*.ts*")] if "ticketsApi.addMember" in source(p)]   # phase 5
     assert callers == []
 
 

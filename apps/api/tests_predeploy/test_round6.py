@@ -33,7 +33,7 @@ def _leaks(files, py):
     out = []
     for p in files:
         rel = str(p.relative_to(ROOT))
-        if any(x in rel for x in SERVER_ONLY) or "/generated/" in rel or "i18n/catalog" in rel:
+        if any(x in rel for x in SERVER_ONLY) or "/generated/" in rel or "i18n/catalog" in rel or "packages/i18n/src/catalog" in rel:
             continue
         t = _strip(p.read_text(encoding="utf-8", errors="ignore"), py)
         for m in STR.finditer(t):
@@ -49,12 +49,13 @@ def test_backend_user_messages_reveal_nothing():
 
 @pytest.mark.skipif(not FRONT.exists(), reason="frontend در این محیط نیست")
 def test_frontend_texts_reveal_nothing():
-    assert _leaks(list(FRONT.rglob("*.ts")) + list(FRONT.rglob("*.tsx")), False) == []
+    shared = [f for f in (ROOT / "packages").glob("*/src/**/*") if f.suffix in (".ts", ".tsx")]   # phase 5: shared frontend code
+    assert _leaks(list(FRONT.rglob("*.ts")) + list(FRONT.rglob("*.tsx")) + shared, False) == []
 
 
 @pytest.mark.skipif(not FRONT.exists(), reason="frontend در این محیط نیست")
 def test_translations_reveal_nothing():
-    for p in (FRONT / "lib/i18n/catalog.ts", FRONT / "lib/generated/i18n-extra.ts", BACK / "app/i18n_en.json"):
+    for p in (ROOT / "packages/i18n/src/catalog.ts", ROOT / "packages/i18n/src/generated/i18n-extra.ts", BACK / "app/i18n_en.json"):   # phase 5 paths
         bad = [ln[:100] for ln in source(p).splitlines() if LEAK.search(ln) and FA.search(ln) and not ln.lstrip().startswith(("//", "/*"))]
         if p.suffix == ".json":
             import json
