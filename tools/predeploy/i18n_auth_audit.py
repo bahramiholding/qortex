@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FA = re.compile(r"[؀-ۿ]")
 
 BACKEND = [
-    "app/routers/auth.py", "app/routers/auth_security.py", "app/routers/password_reset.py",
-    "app/routers/user_management.py", "app/routers/licensing.py", "app/services/phone_otp_rules.py",
+    "app/modules/identity/api/auth.py", "app/modules/identity/api/auth_security.py", "app/modules/identity/api/password_reset.py",
+    "app/modules/iam/api/user_management.py", "app/modules/licensing/api/licensing.py", "app/modules/identity/services/phone_otp_rules.py",
     "app/core/phone.py", "app/core/password_policy.py", "app/core/security.py", "app/core/rate_limit.py",
     "app/core/exceptions.py", "app/core/totp_recovery.py", "app/schemas/user_management.py",
     "app/core/validation_messages.py", "app/main.py",
@@ -39,7 +39,7 @@ FRONTEND = [
 
 
 def _load_i18n():
-    spec = importlib.util.spec_from_file_location("qx_i18n", ROOT / "backend/app/core/i18n.py")
+    spec = importlib.util.spec_from_file_location("qx_i18n", ROOT / "apps/api/app/core/i18n.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -105,8 +105,8 @@ def main() -> int:
     cat = i18n.catalog()
     bad_be, eng_be = [], []
     for rel in BACKEND:
-        p0 = ROOT / "backend" / rel
-        # v8.4.0: فایل تکی یا همهٔ فایل‌های بستهٔ تفکیک‌شده (app/routers/licensing/…)؛ پیش‌تر فایلِ نبود بی‌صدا رد می‌شد
+        p0 = ROOT / "apps" / "api" / rel
+        # v8.4.0: فایل تکی یا همهٔ فایل‌های بستهٔ تفکیک‌شده (app/modules/licensing/api/licensing/…)؛ پیش‌تر فایلِ نبود بی‌صدا رد می‌شد
         pkg = p0.with_suffix("")
         files = [p0] if p0.is_file() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
         assert files, f"i18n audit: {rel} پیدا نشد"
@@ -119,10 +119,10 @@ def main() -> int:
                 continue
             en = i18n.translate_with(cat, s)
             if FA.search(en):
-                bad_be.append((str(p.relative_to(ROOT / "backend")), ln, s, en))
+                bad_be.append((str(p.relative_to(ROOT / "apps" / "api")), ln, s, en))
         for p in files:
             for ln, s in english_errors(p):
-                eng_be.append((str(p.relative_to(ROOT / "backend")), ln, s))
+                eng_be.append((str(p.relative_to(ROOT / "apps" / "api")), ln, s))
     print(f"── بک‌اند: پیام فارسیِ بی‌ترجمهٔ انگلیسی ({len(bad_be)})")
     for rel, ln, s, en in bad_be:
         print(f"  {rel}:{ln}  {s!r}  →  {en!r}")
@@ -132,8 +132,8 @@ def main() -> int:
 
     # فرانت: متن‌ها با پارسر TypeScript و واژه‌نامهٔ واقعی فرانت (tools/predeploy/i18n_fe_check.mts)
     js = ROOT / "tools/predeploy/i18n_fe_check.mts"
-    tsx = os.environ.get("QX_TSX", "tsx").split()        # CI: QX_TSX="npx --yes tsx" و QX_TS_NM=frontend/node_modules
-    out = subprocess.run([*tsx, str(js), str(ROOT / "frontend"), *FRONTEND], cwd=ROOT / "frontend", capture_output=True, text=True)
+    tsx = os.environ.get("QX_TSX", "tsx").split()        # CI: QX_TSX="npx --yes tsx" و QX_TS_NM=apps/panel/node_modules
+    out = subprocess.run([*tsx, str(js), str(ROOT / "apps/panel"), *FRONTEND], cwd=ROOT / "apps/panel", capture_output=True, text=True)
     if out.returncode:
         print(out.stderr[-2000:])
         return 2

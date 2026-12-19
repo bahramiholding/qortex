@@ -5,7 +5,7 @@ import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'
 const NM = process.env.QX_TOOLS_NM ?? '/opt/npm-tools/node_modules';
 const { build } = await import(`${NM}/esbuild/lib/main.js`);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const SRC = path.resolve(HERE, '../../../frontend/src');
+const SRC = path.resolve(HERE, '../../../apps/panel/src');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'qx-route-'));
 fs.writeFileSync(path.join(tmp, 'next-server.js'), `export const NextResponse = { json: (b, i) => new Response(JSON.stringify(b), { status: i?.status ?? 200, headers: { 'content-type': 'application/json' } }) };`);
 let fail = 0;

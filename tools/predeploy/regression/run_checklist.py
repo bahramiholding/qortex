@@ -37,9 +37,40 @@ OK, BAD, NA = "✓", "✗", "—"
 contract_out: dict[str, str] = {}
 TSX = os.environ.get("QX_TSX", "/opt/npm-tools/node_modules/.bin/tsx")
 NODE_PATH = os.environ.get("QX_NODE_PATH", "/opt/npm-tools/node_modules")
-OVERLAY = ["backend/tests_predeploy", "frontend/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
-           "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "tools/db-clean/tests",
-           "tools/backup/tests", "tools/predeploy/healthchecks", "tools/monitor/tests"]
+OVERLAY = ["apps/api/tests_predeploy", "apps/panel/tests_predeploy", "tools/predeploy/contract", "tools/predeploy/i18n_auth_audit.py",
+           "tools/predeploy/i18n_fe_check.mts", "tools/predeploy/secret_scan.py", "infra/scripts/db-clean/tests",
+           "infra/scripts/backup/tests", "tools/predeploy/healthchecks", "infra/monitoring/tests"]
+
+# Restructure phase 4: moved code leaves a module alias at its old path. Code checks ("has"/"not") must read the
+# real file or package, exactly the code they read before the move. On older versions (--root) there are no
+# aliases, so this changes nothing there.
+_ALIAS = "Module alias (restructure phase 4)"
+_ALIAS_MOD = re.compile(r"importlib\.import_module\('([\w.]+)'\)")
+
+
+def follow_alias(f: Path) -> Path:
+    for cand, is_pkg in ((f, False), (f.with_suffix("") / "__init__.py", True)):
+        if cand.is_file():
+            txt = cand.read_text(encoding="utf-8", errors="replace")
+            m = _ALIAS_MOD.search(txt) if _ALIAS in txt else None
+            if m is None:
+                return f
+            base = next(a for a in cand.parents if a.name == "app").parent
+            target = base.joinpath(*m.group(1).split("."))
+            return target if is_pkg else target.with_suffix(".py")
+    return f
+
+
+def code_check(orig: Path, c) -> tuple[str, str]:
+    """One ("has"|"not", path, pattern) check on the code under orig: (status, note)."""
+    f = follow_alias(orig / c[1])
+    pkg = f.with_suffix("")   # v8.4.0: "routers/licensing.py" is the package routers/licensing/
+    files = [f] if f.is_file() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
+    if not files:
+        return BAD, "فایل نیست"
+    text = "\n".join(x.read_text(encoding="utf-8", errors="replace") for x in files)
+    found = re.search(c[2], text) is not None
+    return (OK if found == (c[0] == "has") else BAD), ""
 
 
 def sh(cmd, cwd, timeout=1200, env=None) -> subprocess.CompletedProcess:
@@ -69,7 +100,7 @@ def prepare(root: Path) -> Path:
 def run_pytest(tree: Path) -> tuple[dict, set]:
     junit = Path(tempfile.mkdtemp(prefix="qx-junit-")) / "junit.xml"   # بیرون از مخزن تا در git نیفتد
     sh([sys.executable, "-m", "pytest", "-q", "tests_predeploy", "-p", "no:cacheprovider", "--continue-on-collection-errors",
-        f"--junitxml={junit}"], cwd=tree / "backend", timeout=1800,
+        f"--junitxml={junit}"], cwd=tree / "apps" / "api", timeout=1800,
        env={"QX_ESBUILD": os.environ.get("QX_ESBUILD", "/opt/npm-tools/node_modules/.bin/esbuild"), "NODE_PATH": NODE_PATH})
     seen: dict[str, set] = {}
     broken: set[str] = set()
@@ -91,11 +122,11 @@ def run_pytest(tree: Path) -> tuple[dict, set]:
 def run_fe(tree: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for t in ("auth-client", "sms-auth", "no-demo-data"):
-        f = tree / "frontend/tests_predeploy" / f"{t}.test.mts"
+        f = tree / "apps/panel/tests_predeploy" / f"{t}.test.mts"
         if not f.exists():
             out[t] = {"_crash": "نیست"}
             continue
-        r = sh([TSX, str(f)], cwd=tree / "frontend", timeout=600, env={"NODE_PATH": NODE_PATH})
+        r = sh([TSX, str(f)], cwd=tree / "apps/panel", timeout=600, env={"NODE_PATH": NODE_PATH})
         lines = {}
         for ln in (r.stdout + r.stderr).splitlines():
             if ln.startswith("✓ ") or ln.startswith("✗ "):
@@ -109,7 +140,7 @@ def run_fe(tree: Path) -> dict[str, dict]:
 def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
     try:
         if name == "contract":
-            fe = tree / "frontend"
+            fe = tree / "apps/panel"
             r = sh(["node", str(tree / "tools/predeploy/contract/extract_frontend.mjs"), "src", NODE_PATH], cwd=fe)
             if r.returncode:
                 return BAD, r.stderr.strip()[-200:]
@@ -121,7 +152,7 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
             n = int(m.group(1)) if m else -1
             return (OK if n == 0 else BAD), (r.stdout.strip().splitlines() or ["?"])[-1]
         if name == "i18n":
-            r = sh([sys.executable, str(tree / "tools/predeploy/i18n_auth_audit.py")], cwd=tree / "frontend",
+            r = sh([sys.executable, str(tree / "tools/predeploy/i18n_auth_audit.py")], cwd=tree / "apps/panel",
                    env={"QX_TS_NM": NODE_PATH, "NODE_PATH": NODE_PATH})
             m = re.search(r"جمع: (\d+)", r.stdout)
             return (OK if m and m.group(1) == "0" else BAD), (r.stdout.strip().splitlines() or ["?"])[-1]
@@ -133,17 +164,17 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
                 return NA, "PostgreSQL در دسترس نیست"
             script = {"prepared": "test_prepared_sql_live.py", "rls": "test_rls_live.py", "democlean": "test_demo_data.py",
                       "upgrade": "test_upgrade_from_v82_live.py"}[name]
-            if name == "democlean" and not (tree / "tools/db-clean/demo-data.sh").exists():
+            if name == "democlean" and not (tree / "infra/scripts/db-clean/demo-data.sh").exists():
                 return BAD, "ابزار پاک‌سازی دادهٔ نمونه در این نسخه نیست"
-            args = [sys.executable, str(tree / "tools/db-clean/tests" / script)] + ([str(tree)] if name == "prepared" else [])
+            args = [sys.executable, str(tree / "infra/scripts/db-clean/tests" / script)] + ([str(tree)] if name == "prepared" else [])
             r = sh(args, cwd=tree, timeout=1200)
             tail = (r.stdout.strip().splitlines() or r.stderr.strip().splitlines() or ["?"])[-1]
             return (OK if r.returncode == 0 else BAD), tail
         if name in ("opslive", "healthlive", "restorelive"):
             # همین آزمون‌ها روی اسکریپت‌ها و docker-compose همان نسخه (ریشهٔ tree) اجرا می‌شوند
-            script = {"opslive": "tools/backup/tests/test_backup_live.py",
+            script = {"opslive": "infra/scripts/backup/tests/test_backup_live.py",
                       "healthlive": "tools/predeploy/healthchecks/test_healthchecks_live.py",
-                      "restorelive": "tools/backup/tests/test_restore_live.py"}[name]
+                      "restorelive": "infra/scripts/backup/tests/test_restore_live.py"}[name]
             if name in ("opslive", "restorelive") and not pg:
                 return NA, "PostgreSQL در دسترس نیست"
             r = sh([sys.executable, str(tree / script)], cwd=tree, timeout=1500)
@@ -153,12 +184,12 @@ def run_tool(tree: Path, name: str, pg: bool) -> tuple[str, str]:
                 return OK, (out or ["?"])[-1]
             why = fails[0] if fails else ((r.stderr.strip().splitlines() or out or ["?"])[-1])
             return BAD, why[:160]
-        if name == "monlive":   # v8.3.10: پایش اختیاری (tools/monitor/stack/up.sh) با PostgreSQL واقعی
+        if name == "monlive":   # v8.3.10: پایش اختیاری (infra/monitoring/up.sh) با PostgreSQL واقعی
             if not pg:
                 return NA, "PostgreSQL در دسترس نیست"
-            if not (tree / "tools/monitor/stack/up.sh").exists():
+            if not (tree / "infra/monitoring/up.sh").exists():
                 return BAD, "مجموعهٔ پایش در این نسخه نیست"
-            r = sh([sys.executable, str(tree / "tools/monitor/tests/test_stack_live.py"), str(tree)], cwd=tree, timeout=600)
+            r = sh([sys.executable, str(tree / "infra/monitoring/tests/test_stack_live.py"), str(tree)], cwd=tree, timeout=600)
             out = r.stdout.strip().splitlines()
             fails = [ln.strip()[2:] for ln in out if ln.strip().startswith("✗ ")]
             return (OK, (out or ["?"])[-1]) if r.returncode == 0 else (BAD, (fails[0] if fails else (out or ["?"])[-1])[:160])
@@ -211,15 +242,8 @@ def evaluate(tree: Path, e2e_dir: Path | None, pg: bool, orig: Path | None = Non
                 else:
                     rows.append((OK if re.search(c[2], log) else BAD, c, ""))
             elif kind in ("has", "not"):
-                f = orig / c[1]
-                pkg = f.with_suffix("")   # v8.4.0: «routers/licensing.py» ← بستهٔ app/routers/licensing/
-                files = [f] if f.exists() else sorted(pkg.rglob("*.py")) if pkg.is_dir() else []
-                if not files:
-                    rows.append((BAD, c, "فایل نیست"))
-                else:
-                    text = "\n".join(x.read_text(encoding="utf-8", errors="replace") for x in files)
-                    found = re.search(c[2], text) is not None
-                    rows.append((OK if found == (kind == "has") else BAD, c, ""))
+                st, note = code_check(orig, c)
+                rows.append((st, c, note))
             elif kind == "contract~":
                 if "contract" not in tools:
                     tools["contract"] = run_tool(tree, "contract", pg)

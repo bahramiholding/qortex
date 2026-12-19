@@ -35,15 +35,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ساخت تصویر api
-        run: docker build -t qortex-api:ci backend
+        run: docker build -t qortex-api:ci apps/api
       - name: اجرای آزمون‌های پیش از استقرار
         run: |
-          docker run --rm --entrypoint sh \
-            -v "$PWD/backend/tests_predeploy:/app/tests_predeploy" -v "$PWD/services:/services:ro" \
-            -v "$PWD/backend:/backend:ro" -v "$PWD/frontend:/frontend:ro" -v "$PWD/tools:/tools:ro" \
-            -v "$PWD/docker-compose.prod.yml:/docker-compose.prod.yml:ro" -v "$PWD:/repo:ro" \
-            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/repo qortex-api:ci -c \
-            'pip install -q -r /backend/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
+          # Monorepo (phase 1): the whole repo is mounted at /srv/qx so the tests' parents[3] is the repository.
+          # Before, the tests' root was the container "/" and test_secret_scan... walked /proc until the 30 min timeout.
+          docker run --rm --entrypoint sh -w /srv/qx/apps/api -v "$PWD:/srv/qx:ro" \
+            -e QX_TEST_OUT=/tmp/qx-out -e QX_REPO_ROOT=/srv/qx -e PYTHONDONTWRITEBYTECODE=1 qortex-api:ci -c \
+            'pip install -q -r /srv/qx/apps/api/requirements-dev.txt && python -m pytest -q tests_predeploy -p no:cacheprovider -rs'
 
   migrations:
     name: مهاجرت‌ها روی PostgreSQL واقعی + دودآزمایی api
@@ -70,10 +69,9 @@ jobs:
       PG: postgresql+asyncpg://qortex:ci-only-password@127.0.0.1:5432
     steps:
       - uses: actions/checkout@v4
-      - name: ساخت تصویرهای api و budget
+      - name: build the api image (core and budget - restructure phase 3)
         run: |
-          docker build -t qortex-api:ci backend
-          docker build -t qortex-budget:ci services/budget
+          docker build -t qortex-api:ci apps/api
       - name: هسته — alembic upgrade head، downgrade base، دوباره upgrade head (asyncpg، یک تراکنش)
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
@@ -84,7 +82,7 @@ jobs:
         run: |
           SK="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
           docker run --rm --network host -e BUDGET_APP_ENV=development -e SECRET_KEY="$SK" \
-            -e BUDGET_DATABASE_URL="$PG/qortex_budget" --entrypoint sh qortex-budget:ci -c \
+            -e BUDGET_DATABASE_URL="$PG/qortex_budget" -e ALEMBIC_CONFIG=budget_alembic.ini --entrypoint sh qortex-api:ci -c \
             'python -m budget_svc.tools.ensure_db && alembic upgrade head && alembic downgrade base && alembic upgrade head && alembic current'
       - name: دودآزمایی api — /health و کپچا
         run: |
@@ -128,11 +126,11 @@ jobs:
             --entrypoint python qortex-api:ci -m app.tools.seed_dev
           q() { $QX_PSQL -d qortex -Atc "$1"; }
           cats="$(q 'select count(*) from ticket_categories')"
-          set +e; bash tools/db-clean/demo-data.sh check > /tmp/qx1.txt; c1=$?; set -e; cat /tmp/qx1.txt
+          set +e; bash infra/scripts/db-clean/demo-data.sh check > /tmp/qx1.txt; c1=$?; set -e; cat /tmp/qx1.txt
           [ "$c1" = 1 ] && grep -q 'ali@ermis.ir' /tmp/qx1.txt && grep -q 'بحرانی' /tmp/qx1.txt
           [ "$(q "select count(*) from users where email like '%@ermis.ir'")" != 0 ]   # check چیزی را تغییر نداد
-          bash tools/db-clean/demo-data.sh purge --disable-sample-admin --yes | tee /tmp/qx2.txt
-          bash tools/db-clean/demo-data.sh check | tee /tmp/qx3.txt
+          bash infra/scripts/db-clean/demo-data.sh purge --disable-sample-admin --yes | tee /tmp/qx2.txt
+          bash infra/scripts/db-clean/demo-data.sh check | tee /tmp/qx3.txt
           grep -q 'هیچ دادهٔ نمونه یا آزمایشی' /tmp/qx3.txt
           [ "$(q "select count(*) from users where email like '%@ermis.ir'")" = 0 ]
           [ "$(q "select count(*) from organizations where slug = 'ermis'")" = 0 ]
@@ -147,14 +145,14 @@ jobs:
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_demo_data.py
+        run: python3 infra/scripts/db-clean/tests/test_demo_data.py
       - name: جداسازی سازمان‌ها (RLS) — آزمون زنده با نقش بدون دسترسی ویژه
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_rls_live.py
+        run: python3 infra/scripts/db-clean/tests/test_rls_live.py
       - name: خطای «چند فرمان در prepared statement» (گزارش سرور ۲۹ آبان) — همان پروتکل asyncpg
         env:
           PGHOST: 127.0.0.1
@@ -162,14 +160,14 @@ jobs:
           PGUSER: qortex
           PGPASSWORD: ci-only-password
           PGDATABASE: qortex
-        run: python3 tools/db-clean/tests/test_prepared_sql_live.py
+        run: python3 infra/scripts/db-clean/tests/test_prepared_sql_live.py
       - name: به‌روزرسانی پایگاهِ پُرِ v8.2 (مهاجرت 031) به 033 — مسیرِ سرورِ گزارش ۱۳ آذر
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/db-clean/tests/test_upgrade_from_v82_live.py
+        run: python3 infra/scripts/db-clean/tests/test_upgrade_from_v82_live.py
       - name: ابزار پشتیبان و وضعیت سرور (گزارش سرور ۱۳ آذر) — پیش‌نیازها
         run: |
           sudo apt-get update -q
@@ -181,15 +179,15 @@ jobs:
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/backup/tests/test_backup_live.py
+        run: python3 infra/scripts/backup/tests/test_backup_live.py
       - name: بازیابی از پشتیبان (restore.sh) — آزمون زنده روی PostgreSQL
         env:
           PGHOST: 127.0.0.1
           PGPORT: "5432"
           PGUSER: qortex
           PGPASSWORD: ci-only-password
-        run: python3 tools/backup/tests/test_restore_live.py
-      - name: healthcheck های beat و caddy در docker-compose.prod.yml — اجرای واقعی فرمان‌ها
+        run: python3 infra/scripts/backup/tests/test_restore_live.py
+      - name: healthcheck های beat و caddy در infra/compose/docker-compose.prod.yml — اجرای واقعی فرمان‌ها
         run: python3 tools/predeploy/healthchecks/test_healthchecks_live.py
 
   parity:
@@ -200,23 +198,34 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
+          cache-dependency-path: apps/api/requirements-dev.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: نصب وابستگی‌ها
         run: |
-          pip install -r backend/requirements-dev.txt
+          pip install -r apps/api/requirements-dev.txt
           npm install -g esbuild@0.24
       - name: آزمون‌های وابسته به node
-        working-directory: backend
+        working-directory: apps/api
         run: |
           export QX_ESBUILD="$(command -v esbuild)"
           python -m pytest -q -p no:cacheprovider -rs \
             tests_predeploy/test_engine_parity.py tests_predeploy/test_irr_bep_edges.py \
             tests_predeploy/test_round8.py tests_predeploy/test_bundle_budget.py
+
+  web-image:
+    # Restructure phase 6: build the production web image exactly as update.sh does (repo-root context, shared
+    # packages/). npm run build alone did not catch build breaks of the image itself.
+    name: web image (docker build, repo root)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build -f apps/panel/Dockerfile .
+        run: docker build -t qortex-web:ci -f apps/panel/Dockerfile .
 
   frontend:
     name: فرانت (نوع‌ها، ساخت، آزمون)
@@ -224,7 +233,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: frontend
+        working-directory: apps/panel
     env:
       NEXT_PUBLIC_DATA_MODE: api
       NEXT_PUBLIC_API_BASE: /api/v1
@@ -235,7 +244,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: apps/panel/package-lock.json
       - run: npm ci
       - name: بررسی نوع‌ها
         run: npm run typecheck
@@ -249,13 +258,13 @@ jobs:
         run: npx --yes tsx tests_predeploy/no-demo-data.test.mts
       - name: قرارداد فرانت ↔ بک‌اند — هر درخواست فرانت به مسیر و فیلدهای واقعی سرور می‌رسد (v8.3.2)
         run: |
-          node ../tools/predeploy/contract/extract_frontend.mjs src node_modules > /tmp/fe-calls.json
-          python3 ../tools/predeploy/contract/check_contract.py /tmp/fe-calls.json
+          node ../../tools/predeploy/contract/extract_frontend.mjs src node_modules > /tmp/fe-calls.json
+          python3 ../../tools/predeploy/contract/check_contract.py /tmp/fe-calls.json
       - name: زبان پیام‌های ثبت‌نام، ورود، پیامک و بازیابی — فارسی/انگلیسی کامل (v8.3.2)
         env:
           QX_TSX: npx --yes tsx
-          QX_TS_NM: ${{ github.workspace }}/frontend/node_modules
-        run: python3 ../tools/predeploy/i18n_auth_audit.py
+          QX_TS_NM: ${{ github.workspace }}/apps/panel/node_modules
+        run: python3 ../../tools/predeploy/i18n_auth_audit.py
 
   security:
     name: جست‌وجوی رمز لو رفته
@@ -265,5 +274,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - run: python tools/predeploy/secret_scan.py

@@ -117,7 +117,7 @@ function Kpis() {
         <Card><SectionTitle icon="gauge" title="طرح زیان‌ده — سربه‌سر تعریف نمی‌شود" /><div className="grid place-items-center" data-testid="gauge-null"><Gauge value={loss.bep} size={160} sub="از ظرفیت" /></div></Card>
       </div>
       <Card>
-        <SectionTitle icon="percent" title="IRR در حالت‌های مرزی (موتور واقعی frontend/src/lib/engine/finance.ts)" />
+        <SectionTitle icon="percent" title="IRR در حالت‌های مرزی (موتور واقعی apps/panel/src/lib/engine/finance.ts)" />
         <table className="w-full text-sm" data-testid="irr-table">
           <thead><tr className="text-muted"><th className="text-start p-1">جریان نقدی</th><th className="text-start p-1">سری</th><th className="text-start p-1">IRR</th></tr></thead>
           <tbody>{EDGE.map(([n, cf]) => (

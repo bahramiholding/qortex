@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """آزمون سرتاسری مرورگر — ثبت‌نام با کد پیامکی، ورود با پیامک، ۲FA و رابط انگلیسی (v8.3).
 
-صفحه‌های واقعی frontend/src در حالت api (نه نمایشی) روی Chromium اجرا می‌شوند؛ سرور ساختگی همان قرارداد
+صفحه‌های واقعی apps/panel/src در حالت api (نه نمایشی) روی Chromium اجرا می‌شوند؛ سرور ساختگی همان قرارداد
 backend v8.3 را بازی می‌کند (کدهای وضعیت، سرآیندهای X-2FA-Required و X-Phone-OTP-Required، کپچای یک‌بارمصرف،
 پاسخ یکسان برای شمارهٔ ثبت‌نشده، سقف تلاش) و «صندوق پیامک» دارد تا بسنجیم پیامک واقعاً درخواست شد یا نه.
 
@@ -53,7 +53,7 @@ S: dict = {
         "sa@x.ir": {"id": "u-sa", "name": "مدیر پلتفرم", "password": "Pw!12345a", "role": "super_admin"},
     },
     "captcha_used": set(), "otp": {}, "tickets": {}, "inbox": [], "log": [], "role_changes": [], "status_changes": [],
-    "org_security": {},   # v8.3.10: org_id ← تنظیمات امنیتی سازمان (app/services/org_security.py)
+    "org_security": {},   # v8.3.10: org_id ← تنظیمات امنیتی سازمان (app/modules/iam/services/org_security.py)
 }
 ORG_SEC_DEFAULTS = {"require_admin_2fa": False, "external_ai_allowed": True}
 ORG_MFA_OPEN = ("/api/v1/auth/", "/api/v1/users/me", "/api/v1/user-mgmt/me/")
@@ -126,7 +126,7 @@ class H(BaseHTTPRequestHandler):
     def _api(self, m, p, b):
         S["log"].append({"m": m, "p": p, "b": b})
         auth = self.headers.get("Authorization") or ""
-        # v8.3.9: همان قاعدهٔ backend/app/services/admin_guard.py › mfa_blocked
+        # v8.3.9: همان قاعدهٔ apps/api/app/services/admin_guard.py › mfa_blocked
         _e, _u = bearer_user(self.headers)
         if _u and _u.get("role") == "super_admin" and not _u.get("totp"):
             full = "/api/v1" + p

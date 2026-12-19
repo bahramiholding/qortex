@@ -4,11 +4,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { buildCatalog, translateWith } from '../../frontend/src/lib/i18n/engine';
-import { I18N_EN } from '../../frontend/src/lib/generated/i18n-en';
-import { I18N_EN_EXTRA } from '../../frontend/src/lib/generated/i18n-extra';
-import { I18N_EN_BUDGET } from '../../frontend/src/lib/budget/i18n-en';
-import { I18N_CATALOG } from '../../frontend/src/lib/i18n/catalog';
+import { buildCatalog, translateWith } from '../../packages/i18n/src/engine';   // phase 5: shared package
+import { I18N_EN } from '../../packages/i18n/src/generated/i18n-en';
+import { I18N_EN_EXTRA } from '../../packages/i18n/src/generated/i18n-extra';
+import { I18N_EN_BUDGET } from '../../packages/i18n/src/budget-i18n-en';
+import { I18N_CATALOG } from '../../packages/i18n/src/catalog';
 
 const require = createRequire(path.join(path.resolve(process.env.QX_TS_NM ?? '/opt/npm-tools/node_modules'), 'x.js'));
 const ts = require('typescript');

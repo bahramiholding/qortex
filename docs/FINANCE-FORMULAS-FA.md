@@ -1,7 +1,7 @@
 # تعریف شاخص‌های مالی کورتکس پلاس — v8.4.2
 
 این سند همان چیزی است که موتور ویزارد **واقعاً** حساب می‌کند (نه آنچه باید حساب کند). منبع کد:
-`backend/app/services/finance_engine.py › compute_detailed_kpis` و هم‌تای مرورگر `frontend/src/lib/engine/finance.ts`
+`apps/api/app/services/finance_engine.py › compute_detailed_kpis` و هم‌تای مرورگر `apps/panel/src/lib/engine/finance.ts`
 (برابری دو موتور: `test_engine_parity.py` و `test_v842.py › J13`). آزمون `test_v842.py › J16` هر عدد خروجی را با فرمول
 همین سند روی طرح نمونه و ۱۶ حالت مرزی می‌سنجد؛ اگر کسی فرمول را در کد عوض کند و این سند را نه، آزمون می‌شکند.
 
@@ -44,7 +44,7 @@
 قدیمی فقط برای طرح‌های قدیمیِ بی ویزارد است. هر نتیجه «شناسنامه» دارد (`calculation_result.meta`): نام موتور، نسخهٔ
 برنامه، نسخهٔ طرح، کاربر، زمان، نرخ تورم/تنزیل/مالیات و SHA-256 ورودی و خروجی (ممیزی D04).
 
-## دادهٔ مرجع (طرح نمونهٔ `backend/tests_predeploy/data/business_plan_draft.py`)
+## دادهٔ مرجع (طرح نمونهٔ `apps/api/tests_predeploy/data/business_plan_draft.py`)
 | | مقدار |
 |---|---|
 | R100 | ۲٬۴۹۳٬۰۰۰ |

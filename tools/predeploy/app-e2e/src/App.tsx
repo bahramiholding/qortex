@@ -1,4 +1,4 @@
-/* کل برنامه (سایت، ورود/ثبت‌نام، کنسول) با کد واقعی frontend/src در حالت نمایشی (mock، دادهٔ localStorage)
+/* کل برنامه (سایت، ورود/ثبت‌نام، کنسول) با کد واقعی apps/panel/src در حالت نمایشی (mock، دادهٔ localStorage)
    — مسیریاب کوچکی جای App Router نشسته: الگوی [id]، لایه‌های (auth)، کنسول و بودجه، و params به شکل Promise. */
 import React, { Suspense, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';

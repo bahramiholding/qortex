@@ -1,5 +1,5 @@
 // همهٔ فراخوانی‌های api.get/post/put/patch/del/upload در فرانت → JSON (روش، مسیر، کلیدهای بدنه و query).
-//   node extract_frontend.mjs <frontend/src> [typescript node_modules]
+//   node extract_frontend.mjs <apps/panel/src> [typescript node_modules]
 // مسیر: رشتهٔ ثابت یا template؛ هر ${…} به {} تبدیل می‌شود. بدنه: فقط وقتی object literal است کلیدها خوانده
 // می‌شوند (spread یعنی «کلیدهای نامعلوم هم هست»). اگر بدنه یک متغیر محلی با مقدار object literal باشد، همان خوانده می‌شود.
 import fs from 'node:fs';

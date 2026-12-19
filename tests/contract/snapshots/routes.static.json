@@ -1,0 +1,3701 @@
+{
+ "budget": [
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_activities",
+   "kind": "user",
+   "method": "GET",
+   "path": "/activities"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "add_activity",
+   "kind": "user",
+   "method": "POST",
+   "path": "/activities"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_arrears",
+   "kind": "user",
+   "method": "GET",
+   "path": "/arrears"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "add_arrears",
+   "kind": "user",
+   "method": "POST",
+   "path": "/arrears"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "backup_json",
+   "kind": "user",
+   "method": "GET",
+   "path": "/backup.json"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_budgets",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "create_budget",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "import_template",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/import"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "delete_budget",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/budgets/{budget_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "get_budget",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "patch_budget",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/budgets/{budget_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "post_actuals",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/actuals"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "upload_actuals",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/actuals/upload"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "alerts",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/alerts"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_allotments",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/allotments"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "set_allotments",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/allotments"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "approve",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/approve"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_changes",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/changes"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "create_change",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/changes"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "decide_change",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/changes/{change_id}/approve"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "close",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/close"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "close_approve",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/close/approve"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "closing_report",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/closing-report"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "compute_all",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/compute"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "execute",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/execute"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "export_xlsx",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/export.xlsx"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "get_flow",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/flow"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "flow_decision",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/flow/decision"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "history",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/history"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "create_line",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/lines"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "delete_line",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/budgets/{budget_id}/lines/{line_id}"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "update_line",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/budgets/{budget_id}/lines/{line_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "closing_note",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/budgets/{budget_id}/lines/{line_id}/closing-note"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "compute_line",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/lines/{line_id}/compute"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "monitor",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/monitor"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_projects",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/projects"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "create_project",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/projects"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "delete_project",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/budgets/{budget_id}/projects/{project_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "update_project",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/budgets/{budget_id}/projects/{project_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "project_progress",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/budgets/{budget_id}/projects/{project_id}/progress"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "report_pdf",
+   "kind": "user",
+   "method": "GET",
+   "path": "/budgets/{budget_id}/report.pdf"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "return_",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/return"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "review",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/review"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "submit",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/submit"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "validate",
+   "kind": "user",
+   "method": "POST",
+   "path": "/budgets/{budget_id}/validate"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "read_chart",
+   "kind": "user",
+   "method": "GET",
+   "path": "/chart"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "add_chart",
+   "kind": "user",
+   "method": "POST",
+   "path": "/chart"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "patch_chart",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/chart/{node_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "directory",
+   "kind": "user",
+   "method": "GET",
+   "path": "/directory"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "flow_inbox",
+   "kind": "user",
+   "method": "GET",
+   "path": "/flow/inbox"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "me",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_members",
+   "kind": "user",
+   "method": "GET",
+   "path": "/members"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "set_member",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/members"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "remove_member",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/members/{user_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "list_pipelines",
+   "kind": "user",
+   "method": "GET",
+   "path": "/pipelines"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "create_pipeline",
+   "kind": "user",
+   "method": "POST",
+   "path": "/pipelines"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "delete_pipeline",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/pipelines/{pipeline_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "update_pipeline",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/pipelines/{pipeline_id}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "upload_price_list",
+   "kind": "user",
+   "method": "POST",
+   "path": "/price-list"
+  },
+  {
+   "deps": [
+    "get_principal"
+   ],
+   "file": "routers.py",
+   "func": "read_profile",
+   "kind": "user",
+   "method": "GET",
+   "path": "/profile"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "write_profile",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/profile"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "reporting_export",
+   "kind": "user",
+   "method": "POST",
+   "path": "/reporting/export"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "reporting_run",
+   "kind": "user",
+   "method": "POST",
+   "path": "/reporting/run"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "runs_list",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reporting/runs"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "runs_download",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reporting/runs/{run_id}/download"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "saved_list",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reporting/saved"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "saved_create",
+   "kind": "user",
+   "method": "POST",
+   "path": "/reporting/saved"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "saved_delete",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/reporting/saved/{rid}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "saved_update",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/reporting/saved/{rid}"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "saved_run",
+   "kind": "user",
+   "method": "POST",
+   "path": "/reporting/saved/{rid}/run"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "reporting_subjects",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reporting/subjects"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "compare_json",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reports/compare"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "compare",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reports/compare.xlsx"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "timeline",
+   "kind": "user",
+   "method": "GET",
+   "path": "/reports/timeline"
+  },
+  {
+   "deps": [
+    "require"
+   ],
+   "file": "routers.py",
+   "func": "template_xlsx",
+   "kind": "user",
+   "method": "GET",
+   "path": "/template.xlsx"
+  }
+ ],
+ "core": [
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/access_review.py",
+   "func": "list_due_organizations",
+   "kind": "user",
+   "method": "GET",
+   "path": "/access-review/due"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/access_review.py",
+   "func": "get_access_review",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/access-review"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/access_review.py",
+   "func": "confirm_access_review",
+   "kind": "user",
+   "method": "POST",
+   "path": "/orgs/{org_id}/access-review/confirm"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "get_audit_logs",
+   "kind": "user",
+   "method": "GET",
+   "path": "/audit-logs"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "crisis_lockdown_org",
+   "kind": "user",
+   "method": "POST",
+   "path": "/crisis/lockdown-org/{org_id}"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "full_health",
+   "kind": "user",
+   "method": "GET",
+   "path": "/health/full"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/admin.py",
+   "func": "get_org_member_activity",
+   "kind": "user",
+   "method": "GET",
+   "path": "/org/{org_id}/activity"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "list_all_orgs",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "update_org_license",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/orgs/{org_id}/license"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/admin.py",
+   "func": "system_stats",
+   "kind": "user",
+   "method": "GET",
+   "path": "/stats"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/ai.py",
+   "func": "analyze",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/analyze"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/ai.py",
+   "func": "analyze_full",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/analyze/full"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/ai.py",
+   "func": "analyze_stream",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id}/analyze/stream"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/ai.py",
+   "func": "clear_ai_cache",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{proposal_id}/cache"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/analytics.py",
+   "func": "compare_proposals",
+   "kind": "user",
+   "method": "GET",
+   "path": "/compare"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/analytics.py",
+   "func": "convert_currency",
+   "kind": "user",
+   "method": "POST",
+   "path": "/currency/convert"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/analytics.py",
+   "func": "get_currency_rates",
+   "kind": "user",
+   "method": "GET",
+   "path": "/currency/rates"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/analytics.py",
+   "func": "convert_proposal_kpis",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/convert-kpis"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/analytics.py",
+   "func": "predict_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/predict"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "require_roles"
+   ],
+   "file": "routers/api_access.py",
+   "func": "list_grants",
+   "kind": "user",
+   "method": "GET",
+   "path": "/grants"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/api_access.py",
+   "func": "my_grant",
+   "kind": "user",
+   "method": "GET",
+   "path": "/grants/me"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "require_roles"
+   ],
+   "file": "routers/api_access.py",
+   "func": "revoke_grant",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/grants/{org_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "require_roles"
+   ],
+   "file": "routers/api_access.py",
+   "func": "upsert_grant",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/grants/{org_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "disable_2fa",
+   "kind": "user",
+   "method": "POST",
+   "path": "/2fa/disable"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "enable_2fa",
+   "kind": "user",
+   "method": "POST",
+   "path": "/2fa/enable"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "regenerate_recovery_codes",
+   "kind": "user",
+   "method": "POST",
+   "path": "/2fa/recovery-codes"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "verify_2fa",
+   "kind": "user",
+   "method": "POST",
+   "path": "/2fa/verify"
+  },
+  {
+   "deps": [],
+   "file": "routers/auth.py",
+   "func": "login",
+   "kind": "public",
+   "method": "POST",
+   "path": "/login"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "logout",
+   "kind": "user",
+   "method": "POST",
+   "path": "/logout"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/auth.py",
+   "func": "me",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me"
+  },
+  {
+   "deps": [],
+   "file": "routers/auth.py",
+   "func": "refresh_token",
+   "kind": "public",
+   "method": "POST",
+   "path": "/refresh"
+  },
+  {
+   "deps": [],
+   "file": "routers/auth.py",
+   "func": "register",
+   "kind": "public",
+   "method": "POST",
+   "path": "/register"
+  },
+  {
+   "deps": [],
+   "file": "routers/auth_security.py",
+   "func": "get_captcha",
+   "kind": "public",
+   "method": "GET",
+   "path": "/captcha"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/auth_security.py",
+   "func": "security_status",
+   "kind": "user",
+   "method": "GET",
+   "path": "/security-status"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "list_org_backups",
+   "kind": "user",
+   "method": "GET",
+   "path": "/org/{org_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "trigger_org_backup",
+   "kind": "user",
+   "method": "POST",
+   "path": "/org/{org_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "get_org_backup_config",
+   "kind": "user",
+   "method": "GET",
+   "path": "/org/{org_id}/config"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "set_org_backup_config",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/org/{org_id}/config"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "gdrive_connect",
+   "kind": "user",
+   "method": "GET",
+   "path": "/org/{org_id}/google-drive/connect"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "gdrive_disconnect",
+   "kind": "user",
+   "method": "POST",
+   "path": "/org/{org_id}/google-drive/disconnect"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "list_platform_backups",
+   "kind": "user",
+   "method": "GET",
+   "path": "/platform"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "trigger_platform_backup",
+   "kind": "user",
+   "method": "POST",
+   "path": "/platform"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/backup.py",
+   "func": "download_backup",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{job_id}/download"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/calc.py",
+   "func": "calculate",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/documents.py",
+   "func": "list_documents",
+   "kind": "user",
+   "method": "GET",
+   "path": "/"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/documents.py",
+   "func": "upload_document",
+   "kind": "user",
+   "method": "POST",
+   "path": "/upload"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/documents.py",
+   "func": "delete_document",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{doc_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/documents.py",
+   "func": "download_document",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{doc_id}/download"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/documents.py",
+   "func": "get_download_url",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{doc_id}/url"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/entitlements.py",
+   "func": "buy_addons",
+   "kind": "user",
+   "method": "POST",
+   "path": "/licenses/{license_id}/addons"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/entitlements.py",
+   "func": "my_entitlement",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/entitlements.py",
+   "func": "quote",
+   "kind": "user",
+   "method": "POST",
+   "path": "/quote"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/entitlements.py",
+   "func": "read_rates",
+   "kind": "user",
+   "method": "GET",
+   "path": "/rates"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/entitlements.py",
+   "func": "write_rates",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/rates"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/exports.py",
+   "func": "export_draft",
+   "kind": "user",
+   "method": "POST",
+   "path": "/draft.xlsx"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/exports.py",
+   "func": "import_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/import"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/exports.py",
+   "func": "export_proposal",
+   "kind": "user",
+   "method": "GET",
+   "path": "/proposals/{proposal_id}.xlsx"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/exports.py",
+   "func": "download_template",
+   "kind": "user",
+   "method": "GET",
+   "path": "/template.xlsx"
+  },
+  {
+   "deps": [
+    "acting_user",
+    "require_service_key"
+   ],
+   "file": "routers/internal_budget.py",
+   "func": "user_context",
+   "kind": "user",
+   "method": "GET",
+   "path": "/context"
+  },
+  {
+   "deps": [
+    "require_service_key"
+   ],
+   "file": "routers/internal_budget.py",
+   "func": "budget_event",
+   "kind": "service",
+   "method": "POST",
+   "path": "/events"
+  },
+  {
+   "deps": [
+    "get_current_user",
+    "require_service_key"
+   ],
+   "file": "routers/internal_budget.py",
+   "func": "org_users",
+   "kind": "user",
+   "method": "GET",
+   "path": "/org-users"
+  },
+  {
+   "deps": [
+    "acting_user",
+    "require_service_key"
+   ],
+   "file": "routers/internal_budget.py",
+   "func": "consume_usage",
+   "kind": "user",
+   "method": "POST",
+   "path": "/usage"
+  },
+  {
+   "deps": [
+    "acting_user",
+    "require_service_key"
+   ],
+   "file": "routers/internal_budget.py",
+   "func": "refund_usage",
+   "kind": "user",
+   "method": "POST",
+   "path": "/usage/refund"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_catalog.py",
+   "func": "list_discount_codes",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/discount-codes"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_catalog.py",
+   "func": "create_discount_code",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/discount-codes"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_catalog.py",
+   "func": "list_plan_categories",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/plan-categories"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_catalog.py",
+   "func": "create_plan_category",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/plan-categories"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "list_gateway_presets",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/gateway-presets"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "list_payment_gateways",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/payment-gateways"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "create_payment_gateway",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/payment-gateways"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "delete_payment_gateway",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/admin/payment-gateways/{gateway_id}"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "update_payment_gateway",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/admin/payment-gateways/{gateway_id}"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "test_payment_gateway",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/payment-gateways/{gateway_id}/test"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "list_payment_transactions",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/payment-transactions"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "list_sms_providers",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/sms-providers"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "create_sms_provider",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/sms-providers"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "delete_sms_provider",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/admin/sms-providers/{provider_id}"
+  },
+  {
+   "deps": [
+    "_super_admin_with_2fa"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "update_sms_provider",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/admin/sms-providers/{provider_id}"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_gateways.py",
+   "func": "test_sms_provider",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/sms-providers/{provider_id}/test"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_licenses.py",
+   "func": "search_licenses_endpoint",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/licenses"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_licenses.py",
+   "func": "grant_license_endpoint",
+   "kind": "user",
+   "method": "POST",
+   "path": "/admin/licenses/grant"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_licenses.py",
+   "func": "license_stats_endpoint",
+   "kind": "user",
+   "method": "GET",
+   "path": "/admin/licenses/stats"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_licenses.py",
+   "func": "adjust_license_endpoint",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/admin/licenses/{license_id}/adjust"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/admin_licenses.py",
+   "func": "toggle_license_status_endpoint",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/admin/licenses/{license_id}/status"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/payments.py",
+   "func": "payment_callback",
+   "kind": "public",
+   "method": "GET",
+   "path": "/payments/callback"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/payments.py",
+   "func": "payment_callback_post",
+   "kind": "public",
+   "method": "POST",
+   "path": "/payments/callback"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/payments.py",
+   "func": "initiate_payment",
+   "kind": "user",
+   "method": "POST",
+   "path": "/payments/{purchase_id}/initiate"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/payments.py",
+   "func": "payment_redirect",
+   "kind": "public",
+   "method": "GET",
+   "path": "/payments/{txn_id}/redirect"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/plans.py",
+   "func": "list_active_plans",
+   "kind": "public",
+   "method": "GET",
+   "path": "/plans"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/plans.py",
+   "func": "create_plan",
+   "kind": "user",
+   "method": "POST",
+   "path": "/plans"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/plans.py",
+   "func": "list_all_plans",
+   "kind": "user",
+   "method": "GET",
+   "path": "/plans/all"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/plans.py",
+   "func": "update_plan",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/plans/{plan_id}"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "all_purchase_requests",
+   "kind": "user",
+   "method": "GET",
+   "path": "/purchase-requests"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "create_purchase_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/purchase-requests"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "my_purchase_requests",
+   "kind": "user",
+   "method": "GET",
+   "path": "/purchase-requests/mine"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "approve_purchase_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/purchase-requests/{purchase_id}/approve"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "cancel_purchase_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/purchase-requests/{purchase_id}/cancel"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/licensing/purchases.py",
+   "func": "reject_purchase_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/purchase-requests/{purchase_id}/reject"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/sms_auth.py",
+   "func": "login_with_sms",
+   "kind": "public",
+   "method": "POST",
+   "path": "/auth/sms/login"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/sms_auth.py",
+   "func": "register_with_sms",
+   "kind": "public",
+   "method": "POST",
+   "path": "/auth/sms/register"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/sms_auth.py",
+   "func": "request_sms_otp",
+   "kind": "public",
+   "method": "POST",
+   "path": "/auth/sms/request-otp"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/sms_auth.py",
+   "func": "reset_password_with_sms",
+   "kind": "public",
+   "method": "POST",
+   "path": "/auth/sms/reset-password"
+  },
+  {
+   "deps": [],
+   "file": "routers/licensing/sms_auth.py",
+   "func": "verify_sms_otp",
+   "kind": "public",
+   "method": "POST",
+   "path": "/auth/sms/verify-otp"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/observers.py",
+   "func": "list_observers",
+   "kind": "user",
+   "method": "GET",
+   "path": "/proposals/{proposal_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/observers.py",
+   "func": "invite_observer",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/invite"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/observers.py",
+   "func": "redeem_observer_invite",
+   "kind": "user",
+   "method": "POST",
+   "path": "/redeem"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/observers.py",
+   "func": "revoke_observer",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{observer_id}/revoke"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "dissolve_hierarchy_link",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/links/{link_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "respond_hierarchy_link",
+   "kind": "user",
+   "method": "POST",
+   "path": "/links/{link_id}/respond"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "get_ancestors",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{org_id}/ancestors"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "get_descendants",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{org_id}/descendants"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "list_hierarchy_links",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{org_id}/links"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/org_hierarchy.py",
+   "func": "request_hierarchy_link",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{org_id}/request"
+  },
+  {
+   "deps": [],
+   "file": "routers/password_reset.py",
+   "func": "request_email_reset",
+   "kind": "public",
+   "method": "POST",
+   "path": "/email/request"
+  },
+  {
+   "deps": [],
+   "file": "routers/password_reset.py",
+   "func": "reset_with_email_code",
+   "kind": "public",
+   "method": "POST",
+   "path": "/email/reset"
+  },
+  {
+   "deps": [],
+   "file": "routers/password_reset.py",
+   "func": "reset_methods",
+   "kind": "public",
+   "method": "GET",
+   "path": "/reset-methods"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/platform.py",
+   "func": "effective_settings",
+   "kind": "user",
+   "method": "GET",
+   "path": "/effective-settings"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/platform.py",
+   "func": "read_toggles",
+   "kind": "user",
+   "method": "GET",
+   "path": "/toggles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/platform.py",
+   "func": "write_toggles",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/toggles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "list_erasure_requests",
+   "kind": "user",
+   "method": "GET",
+   "path": "/erasure-requests"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "create_erasure_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/erasure-requests"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "run_due_erasures",
+   "kind": "user",
+   "method": "POST",
+   "path": "/erasure-requests/run-due"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "cancel_erasure_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/erasure-requests/{request_id}/cancel"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "review_erasure_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/erasure-requests/{request_id}/review"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "export_my_data",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me/export"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/privacy.py",
+   "func": "export_user_data",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}/export"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "list_proposals",
+   "kind": "user",
+   "method": "GET",
+   "path": "/"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "create_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "proposals_bundle",
+   "kind": "user",
+   "method": "GET",
+   "path": "/bundle"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "import_proposal_excel",
+   "kind": "user",
+   "method": "POST",
+   "path": "/import-excel"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "delete_proposal",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{proposal_id:uuid}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "get_proposal",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id:uuid}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "update_proposal",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/{proposal_id:uuid}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "get_calculation_result",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id:uuid}/calculate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "calculate_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id:uuid}/calculate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "list_comments",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id:uuid}/comments"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "add_comment",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id:uuid}/comments"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "export_proposal_excel",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id:uuid}/export-excel"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "unlock_proposal",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{proposal_id:uuid}/lock"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "lock_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id:uuid}/lock"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/proposals.py",
+   "func": "get_versions",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id:uuid}/versions"
+  },
+  {
+   "deps": [],
+   "file": "routers/public.py",
+   "func": "public_plans",
+   "kind": "public",
+   "method": "GET",
+   "path": "/plans"
+  },
+  {
+   "deps": [],
+   "file": "routers/public.py",
+   "func": "public_rates",
+   "kind": "public",
+   "method": "GET",
+   "path": "/rates"
+  },
+  {
+   "deps": [],
+   "file": "routers/public.py",
+   "func": "public_site_content",
+   "kind": "public",
+   "method": "GET",
+   "path": "/site-content"
+  },
+  {
+   "deps": [],
+   "file": "routers/public.py",
+   "func": "public_stats",
+   "kind": "public",
+   "method": "GET",
+   "path": "/stats"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "export",
+   "kind": "user",
+   "method": "POST",
+   "path": "/export"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "print_view",
+   "kind": "user",
+   "method": "POST",
+   "path": "/print"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "run",
+   "kind": "user",
+   "method": "POST",
+   "path": "/run"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "list_runs",
+   "kind": "user",
+   "method": "GET",
+   "path": "/runs"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "download_run",
+   "kind": "user",
+   "method": "GET",
+   "path": "/runs/{run_id}/download"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "list_saved",
+   "kind": "user",
+   "method": "GET",
+   "path": "/saved"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "create_saved",
+   "kind": "user",
+   "method": "POST",
+   "path": "/saved"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "delete_saved",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/saved/{report_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "update_saved",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/saved/{report_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "run_saved",
+   "kind": "user",
+   "method": "POST",
+   "path": "/saved/{report_id}/run"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/reporting.py",
+   "func": "list_subjects",
+   "kind": "user",
+   "method": "GET",
+   "path": "/subjects"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/reports.py",
+   "func": "generate_report",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/generate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/reports.py",
+   "func": "preview_report",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id}/preview"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "list_saved_filters",
+   "kind": "user",
+   "method": "GET",
+   "path": "/saved-filters"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "create_saved_filter",
+   "kind": "user",
+   "method": "POST",
+   "path": "/saved-filters"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "delete_saved_filter",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/saved-filters/{filter_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "search_proposals",
+   "kind": "user",
+   "method": "GET",
+   "path": "/search"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "export_search_csv",
+   "kind": "user",
+   "method": "GET",
+   "path": "/search/export.csv"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "export_search_xlsx",
+   "kind": "user",
+   "method": "GET",
+   "path": "/search/export.xlsx"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "list_shares",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id}/share"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "share_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/share"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/search.py",
+   "func": "revoke_share",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{proposal_id}/share/{user_id}"
+  },
+  {
+   "deps": [],
+   "file": "routers/site_content.py",
+   "func": "read_site_content",
+   "kind": "public",
+   "method": "GET",
+   "path": "/content"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/site_content.py",
+   "func": "write_site_content",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/content"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/site_content.py",
+   "func": "rollback_site_content",
+   "kind": "user",
+   "method": "POST",
+   "path": "/content/rollback"
+  },
+  {
+   "deps": [],
+   "file": "routers/site_content.py",
+   "func": "read_current_terms",
+   "kind": "public",
+   "method": "GET",
+   "path": "/terms/current"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "list_categories",
+   "kind": "user",
+   "method": "GET",
+   "path": "/categories"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "create_category",
+   "kind": "user",
+   "method": "POST",
+   "path": "/categories"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "update_category",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/categories/{category_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "get_org_settings",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/settings"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "update_org_settings",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/orgs/{org_id}/settings"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "list_support_agents",
+   "kind": "user",
+   "method": "GET",
+   "path": "/support-agents"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "tag_support_agent",
+   "kind": "user",
+   "method": "POST",
+   "path": "/support-agents"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/administration.py",
+   "func": "untag_support_agent",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/support-agents/{user_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "my_organizations",
+   "kind": "user",
+   "method": "GET",
+   "path": "/my-organizations"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "list_members",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/members"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "add_member",
+   "kind": "user",
+   "method": "POST",
+   "path": "/orgs/{org_id}/members"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "leave_org",
+   "kind": "user",
+   "method": "POST",
+   "path": "/orgs/{org_id}/members/leave"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "remove_member",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/orgs/{org_id}/members/{user_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/memberships.py",
+   "func": "update_member",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/orgs/{org_id}/members/{user_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/messages.py",
+   "func": "download_attachment",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}/attachments/{attachment_id}/download"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/messages.py",
+   "func": "get_attachment_url",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}/attachments/{attachment_id}/download-url"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/messages.py",
+   "func": "add_message",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{ticket_id}/messages"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/messages.py",
+   "func": "upload_attachments",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{ticket_id}/messages/{message_id}/attachments"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/moderation.py",
+   "func": "list_abuse_reports",
+   "kind": "user",
+   "method": "GET",
+   "path": "/abuse-reports"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/moderation.py",
+   "func": "report_abuse",
+   "kind": "user",
+   "method": "POST",
+   "path": "/abuse-reports"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/moderation.py",
+   "func": "review_abuse_report",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/abuse-reports/{report_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "list_tickets",
+   "kind": "user",
+   "method": "GET",
+   "path": ""
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "create_ticket",
+   "kind": "user",
+   "method": "POST",
+   "path": ""
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "delete_ticket",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{ticket_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "get_ticket",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "update_ticket",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/{ticket_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "assignable_users",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}/assignable-users"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "ticket_history",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}/history"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "change_status",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{ticket_id}/status"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "list_watchers",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{ticket_id}/watchers"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "add_watcher",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{ticket_id}/watchers"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/tickets/tickets_core.py",
+   "func": "remove_watcher",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/{ticket_id}/watchers/{watcher_user_id}"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "get_trash_settings",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/trash-settings"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "update_trash_settings",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/orgs/{org_id}/trash-settings"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "archive",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/archive"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "purge",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/proposals/{proposal_id}/purge"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "request_purge",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/purge-request"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "restore",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/restore"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "trash",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/trash"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "unarchive",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/unarchive"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "list_purge_requests",
+   "kind": "user",
+   "method": "GET",
+   "path": "/purge-requests"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "review_purge_request",
+   "kind": "user",
+   "method": "POST",
+   "path": "/purge-requests/{request_id}/review"
+  },
+  {
+   "deps": [
+    "feature_gate",
+    "get_current_user"
+   ],
+   "file": "routers/trash.py",
+   "func": "list_trash",
+   "kind": "user",
+   "method": "GET",
+   "path": "/trash"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/accounts.py",
+   "func": "my_terms_acceptances",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me/terms-acceptances"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/accounts.py",
+   "func": "accept_terms",
+   "kind": "user",
+   "method": "POST",
+   "path": "/me/terms-acceptances"
+  },
+  {
+   "deps": [],
+   "file": "routers/user_management/accounts.py",
+   "func": "register",
+   "kind": "public",
+   "method": "POST",
+   "path": "/register"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/alerts.py",
+   "func": "broadcast_alert",
+   "kind": "user",
+   "method": "POST",
+   "path": "/alerts/broadcast"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/alerts.py",
+   "func": "my_alerts",
+   "kind": "user",
+   "method": "GET",
+   "path": "/alerts/me"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/alerts.py",
+   "func": "mark_alert_read",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/alerts/{alert_id}/read"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/analytics.py",
+   "func": "analytics_for_org",
+   "kind": "user",
+   "method": "GET",
+   "path": "/analytics/orgs/{org_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/analytics.py",
+   "func": "analytics_overview",
+   "kind": "user",
+   "method": "GET",
+   "path": "/analytics/overview"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/analytics.py",
+   "func": "user_activity",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}/activity"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/api_keys.py",
+   "func": "list_api_keys",
+   "kind": "user",
+   "method": "GET",
+   "path": "/api-keys"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/api_keys.py",
+   "func": "create_api_key",
+   "kind": "user",
+   "method": "POST",
+   "path": "/api-keys"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/api_keys.py",
+   "func": "revoke_api_key",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/api-keys/{key_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "list_departments",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/departments"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "create_department",
+   "kind": "user",
+   "method": "POST",
+   "path": "/orgs/{org_id}/departments"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "delete_department",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/orgs/{org_id}/departments/{department_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "update_department",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/orgs/{org_id}/departments/{department_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "get_org_security_settings",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/security-settings"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "put_org_security_settings",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/orgs/{org_id}/security-settings"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "list_org_tags",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/tags"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "set_user_department",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/department"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "add_tag",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/tags"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/org_structure.py",
+   "func": "remove_tag",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/users/{user_id}/tags/{tag_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "delete_my_avatar",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/me/avatar"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "upload_my_avatar",
+   "kind": "user",
+   "method": "POST",
+   "path": "/me/avatar"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "get_my_profile",
+   "kind": "user",
+   "method": "GET",
+   "path": "/me/profile"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "update_my_profile",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/me/profile"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "get_user_avatar",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}/avatar"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/profiles.py",
+   "func": "update_user_profile",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/users/{user_id}/profile"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/referral_links.py",
+   "func": "list_referral_links",
+   "kind": "user",
+   "method": "GET",
+   "path": "/referral-links"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/referral_links.py",
+   "func": "create_referral_link",
+   "kind": "user",
+   "method": "POST",
+   "path": "/referral-links"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/referral_links.py",
+   "func": "join_with_referral_link",
+   "kind": "user",
+   "method": "POST",
+   "path": "/referral-links/redeem"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/referral_links.py",
+   "func": "delete_referral_link",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/referral-links/{link_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/referral_links.py",
+   "func": "toggle_referral_link",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/referral-links/{link_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "list_permissions",
+   "kind": "user",
+   "method": "GET",
+   "path": "/permissions"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "list_roles",
+   "kind": "user",
+   "method": "GET",
+   "path": "/roles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "create_role",
+   "kind": "user",
+   "method": "POST",
+   "path": "/roles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "delete_role",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/roles/{role_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "update_role",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/roles/{role_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "list_user_roles",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}/roles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "assign_role",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/roles"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/roles.py",
+   "func": "revoke_role",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/users/{user_id}/roles/{assignment_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "list_users",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "get_user_detail",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "activate_user",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/activate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "deactivate_user",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/deactivate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "get_user_organizations",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/{user_id}/organizations"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "reset_user_2fa",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/reset-2fa"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/user_management/users_admin.py",
+   "func": "send_password_reset",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/{user_id}/send-password-reset"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/users.py",
+   "func": "create_organization",
+   "kind": "user",
+   "method": "POST",
+   "path": "/organizations"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/users.py",
+   "func": "get_my_org",
+   "kind": "user",
+   "method": "GET",
+   "path": "/organizations/me"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "update_org",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/organizations/me"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "org_stats",
+   "kind": "user",
+   "method": "GET",
+   "path": "/organizations/me/stats"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "list_users",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "invite_user",
+   "kind": "user",
+   "method": "POST",
+   "path": "/users/invite"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/users.py",
+   "func": "get_my_profile",
+   "kind": "user",
+   "method": "GET",
+   "path": "/users/me"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/users.py",
+   "func": "update_profile",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/users/me"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/users.py",
+   "func": "change_password",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/users/me/password"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "deactivate_user",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/users/{target_user_id}"
+  },
+  {
+   "deps": [
+    "require_roles"
+   ],
+   "file": "routers/users.py",
+   "func": "change_user_role",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/users/{target_user_id}/role"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "clear_override",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/orgs/{org_id}/validation-override"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "get_override",
+   "kind": "user",
+   "method": "GET",
+   "path": "/orgs/{org_id}/validation-override"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "set_override",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/orgs/{org_id}/validation-override"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "force_submit",
+   "kind": "user",
+   "method": "POST",
+   "path": "/proposals/{proposal_id}/force-submit"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "validate_proposal",
+   "kind": "user",
+   "method": "GET",
+   "path": "/proposals/{proposal_id}/validate"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "list_rules",
+   "kind": "user",
+   "method": "GET",
+   "path": "/validation-rules"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "create_rule",
+   "kind": "user",
+   "method": "POST",
+   "path": "/validation-rules"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "delete_rule",
+   "kind": "user",
+   "method": "DELETE",
+   "path": "/validation-rules/{rule_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/validation.py",
+   "func": "update_rule",
+   "kind": "user",
+   "method": "PATCH",
+   "path": "/validation-rules/{rule_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "list_workflows",
+   "kind": "user",
+   "method": "GET",
+   "path": "/"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "my_pending_actions",
+   "kind": "user",
+   "method": "GET",
+   "path": "/pending"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "get_workflow_status",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "approve_step",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/approve"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "get_workflow_history",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{proposal_id}/history"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "reject_proposal",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/reject"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "resubmit",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/resubmit"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "request_revision",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/revise"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workflow.py",
+   "func": "start_workflow",
+   "kind": "user",
+   "method": "POST",
+   "path": "/{proposal_id}/start"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workspace.py",
+   "func": "get_doc",
+   "kind": "user",
+   "method": "GET",
+   "path": "/{key}"
+  },
+  {
+   "deps": [
+    "get_current_user"
+   ],
+   "file": "routers/workspace.py",
+   "func": "put_doc",
+   "kind": "user",
+   "method": "PUT",
+   "path": "/{key}"
+  }
+ ],
+ "core_other_routers": [
+  {
+   "file": "routers/backup.py",
+   "line": 229,
+   "method": "GET",
+   "object": "public_router",
+   "path": "/google-drive/callback"
+  }
+ ],
+ "counts": {
+  "budget": 75,
+  "core": 293,
+  "core_other_routers": 1,
+  "total_all": 369,
+  "total_router": 368
+ }
+}

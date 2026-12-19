@@ -1,0 +1,77 @@
+# Restructure phase 1: member of the root uv workspace. Dependencies are exactly the requirements.txt pins
+# (the production image still builds from requirements.txt; test_monorepo_tooling checks they match).
+[project]
+name = "qortex-api"
+version = "8.4.2"
+description = "API هستهٔ کورتکس پلاس"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi==0.141.1",
+    "starlette==1.7.0",
+    "uvicorn[standard]==0.30.6",
+    "orjson==3.12.0",
+    "python-multipart==0.0.32",
+    "sqlalchemy[asyncio]==2.0.35",
+    "asyncpg==0.30.0",
+    "alembic==1.13.3",
+    "redis[hiredis]==5.1.0",
+    "bcrypt==5.0.0",
+    "PyJWT==2.15.1",
+    "cryptography==50.0.1",
+    "pyotp==2.9.0",
+    "pydantic==2.12.5",
+    "pydantic-settings==2.15.0",
+    "celery[redis]==5.4.0",
+    "openai==1.51.0",
+    "numpy==2.1.1",
+    "scipy==1.14.1",
+    "requests==2.34.2",
+    "openpyxl==3.1.5",
+    "weasyprint==70.0",
+    "pydyf==0.12.1",
+    "pillow==12.3.0",
+    "boto3==1.35.30",
+    "email-validator==2.2.0",
+    "httpx==0.28.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "pyyaml==6.0.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"   # صریح (pytest-asyncio 1.x)؛ setup_db خودش session است
+asyncio_default_test_loop_scope = "function"
+testpaths = ["tests_predeploy"]   # v8.4.0 (R5): پوشهٔ «tests» وجود ندارد
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "slow: تست‌های کند (skip with -m 'not slow')",
+    "integration: نیاز به DB و Redis دارد",
+    "unit: تست‌های واحد بدون dependency",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["*/tests/*", "*/migrations/*", "alembic/*"]
+
+[tool.coverage.report]
+# کفِ پلکانیِ پوشش (ratchet): کفِ واقعیِ فعلی، نه یک آرزو. تا 0.28.2 اینجا ۷۰ نوشته بود
+# ولی پوشش واقعی ۵۵٪ بود — یعنی هیچ‌وقت با --cov اجرا نمی‌شد و عدد معنایی نداشت.
+# حالا ۵۷٪ (با ۸۵ آزمون تازهٔ گام‌های ۱ تا ۷). هر بار که پوشش بالا رفت، این را
+# هم بالا ببرید؛ هرگز پایین نیاورید. هدف میان‌مدت: ۷۰.
+fail_under = 57
+show_missing = true

@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0
+rootdir: /work/qortex-plus/backend
+configfile: pyproject.toml
+plugins: asyncio-1.4.0, anyio-4.16.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 563 items
+
+tests_predeploy/test_budget_pipeline.py .......                          [  1%]
+tests_predeploy/test_bundle_budget.py .                                  [  1%]
+tests_predeploy/test_business_plan_pipeline.py ........                  [  2%]
+tests_predeploy/test_content_guard.py .................................. [  8%]
+.............                                                            [ 11%]
+tests_predeploy/test_core_budget_contract.py .....                       [ 12%]
+tests_predeploy/test_engine_parity.py .                                  [ 12%]
+tests_predeploy/test_financial_engine_legacy.py ..........               [ 14%]
+tests_predeploy/test_gdrive_oauth.py ......................              [ 17%]
+tests_predeploy/test_gheymat.py ...............                          [ 20%]
+tests_predeploy/test_irr_bep_edges.py ..............                     [ 23%]
+tests_predeploy/test_round4_static.py ..............                     [ 25%]
+tests_predeploy/test_round6.py ..........                                [ 27%]
+tests_predeploy/test_round7.py ....                                      [ 28%]
+tests_predeploy/test_round8.py ...........                               [ 30%]
+tests_predeploy/test_runall_skip.py ........                             [ 31%]
+tests_predeploy/test_security_units.py ................................. [ 37%]
+s                                                                        [ 37%]
+tests_predeploy/test_sms_melipayamak.py .............                    [ 39%]
+tests_predeploy/test_terms_source.py ........                            [ 41%]
+tests_predeploy/test_totp_recovery.py ........                           [ 42%]
+tests_predeploy/test_totp_vault.py .....                                 [ 43%]
+tests_predeploy/test_v82_deploy.py ..............                        [ 46%]
+tests_predeploy/test_v8310_phase1.py ..................                  [ 49%]
+tests_predeploy/test_v8311_rls_identity.py ....                          [ 49%]
+tests_predeploy/test_v8312_audit.py .............................        [ 55%]
+tests_predeploy/test_v831_phone_verify.py .................              [ 58%]
+tests_predeploy/test_v832_i18n.py .............                          [ 60%]
+tests_predeploy/test_v837_ops.py .....................                   [ 64%]
+tests_predeploy/test_v838_audit.py .....................                 [ 67%]
+tests_predeploy/test_v839_hardening.py ................................  [ 73%]
+tests_predeploy/test_v83_live_gateways.py ......................         [ 77%]
+tests_predeploy/test_v83_phone_otp.py .........................          [ 81%]
+tests_predeploy/test_v840.py ........................                    [ 86%]
+tests_predeploy/test_v841.py .................                           [ 89%]
+tests_predeploy/test_v842.py ........................................... [ 96%]
+..................                                                       [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests_predeploy/test_security_units.py:135: could not import 'pydantic_settings': No module named 'pydantic_settings'
+======================= 562 passed, 1 skipped in 30.62s ========================

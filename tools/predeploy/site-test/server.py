@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """بک‌اند آزمایشیِ سایت معرفی برای آزمون سرتاسری مرورگر — با کدِ واقعی نگهبان محتوا (ContentGuardMiddleware)
-و منبع نسخهٔ قوانین (terms_source)؛ رفتار و شکل پاسخ‌ها همان مسیرهای backend/app/routers/{site_content,public}.py.
+و منبع نسخهٔ قوانین (terms_source)؛ رفتار و شکل پاسخ‌ها همان مسیرهای apps/api/app/routers/{site_content,public}.py.
 
   python3 server.py <پوشهٔ dist> [پورت]       (پیش‌فرض 8765)
 
@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "apps" / "api"))
 
 import uvicorn  # noqa: E402
 from starlette.applications import Starlette  # noqa: E402

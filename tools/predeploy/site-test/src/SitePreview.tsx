@@ -1,4 +1,4 @@
-/* سایت معرفی و پنل «مدیریت سایت» با کد واقعی frontend/src — برای آزمون سرتاسری در مرورگر.
+/* سایت معرفی و پنل «مدیریت سایت» با کد واقعی apps/panel/src — برای آزمون سرتاسری در مرورگر.
    صفحه‌های سرورِ Next (app/(site)/page.tsx و legal/[slug]/page.tsx) همین‌جا await و رندر می‌شوند؛
    پس fetchSiteContent، loadPlans و همهٔ کامپوننت‌های سایت همان کد تولیدند و به بک‌اند آزمایشی وصل‌اند. */
 import React, { useEffect, useState } from 'react';

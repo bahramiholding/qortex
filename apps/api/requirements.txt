@@ -1,0 +1,71 @@
+# ─── Web Framework ──────────────────────────────────────────
+fastapi==0.141.1
+starlette==1.7.0        # گام ۱۳: ۷ آسیب‌پذیری در 0.38 (multipart DoS، Host header، مسیر)
+uvicorn[standard]==0.30.6
+orjson==3.12.0
+python-multipart==0.0.32
+
+# ─── Database ───────────────────────────────────────────────
+# نکته: اکستنشن [asyncio] لازم است چون greenlet (که موتور async واقعاً به
+# آن نیاز دارد) یک extra اختیاری است و با پین ساده نصب نمی‌شد.
+sqlalchemy[asyncio]==2.0.35
+# نکته: پین ۰.۲۹.۰ برای Python 3.13 روی ویندوز wheel ندارد و نیاز به
+# Visual C++ Build Tools برای کامپایل از سورس دارد. ۰.۳۰.۰ به بعد wheel دارد.
+# v8.3.9 (ممیزی QX-SC-02): پین دقیق، مثل بقیه (پیش‌تر «>=» هر نسخهٔ تازه‌ای را بی‌بازبینی نصب می‌کرد)
+asyncpg==0.30.0
+alembic==1.13.3
+
+# ─── Cache ──────────────────────────────────────────────────
+redis[hiredis]==5.1.0
+
+# ─── Security ───────────────────────────────────────────────
+bcrypt==5.0.0            # مستقیم؛ passlib با bcrypt ≥4.1 ناسازگار است (app/core/security.py)
+PyJWT==2.15.1           # گام ۱۳: جایگزین python-jose (دو آسیب‌پذیری بی‌وصله + ecdsa با حملهٔ زمان‌بندی)
+cryptography==50.0.1
+pyotp==2.9.0
+
+# ─── Settings ───────────────────────────────────────────────
+pydantic==2.12.5
+pydantic-settings==2.15.0
+
+# ─── Tasks ──────────────────────────────────────────────────
+celery[redis]==5.4.0
+
+# ─── AI ─────────────────────────────────────────────────────
+openai==1.51.0
+
+# ─── Financial Calculations ─────────────────────────────────
+numpy==2.1.1
+scipy==1.14.1
+# نکته: numpy-financial حذف شد — app/services/financial_math.py جایگزین
+# آن با پیاده‌سازی خالص numpy/scipy است (بدون وابستگی خارجی اضافه).
+
+# ─── HTTP Client (درگاه پرداخت / سرویس پیامک) ────────────────
+requests==2.34.2
+
+# ─── Reports ────────────────────────────────────────────────
+openpyxl==3.1.5
+weasyprint==70.0         # گام ۱۳: SSRF-bypass و دور زدنِ url_fetcher در ≤69
+# weasyprint ≥68 با pydyf ≥0.11 کار می‌کند (در 62.x نمی‌کرد و سقف <0.11 لازم بود).
+# نسخهٔ 70: رفع دور زدن url_fetcher و SSRF — هرچند رندر ما خودش fetcher بسته دارد
+# (app/core/pdf.py). آزمون: tests/test_pdf_render.py
+pydyf==0.12.1            # weasyprint 70 خودش ≥0.11 می‌خواهد؛ سقف قبلی (<0.11) فقط برای 62 بود
+
+# ─── Files / OCR ────────────────────────────────────────────
+# نکته: پین ۱.۲۴.۱۰ برای Python 3.13 روی ویندوز wheel ندارد و از سورس
+# می‌سازد (که به دانلود از mupdf.com با گواهی SSL منقضی نیاز دارد و شکست
+# می‌خورد). بالا بردن نسخه امن است چون هنوز در کد import نشده.
+pillow==12.3.0           # وابستگی weasyprint — پین امنیتی (۱۷ آسیب‌پذیری در نسخه‌های قدیم)
+boto3==1.35.30
+
+# ─── Email ──────────────────────────────────────────────────
+# Plan A phase 0: EmailStr in routers/auth.py and routers/licensing/schemas.py needs email-validator.
+# It used to arrive with fastapi-mail; after fastapi-mail was removed in v1.5.2 app.main no longer imported in the image.
+email-validator==2.2.0
+
+# ─── HTTP ───────────────────────────────────────────────────
+httpx==0.28.1            # services/currency_service.py
+# v8.3.9 (ممیزی QX-SC-02): pytest و pytest-asyncio به requirements-dev.txt رفتند؛ در تصویر تولید نیستند
+
+# v1.5.2 (بند ۲۲) — حذف‌شده چون هیچ import ای نداشتند و فقط سطح حمله را بزرگ می‌کردند:
+#   python-pptx==1.0.2 · plotly==5.24.1 · pymupdf>=1.24.13 · fastapi-mail==1.6.8 · factory-boy==3.3.1

@@ -1,0 +1,31 @@
+# کورتکس پلاس 8.4.2 — 2026-12-16 00:01:50
+# PostgreSQL=1 Redis=1 Node/esbuild/tsx/react=1 Playwright=1 ruff=1
+ruff         PASS             0s  All checks passed!
+secrets      PASS             2s  secret-scan: 0 مورد مشکوک
+pytest       PASS            33s  ======================= 562 passed, 1 skipped in 30.62s ========================
+coverage     PASS            27s     66.2%  2086/3149  جمع
+fe           PASS             1s  7/7 passed
+contract     PASS             1s  281 فراخوانی فرانت · 369 مسیر سرور · 0 مورد
+i18n_audit   PASS             2s  جمع: 0
+bundle       PASS             1s  {"login":{"rawKB":124,"gzipKB":38},"dashboard":{"rawKB":224,"gzipKB":67},"wizard":{"rawKB":316,"gzipKB":81},"site":{"rawKB":29,"gzipKB":12},"shell":{"rawKB":217,"gzipKB":62}}
+rlslive      PASS            20s  ✓ همه درست
+upgrade      PASS             4s  ✓ همه درست
+prepared     PASS             1s  ✓ همه درست
+democlean    PASS             9s  ✓ همه درست
+opslive      PASS            50s  ✓ همه درست
+restorelive  PASS             9s  ✓ همه درست
+monlive      PASS             4s  22/22 درست · ✓ همه درست
+healthlive   PASS             2s  ✓ همه درست
+build_api    PASS             1s  ✓ 181 source modules · js 4606 KB · css 209 KB
+auth         PASS            53s  51/51 passed · screenshots: /tmp/qx-run/shots/auth
+i18n         PASS            63s  51/51 passed · screenshots: /tmp/qx-run/shots/i18n
+captcha      PASS           103s  90/90 passed · screenshots: /tmp/qx-run/shots/captcha
+settings     PASS             7s  15/15 passed · screenshots: /tmp/qx-run/shots/settings
+apidemo      PASS            73s  48 مسیر × 2 نقش — صفحه‌های دارای دادهٔ نمونه: 0 · خطای رندر: 0
+ensweep      PASS            86s  48 مسیر — متن فارسیِ ترجمه‌نشده در رابط انگلیسی: 0 متن یکتا در 0 صفحه
+mobile       PASS           182s  202 بازدید موبایل (۳۹۰px، فارسی و انگلیسی) — 0 صفحه با مشکل
+build_mock   PASS             1s  ✓ 181 source modules · js 4606 KB · css 209 KB
+e2e_full     PASS           160s  68/68 بررسی موفق · 0 خطا · 27 تصویر → /tmp/qx-run/shots/e2e_full
+demo_sms     PASS            26s  10/10 بررسی موفق · 0 خطا
+sweep        PASS           290s  245 بازدید صفحه · 49 مسیر · 5 نقش · مشکل‌دار: 0
+checklist    PASS           129s  v8.4.2: 190 مورد · ✓ 190 · ✗ 0 · — 0

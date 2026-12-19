@@ -1,14 +1,14 @@
 // آزمون اسکرین‌شات آفلاین دور پنجم — بدون Next، سرور و پایگاه داده:
 //   QX_TOOLS_NM=<node_modules با esbuild و tailwindcss@4>  QX_REACT_NM=<node_modules با react@19 و react-dom@19>
 //   node tools/predeploy/round5-preview/build.mjs  &&  python3 tools/predeploy/round5-preview/run_shots.py <پوشهٔ خروجی>
-// (QX_CHROME=مسیر کروم اگر Playwright مرورگر خودش را ندارد.) صفحه‌های واقعی frontend/src با API ساختگی؛ هر ادعای نادرست = کد ۱.
-// بستهٔ پیش‌نمایش: esbuild روی کد واقعی frontend/src + شیم‌ها، Tailwind v4 آفلاین روی globals.css پروژه.
+// (QX_CHROME=مسیر کروم اگر Playwright مرورگر خودش را ندارد.) صفحه‌های واقعی apps/panel/src با API ساختگی؛ هر ادعای نادرست = کد ۱.
+// بستهٔ پیش‌نمایش: esbuild روی کد واقعی apps/panel/src + شیم‌ها، Tailwind v4 آفلاین روی globals.css پروژه.
 import fs from 'node:fs'; import path from 'node:path';
 const NM = process.env.QX_TOOLS_NM ?? '/opt/npm-tools/node_modules';
 const { build } = await import(`${NM}/esbuild/lib/main.js`);
 import { compileCss } from './tw.mjs';
 
-const ROOT = path.resolve(process.argv[2] ?? path.join(path.dirname(new URL(import.meta.url).pathname), '../../../frontend'));
+const ROOT = path.resolve(process.argv[2] ?? path.join(path.dirname(new URL(import.meta.url).pathname), '../../../apps/panel'));
 const SRC = path.join(ROOT, 'src');
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(HERE, 'dist'); fs.mkdirSync(OUT, { recursive: true });

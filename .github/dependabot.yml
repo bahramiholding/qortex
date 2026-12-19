@@ -6,19 +6,15 @@ updates:
     directory: /
     schedule: {interval: weekly}
   - package-ecosystem: pip
-    directory: /backend
-    schedule: {interval: weekly}
-    open-pull-requests-limit: 5
-  - package-ecosystem: pip
-    directory: /services/budget
+    directory: /apps/api
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
   - package-ecosystem: npm
-    directory: /frontend
+    directory: /apps/panel
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
   - package-ecosystem: docker
-    directories: [/backend, /services/budget, /frontend]
+    directories: [/apps/api, /apps/panel]   # since phase 3 the budget is built from the api image
     schedule: {interval: weekly}
   - package-ecosystem: docker-compose
     directory: /

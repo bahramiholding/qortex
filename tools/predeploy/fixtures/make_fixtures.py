@@ -3,9 +3,9 @@
 
   python3 tools/predeploy/fixtures/make_fixtures.py [پوشهٔ خروجی=همین پوشه]
 
-  draft.json   : طرح تجاری نمونهٔ آزمون سرتاسری (e2e_full.py) — عیناً backend/tests_predeploy/data/business_plan_draft.py
-  needles.json : رشته‌های دادهٔ نمونهٔ فرانت (frontend/src/lib/generated/seed.ts) که در حالت واقعی (api) هرگز نباید روی
-                 صفحه دیده شوند (api_demo_sweep.py). فقط رشته‌هایی که جای دیگری از frontend/src نیامده‌اند (یعنی متن
+  draft.json   : طرح تجاری نمونهٔ آزمون سرتاسری (e2e_full.py) — عیناً apps/api/tests_predeploy/data/business_plan_draft.py
+  needles.json : رشته‌های دادهٔ نمونهٔ فرانت (apps/panel/src/lib/generated/seed.ts) که در حالت واقعی (api) هرگز نباید روی
+                 صفحه دیده شوند (api_demo_sweep.py). فقط رشته‌هایی که جای دیگری از apps/panel/src نیامده‌اند (یعنی متن
                  رابط نیستند) و به اندازهٔ کافی خاص‌اند (نام، ایمیل، شماره، عنوان طرح و تیکت، …).
 خروجی قطعی است (مرتب‌شده)؛ با هر تغییر seed.ts دوباره ساخته شود.
 """
@@ -22,13 +22,13 @@ OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
 
 
 def draft() -> dict:
-    sys.path.insert(0, str(ROOT / "backend/tests_predeploy"))
+    sys.path.insert(0, str(ROOT / "apps/api/tests_predeploy"))
     from data.business_plan_draft import DRAFT  # noqa: E402
     return DRAFT
 
 
 def seed() -> dict:
-    src = (ROOT / "frontend/src/lib/generated/seed.ts").read_text(encoding="utf-8")
+    src = (ROOT / "apps/panel/src/lib/generated/seed.ts").read_text(encoding="utf-8")
     body = src[src.index("export const SEED = ") + len("export const SEED = "): src.index("\n} as const;") + 2]
     return json.loads(body)
 
@@ -49,9 +49,9 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
 
 def sample_keys() -> tuple[list[str], list[str]]:
-    """همان فهرست‌هایی که خود برنامه در حالت واقعی دور می‌ریزد (frontend/src/lib/store/db.ts › SAMPLE_LISTS/MAPS).
+    """همان فهرست‌هایی که خود برنامه در حالت واقعی دور می‌ریزد (apps/panel/src/lib/store/db.ts › SAMPLE_LISTS/MAPS).
     فهرست‌های مرجع (قوانین اعتبارسنجی، متن قوانین، نرخ افزونه، ظاهر) عمداً در حالت واقعی می‌مانند و سوزن نیستند."""
-    src = (ROOT / "frontend/src/lib/store/db.ts").read_text(encoding="utf-8")
+    src = (ROOT / "apps/panel/src/lib/store/db.ts").read_text(encoding="utf-8")
     def grab(name: str) -> list[str]:
         block = src[src.index(f"export const {name} = ["):]
         return re.findall(r"'(\w+)'", block[:block.index("] as const")])
@@ -71,8 +71,8 @@ def needles() -> list[str]:
         if "@" in s or re.fullmatch(r"09\d{9}", s) or re.fullmatch(r"[A-Z]{2,4}-\d{5,}", s) \
                 or (FA.search(s) and " " in s):
             keep.add(s)
-    # متن رابط نیست: هیچ فایل دیگری از frontend/src (جز خود seed) آن را ندارد
-    others = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "frontend/src").rglob("*")
+    # متن رابط نیست: هیچ فایل دیگری از apps/panel/src (جز خود seed) آن را ندارد
+    others = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (ROOT / "apps/panel/src").rglob("*")
                        if p.is_file() and p.suffix in (".ts", ".tsx", ".json", ".css") and p.name != "seed.ts")
     return sorted(s for s in keep if s not in others)
 
